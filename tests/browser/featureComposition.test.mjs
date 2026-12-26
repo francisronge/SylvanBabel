@@ -146,8 +146,11 @@ test('standalone and Case-composed feature plaques keep row attachment through R
         const state = await read();
         if (evidence && variant === 'bearer') await page.screenshot({ path: path.join(evidence, `before-zoom-${width}.png`) });
         if (samePair) {
-          if (width === 1200) assert.deepEqual(await page.locator('.babel-feature-plaque-shell').evaluate(e =>
-            ['x', 'y', 'width', 'height'].map(k => e.getAttribute(k))), earlierShell, 'later rows and arrows cannot relocate or resize the shared plaque');
+          if (width === 1200) {
+            const shell = await page.locator('.babel-feature-plaque-shell').evaluate(e => ['x', 'y', 'width', 'height'].map(k => e.getAttribute(k)));
+            assert.deepEqual(shell.slice(0, 3), earlierShell.slice(0, 3), 'later rows and arrows cannot relocate or widen the shared plaque');
+            assert(+shell[3] > +earlierShell[3], 'the plaque holds only the rows shown so far and grows down as later rows arrive');
+          }
           const caseRow = page.locator('.babel-feature-row[data-feature-label="Case"]');
           const agreementRows = page.locator('.babel-feature-row[data-feature-label="agreement"]');
           assert.equal(await caseRow.getAttribute('data-feature-anchor'), 'k');
