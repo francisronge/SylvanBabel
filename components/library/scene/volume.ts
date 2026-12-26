@@ -6,6 +6,7 @@ import { CRIMSON_FORMAT, BOARDS, DEPTH, HEIGHT, clamp } from './architecture.ts'
 import { Joinery, Surface, type Finish, type XYZ } from './joinery.ts';
 import { surfaceNormals } from './surfaceNormals.ts';
 import type { Materials } from './light.ts';
+import { COLUMNS } from './strokes.ts';
 import { CANT, LEAVES, REST_DISTANCE, SHOULDER, sewingHeight, type ReadingLayout } from './layout.ts';
 export { CANT, HALF, LEAVES } from './layout.ts';
 
@@ -124,6 +125,7 @@ export function volume(materials: Materials, catalogue: boolean) {
     vertexShader:materials.reading.vertexShader,fragmentShader:materials.reading.fragmentShader,
     defines:{READING:1,CATALOGUE:catalogue},side:materials.reading.side,
     uniforms:{...materials.uniforms,bindingWeight:{value:1},impression:{value:null},written:{value:0},
+      strokes:{value:Array.from({length:COLUMNS+1},()=>new Vector4())},heading:{value:new Vector3(0,1,.2)},
       spread:{value:null},inkWeight:{value:0},fan:{value:0},falling:{value:false},tabView:{value:new Vector3(0,0,1)},
       tabShadow:{value:Array.from({length:8},()=>new Vector4())},tabCount:{value:0},inRoom:{value:new Matrix4()},amber:{value:new Vector3()},lightChart:{value:new Vector4()},edition:{value:new Vector4(0,0,0,-1)},printed:{value:1},fingers:{value:Array.from({length:24},()=>new Vector3(0,20,0))},bookLight:{value:1}},
   });

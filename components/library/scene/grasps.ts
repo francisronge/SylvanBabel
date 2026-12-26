@@ -83,13 +83,16 @@ export const PEN_GRIP = fingerAngles(
   ],
 );
 const between=new Vector3(-0.0207, 0.1112, -0.0649), towardFeather=new Vector3(-0.2882, 0.0291, 0.9571).normalize();
+const aside=new Vector3(1,0,0);
 // From the shaft at the fingers to the wrist. The quill can roll
-// between the pads to turn its vane towards the reader.
-export function penGrip(roll:number) {
+// between the pads to turn its vane towards the reader. It can also swing
+// between them, away from the knuckle, to stand up while the wrist stays low.
+export function penGrip(roll:number,upright=0) {
+  const y=towardFeather.clone().applyAxisAngle(aside,-upright);
   const x=new Vector3(Math.cos(roll),0,Math.sin(roll));
-  x.addScaledVector(towardFeather,-x.dot(towardFeather)).normalize();
-  const z=new Vector3().crossVectors(x,towardFeather);
-  return new Matrix4().makeBasis(x,towardFeather,z).setPosition(between).invert();
+  x.addScaledVector(y,-x.dot(y)).normalize();
+  const z=new Vector3().crossVectors(x,y);
+  return new Matrix4().makeBasis(x,y,z).setPosition(between).invert();
 }
 
 // The left hand lies on the paper to keep the page flat.

@@ -1,5 +1,5 @@
 import * as d3 from 'd3';
-import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useReplayStepDevBridge } from '../hooks/useDevPreview.ts';
 import { CAMERA_ZOOM, CATEGORY_FALLBACK_GLYPH_WIDTH, CATEGORY_FONT } from '../replay/rendererMetrics.ts';
 import { initialReplayStepIndex, replayStartState } from '../replay/initialReplayStep.ts';
@@ -853,6 +853,30 @@ const TreeVisualizer: React.FC<TreeVisualizerProps> = ({
     setActiveStepIndex((index) => Math.min(playbackSteps.length - 1, index + 1));
   };
 
+  // The page's arrow keys belong to its Replay from the first frame, wherever
+  // focus rests. Fields, an open dialog and widgets that used the key come first.
+  const stepOnArrow = useEffectEvent((event: KeyboardEvent) => {
+    if (layoutFailed || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    const container = containerRef.current;
+    const target = event.target instanceof Element ? event.target : null;
+    if (!container || container.closest('[inert]') || document.querySelector('dialog[open]')) return;
+    if (target?.closest('input, select, textarea, [contenteditable="true"]')) return;
+    // Beside another Replay, or while an editing panel holds this one, only its own focus steps it.
+    if (!(target && container.contains(target))
+      && (pausePlayback || document.querySelectorAll('[data-babel-replay-view]').length > 1)) return;
+    const back = event.key === 'ArrowLeft';
+    if (!(back ? canStepBackward : canStepForward)) return;
+    event.preventDefault();
+    if (back) handlePrevStep();
+    else handleNextStep();
+  });
+  useEffect(() => {
+    if (!animated) return;
+    window.addEventListener('keydown', stepOnArrow);
+    return () => window.removeEventListener('keydown', stepOnArrow);
+  }, [animated]);
+
   const handleTogglePlayback = () => {
     if (!animated || playbackSteps.length === 0) return;
     setIsScrubbing(false);
@@ -924,17 +948,7 @@ const TreeVisualizer: React.FC<TreeVisualizerProps> = ({
       tabIndex={animated ? 0 : undefined}
       role={animated ? 'group' : undefined}
       aria-label={animated ? 'Syntax tree. The left and right arrow keys step through it.' : undefined}
-      onKeyDown={(event) => {
-        if (!animated || layoutFailed || event.altKey || event.ctrlKey || event.metaKey) return;
-        if (event.target instanceof HTMLElement && event.target.closest('input, button, select, textarea, [contenteditable="true"]')) return;
-        if (event.key === 'ArrowLeft' && canStepBackward) {
-          event.preventDefault();
-          handlePrevStep();
-        } else if (event.key === 'ArrowRight' && canStepForward) {
-          event.preventDefault();
-          handleNextStep();
-        }
-      }}
+      data-babel-replay-view={animated || undefined}
       onPointerMove={(event) => {
         if (event.pointerType === 'touch' || event.buttons !== 0) return;
         focusRelationAtPointerTarget(event.target, event.clientX, event.clientY);
@@ -949,7 +963,7 @@ const TreeVisualizer: React.FC<TreeVisualizerProps> = ({
       onMouseLeave={(event) => {
         focusRelationAtPointerTarget(null, event.clientX, event.clientY);
       }}
-      className="w-full h-full overflow-hidden border-2 border-white/5 rounded-[3rem] tree-canvas-bg shadow-2xl relative focus:outline-none focus-visible:border-emerald-400/60"
+      className="w-full h-full overflow-hidden border-2 border-white/5 rounded-[3rem] tree-canvas-bg shadow-2xl relative"
     >
       <div
         ref={replayHeaderRef}
@@ -1033,14 +1047,6 @@ const TreeVisualizer: React.FC<TreeVisualizerProps> = ({
           appearance: none;
           background: transparent;
           cursor: pointer;
-        }
-        .derivation-slider:focus {
-          outline: none;
-        }
-        .derivation-slider:focus-visible {
-          outline: 2px solid #6ee7b7;
-          outline-offset: 2px;
-          border-radius: 6px;
         }
         .derivation-slider::-webkit-slider-runnable-track {
           height: 100%;

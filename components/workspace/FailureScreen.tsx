@@ -217,7 +217,7 @@ export interface FailureScreenProps {
   onOpenTreeBank: () => void;
 }
 
-const PRIMARY_ACTION = 'rounded-full px-5 py-2.5 text-[14px] md:roomy:px-7 md:roomy:py-3 md:roomy:text-[17px] font-semibold bg-[#a7f3d0] text-[#04261b] border border-[#a7f3d0] hover:brightness-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#efe3bf] focus-visible:ring-offset-2 focus-visible:ring-offset-[#020806]';
+const PRIMARY_ACTION = 'rounded-full px-5 py-2.5 text-[14px] md:roomy:px-7 md:roomy:py-3 md:roomy:text-[17px] font-semibold bg-[#a7f3d0] text-[#04261b] border border-[#a7f3d0] hover:brightness-105';
 
 /** A finished analysis Babel could not draw or show: the failure screen's broken
  * tree in place of the view, and one action that tries the view again. It stands
@@ -275,7 +275,7 @@ const FailureScreen: React.FC<FailureScreenProps> = ({ error, sentence, onRetry,
             onClick={run[action]}
             className={index === 0
               ? PRIMARY_ACTION
-              : 'rounded-full px-5 py-2.5 text-[14px] md:roomy:px-7 md:roomy:py-3 md:roomy:text-[17px] font-semibold text-[#a7f3d0] border border-[#a7f3d0]/45 hover:border-[#a7f3d0]/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#efe3bf] focus-visible:ring-offset-2 focus-visible:ring-offset-[#020806]'}
+              : 'rounded-full px-5 py-2.5 text-[14px] md:roomy:px-7 md:roomy:py-3 md:roomy:text-[17px] font-semibold text-[#a7f3d0] border border-[#a7f3d0]/45 hover:border-[#a7f3d0]/70'}
           >
             {FAILURE_ACTION_LABELS[action]}
           </button>

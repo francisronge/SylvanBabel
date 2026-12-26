@@ -1,9 +1,11 @@
 import { titleOf, type Book } from '../../services/libraryShelf.ts';
 import { fitLine } from './printLine.ts';
 import { bookFace, printImage } from './printFonts.ts';
+import { strokesOn } from './scene/strokes.ts';
 
 // The actual plate from the open book becomes ink on the two moving
-// surfaces in the recess. Only the original carries the reader's note.
+// surfaces in the recess. Only the original carries its date and the
+// reader's note.
 export async function facsimile(book:Book,plate:SVGSVGElement) {
   const page=document.createElement('canvas');
   page.width=1800;
@@ -48,10 +50,6 @@ export async function facsimile(book:Book,plate:SVGSVGElement) {
   pen.font='italic 65px '+bookFace;
   type(titleOf(book),72,218,770);
   pen.fillStyle='#875228';
-  pen.font='italic 39px '+bookFace;
-  const date=new Date(book.updatedAt);
-  if(Number.isFinite(+date)) pen.fillText(date.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),72,1203);
-  pen.fillText(book.stageCount+(book.stageCount===1?' stage':' stages'),72,1148);
   // A fleuron repeated at the head of the second page.
   pen.save();
   pen.translate(1350,193);
@@ -69,15 +67,22 @@ export async function facsimile(book:Book,plate:SVGSVGElement) {
   const img=await printImage(plate,Math.round(w*1.5),Math.round(h*1.5));
   pen.drawImage(img,900-w/2,674-h/2,w,h);
 
-  if(!book.note)return {book,page,copy:page};
+  // The copy has the sentence and the tree. Its own date comes when it is kept.
   const copy=document.createElement('canvas');
   copy.width=page.width;
   copy.height=page.height;
   copy.getContext('2d')!.drawImage(page,0,0);
-  pen.fillStyle='#eee5ce';
-  pen.fillRect(979,1104,733,131);
-  pen.fillStyle='#654022';
-  type(book.note,1013,1180,664);
-  return {book,page,copy};
+  pen.fillStyle='#875228';
+  pen.font='italic 39px '+bookFace;
+  const date=new Date(book.updatedAt);
+  if(Number.isFinite(+date)) pen.fillText(date.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),72,1203);
+  pen.fillText(book.stageCount+(book.stageCount===1?' stage':' stages'),72,1148);
+  if(book.note){
+    pen.fillStyle='#eee5ce';
+    pen.fillRect(979,1104,733,131);
+    pen.fillStyle='#654022';
+    type(book.note,1013,1180,664);
+  }
+  return {book,page,copy,strokes:strokesOn(copy)};
 }
 export type Plates=Awaited<ReturnType<typeof facsimile>>;

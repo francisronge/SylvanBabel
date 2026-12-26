@@ -344,8 +344,6 @@ export function study(button:HTMLButtonElement,image:SVGSVGElement,inspect:Inspe
     if(e.key==='Escape'||e.key==='0'){e.preventDefault();reset();return;}
     if(!increase&&e.key!=='-'&&!e.key.startsWith('Arrow'))return;
     e.preventDefault();
-    // A reader can switch from touch to keyboard zoom without moving focus.
-    delete button.dataset.direct;
     area??=measure();
     if(target===full){closer(area.middle);return;}
     if(increase||e.key==='-'){
@@ -364,7 +362,6 @@ export function study(button:HTMLButtonElement,image:SVGSVGElement,inspect:Inspe
     if(!Number.isFinite(scale)||scale<=0)return;
     if(scale<=1.001){reset();return;}
     area??=measure();
-    button.dataset.direct='';
     if(document.activeElement!==button)button.focus({preventScroll:true});
     moveTo(area.pan(target,0,0,Math.min(scale,maxZoom),centre));
   }

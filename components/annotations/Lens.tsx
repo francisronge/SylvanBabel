@@ -131,7 +131,7 @@ export function NoteLens({host,note,pin,keep,leave}:{host:Host;note:TreeNote;pin
         if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();finish.keep();}
         if(event.key==='Escape'){event.preventDefault();event.stopPropagation();finish.leave();}
       }}/>
-    <WritingPen field={field} empty={!text}/>
+    <WritingPen field={field} empty={!text} letters={7.5}/>
   </div>;
 }
 

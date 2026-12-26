@@ -22,6 +22,19 @@
   --babel-relation-ink: #34d399;
 }
 
+/* No selection borders anywhere (Francis, 26 Dec 2026). A control reached by
+   keyboard lights up softly instead, so its reader still knows where they are. */
+:focus,
+:focus-visible {
+  outline: none;
+}
+:is(a, button, summary, input[type='radio'], input[type='checkbox']):focus-visible {
+  filter: brightness(1.18) drop-shadow(0 0 6px var(--focus-light, #6ee7b7));
+}
+@media (forced-colors: active) {
+  :focus-visible { outline: 2px solid; }
+}
+
 html {
   height: 100%;
 }
@@ -242,7 +255,6 @@ body,
   color: #ecfdf5;
   animation: none;
 }
-.privacy-peek:focus-visible { outline: 2px solid #a7f3d0; }
 @keyframes privacy-peek-fade {
   0%, 12% { opacity: 0; }
   20%, 62% { opacity: 1; }

@@ -57,7 +57,7 @@ export interface ReplayKeep {
 // A kept analysis's star is the bark of the saved trees in the Library grove.
 const KEPT = '#c9a46a';
 
-const REPLAY_ICON_BUTTON = 'shrink-0 w-11 h-11 rounded-xl flex items-center justify-center text-white/75 enabled:hover:text-white enabled:hover:bg-white/[0.06] disabled:opacity-30 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70';
+const REPLAY_ICON_BUTTON = 'shrink-0 w-11 h-11 rounded-xl flex items-center justify-center text-white/75 enabled:hover:text-white enabled:hover:bg-white/[0.06] disabled:opacity-30 disabled:cursor-not-allowed';
 
 // The relation lines' column rule: the workspace notation's bark, faint.
 const RULE = 'rgba(201,164,106,0.3)';
@@ -246,7 +246,7 @@ const ReplayPanel: React.FC<ReplayPanelProps> = ({
           <span className="sr-only">Prev</span>
         </button>
         <button type="button" onClick={handleTogglePlayback} title={playLabel}
-          className="shrink-0 w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center bg-emerald-200 text-[#052e1f] hover:bg-emerald-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#020806]">
+          className="shrink-0 w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center bg-emerald-200 text-[#052e1f] hover:bg-emerald-100">
           {isAutoPlaying ? (
             <svg viewBox="0 0 24 24" className="w-5 h-5" fill="currentColor" aria-hidden="true">
               <rect x="6.5" y="5" width="4" height="14" rx="1.4" /><rect x="13.5" y="5" width="4" height="14" rx="1.4" />
@@ -348,7 +348,7 @@ const ReplayPanel: React.FC<ReplayPanelProps> = ({
       <div
         data-babel-replay-details="true"
         tabIndex={0}
-        className="sm:mt-1 min-h-0 flex-1 overflow-y-auto rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-emerald-300/60 pr-1 space-y-1.5 sm:space-y-2.5"
+        className="sm:mt-1 min-h-0 flex-1 overflow-y-auto rounded pr-1 space-y-1.5 sm:space-y-2.5"
       >
         <ReplayStepDetails details={activeDetails} playbackSteps={playbackSteps} record={desk?.record} />
       </div>

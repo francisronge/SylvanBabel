@@ -52,6 +52,12 @@ async function copyWithNote(t,phone){
   if(phone)assert.ok(empty.width<=page.viewportSize().width*.6,'leave room beside the note to see the tree on a phone');
   await field.fill('Why here?\nCompare the two readings.');
   assert.ok((await clear()).height>empty.height,'a note starts with one line and grows with its text');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await field.press('End');
+  const pen=await page.locator('.lib-pen.is-writing').evaluate(el=>parseFloat(getComputedStyle(el).height));
+  const letter=await field.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+  assert.ok(pen<=letter*8,`the pen belongs to the note it writes, not to the window (${pen} px beside ${letter} px letters)`);
+  await page.emulateMedia({reducedMotion:'reduce'});
   await field.fill('Why here?');
   assert.equal((await clear()).height,empty.height,'removing a line returns the space to the tree');
   await field.press('Enter');

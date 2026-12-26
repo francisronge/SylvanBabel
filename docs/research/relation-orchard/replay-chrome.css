@@ -733,6 +733,9 @@ Constrain images and videos to the parent width and preserve their intrinsic asp
 :where(.babel-render-mount) .inline-flex {
   display: inline-flex;
 }
+:where(.babel-render-mount) .table {
+  display: table;
+}
 :where(.babel-render-mount) .\!grid {
   display: grid !important;
 }
@@ -1996,6 +1999,19 @@ Constrain images and videos to the parent width and preserve their intrinsic asp
   --babel-relation-ink: #34d399;
 }
 
+/* No selection borders anywhere (Francis, 26 Dec 2026). A control reached by
+   keyboard lights up softly instead, so its reader still knows where they are. */
+:where(.babel-render-mount) :focus,
+:where(.babel-render-mount) :focus-visible {
+  outline: none;
+}
+:where(.babel-render-mount) :is(a, button, summary, input[type='radio'], input[type='checkbox']):focus-visible {
+  filter: brightness(1.18) drop-shadow(0 0 6px var(--focus-light, #6ee7b7));
+}
+@media (forced-colors: active) {
+  :where(.babel-render-mount) :focus-visible { outline: 2px solid; }
+}
+
 :where(.babel-render-mount) {
   font-family: 'Quicksand', sans-serif;
   color: #ecfdf5;
@@ -2208,7 +2224,6 @@ Constrain images and videos to the parent width and preserve their intrinsic asp
   color: #ecfdf5;
   animation: none;
 }
-:where(.babel-render-mount) .privacy-peek:focus-visible { outline: 2px solid #a7f3d0; }
 @keyframes privacy-peek-fade {
   0%, 12% { opacity: 0; }
   20%, 62% { opacity: 1; }
@@ -2400,58 +2415,6 @@ Constrain images and videos to the parent width and preserve their intrinsic asp
 :where(.babel-render-mount) .hover\:brightness-110:hover {
   --tw-brightness: brightness(1.1);
   filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
-}
-:where(.babel-render-mount) .focus\:border-emerald-400\/60:focus {
-  border-color: rgb(52 211 153 / 0.6);
-}
-:where(.babel-render-mount) .focus\:outline-none:focus {
-  outline: 2px solid transparent;
-  outline-offset: 2px;
-}
-:where(.babel-render-mount) .focus\:outline-current:focus {
-  outline-color: currentColor;
-}
-:where(.babel-render-mount) .focus-visible\:border-emerald-400\/60:focus-visible {
-  border-color: rgb(52 211 153 / 0.6);
-}
-:where(.babel-render-mount) .focus-visible\:ring-1:focus-visible {
-  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);
-  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
-}
-:where(.babel-render-mount) .focus-visible\:ring-2:focus-visible {
-  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
-  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
-}
-:where(.babel-render-mount) .focus-visible\:ring-\[\#efe3bf\]:focus-visible {
-  --tw-ring-opacity: 1;
-  --tw-ring-color: rgb(239 227 191 / var(--tw-ring-opacity, 1));
-}
-:where(.babel-render-mount) .focus-visible\:ring-emerald-300:focus-visible {
-  --tw-ring-opacity: 1;
-  --tw-ring-color: rgb(110 231 183 / var(--tw-ring-opacity, 1));
-}
-:where(.babel-render-mount) .focus-visible\:ring-emerald-300\/60:focus-visible {
-  --tw-ring-color: rgb(110 231 183 / 0.6);
-}
-:where(.babel-render-mount) .focus-visible\:ring-emerald-300\/70:focus-visible {
-  --tw-ring-color: rgb(110 231 183 / 0.7);
-}
-:where(.babel-render-mount) .focus-visible\:ring-emerald-400\/60:focus-visible {
-  --tw-ring-color: rgb(52 211 153 / 0.6);
-}
-:where(.babel-render-mount) .focus-visible\:ring-offset-2:focus-visible {
-  --tw-ring-offset-width: 2px;
-}
-:where(.babel-render-mount) .focus-visible\:ring-offset-4:focus-visible {
-  --tw-ring-offset-width: 4px;
-}
-:where(.babel-render-mount) .focus-visible\:ring-offset-\[\#020806\]:focus-visible {
-  --tw-ring-offset-color: #020806;
-}
-:where(.babel-render-mount) .focus-visible\:ring-offset-black:focus-visible {
-  --tw-ring-offset-color: #000;
 }
 :where(.babel-render-mount) .active\:scale-90:active {
   --tw-scale-x: .9;

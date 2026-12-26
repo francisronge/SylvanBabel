@@ -153,10 +153,9 @@ test('touch WebKit dismisses a guide note with Escape and an enlarged tree with 
   assert.equal(await tree.getAttribute('aria-pressed'),'true');
   await tap();
   assert.equal(await tree.getAttribute('aria-pressed'),'false','the compatibility mouse click must not reopen the close-up');
-  assert.equal(await tree.evaluate(el=>getComputedStyle(el).outlineStyle),'none','no keyboard frame after a touch');
   await tree.press('+');
   assert.equal(await tree.getAttribute('aria-pressed'),'true');
-  assert.notEqual(await tree.evaluate(el=>getComputedStyle(el).outlineStyle),'none','keyboard focus stays visible');
+  assert.equal(await tree.evaluate(el=>getComputedStyle(el).outlineStyle),'none','no selection border, by touch or keyboard');
   await tree.press('Escape');
   await action('Put back').tap();
   await action('Open catalogue').waitFor();

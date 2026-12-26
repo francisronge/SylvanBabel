@@ -707,12 +707,12 @@ test('extreme plaque scrolling keeps all rows and never passes navigation to the
   const rendered = drawPf({ rows });
   const viewport = rendered.elements.find(node => node.attrs['data-babel-plaque-viewport']);
   assert(viewport);
-  const ring = viewport.parent.children.find(node => node.attrs['vector-effect'] === 'non-scaling-stroke');
+  const thumb = viewport.parent.children.find(node => node.attrs['data-babel-plaque-scrollbar']);
+  const resting = Number(thumb.attrs.opacity);
   viewport.handlers.focus();
-  assert.equal(ring.attrs.visibility, 'visible');
-  assert.equal(Number(ring.attrs.height), Number(rendered.shell.attrs.height));
+  assert(Number(thumb.attrs.opacity) > resting, 'the scrollbar shows that the arrow keys scroll this plaque');
   viewport.handlers.blur();
-  assert.equal(ring.attrs.visibility, 'hidden');
+  assert.equal(Number(thumb.attrs.opacity), resting);
   const shell = { ...rendered.shell.attrs };
   const allText = rendered.layer.textContent;
   let prevented = 0, stopped = 0;

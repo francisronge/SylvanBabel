@@ -117,6 +117,26 @@ describe('public launch screens', () => {
         assert.equal(state.requests, 1);
       });
 
+      check('the arrow keys step the Replay from the moment it opens, with no border', async (page, state, submit) => {
+        await page.goto('https://babel.test/');
+        await submit();
+        await page.locator('.node-group').first().waitFor();
+        const slider = page.getByRole('slider'), at = () => slider.evaluate(input => input.valueAsNumber);
+        await page.keyboard.press('ArrowRight');
+        await page.getByRole('button', { name: 'Play', exact: true }).waitFor();
+        const start = await at();
+        await page.keyboard.press('ArrowRight');
+        await page.waitForFunction(step => document.querySelector('input[type=range]').valueAsNumber === step, start + 1);
+        await page.keyboard.press('ArrowLeft');
+        await page.waitForFunction(step => document.querySelector('input[type=range]').valueAsNumber === step, start);
+        await slider.focus();
+        await page.keyboard.press('ArrowRight');
+        await page.waitForFunction(step => document.querySelector('input[type=range]').valueAsNumber === step, start + 1);
+        const line = element => element.evaluate(node => { node.focus(); const style = getComputedStyle(node); return `${style.outlineStyle} ${style.boxShadow}`; });
+        assert.equal(await line(slider), 'none none');
+        assert.match(await line(page.locator('[data-babel-replay-view]')), /^none /);
+      });
+
       check('a hidden result saves immediately and starts playing on return', async (page, state, submit) => {
         await page.clock.install();
         await page.goto('https://babel.test/');

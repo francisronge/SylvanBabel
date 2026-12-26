@@ -30,8 +30,9 @@ const profile=[
 // closes again at the elbow. Cut to one width it looks like a pipe.
 const tapered=profile.map(([mm,w,d,finish])=>{
   const muscle=interval(mm,34,158)*(1-.42*interval(mm,190,262));
-  const ease=finish<=0?0:1.2+12*muscle+5*interval(mm,262,411);
-  return [mm,w+ease,d+.86*ease,finish];
+  const ease=finish<=0?0:1.2+1.5*muscle+1.5*interval(mm,262,411);
+  const slim=1-.15*interval(mm,96,230)-.1*interval(mm,270,430);
+  return [mm,w*slim+ease,d*slim+.86*ease,finish];
 });
 // Creases in the forearm: where each crosses the front of the sleeve (mm),
 // its slant, the middle of its arc, its width around the arm and its depth.
@@ -52,7 +53,7 @@ const buttonRows=[48,64,80];
 // Measure around the vent on a flat piece, before shaping the sleeve.
 const vent={around:251,centre:65,halfWidth:19,halfLength:33,corner:8};
 const lapOffset=.21,lapSlope=.008;
-const maxCrease=.152;
+const maxCrease=.112;
 const ridge=(distance:number,span:number)=>Math.exp(-((distance/span)**2));
 
 // Mirror the cut as well as the buttons. The long grain runs from the
@@ -113,7 +114,7 @@ function tailor(side:number){
         if(!reach)continue;
         const d=mm-at-slant*turn;
         const clear=mm<102?interval(edge,2,15):1;
-        fold+=clear*reach*depth*(.74*ridge(d-11,10.5)-.86*ridge(d,7.6));
+        fold+=.62*clear*reach*depth*(.74*ridge(d-11,10.5)-.86*ridge(d,7.6));
         valley+=clear*reach*depth*ridge(d,8.2);
       }
       const relief=finish>0 ? join+flap+grain+plane+pleat+dart+under+fold : linen;
@@ -133,7 +134,7 @@ function tailor(side:number){
     const slip=mix(.26,.94,interval(mm,29,256));
     const draw=1-interval(mm,67,131);
     // Loose cloth hangs under the arm. The cuff stays round the wrist.
-    const hang=finish>0?.010*interval(mm,38,190)*(1-.5*interval(mm,300,448)):0;
+    const hang=finish>0?.006*interval(mm,38,190)*(1-.5*interval(mm,300,448)):0;
     return {mm,width,pattern,ride,draw,slip,hang,radius:radius+hang};
   });
 }

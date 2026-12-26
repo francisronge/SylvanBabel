@@ -4,12 +4,10 @@ import { Joinery, Surface, type XYZ } from './joinery.ts';
 // The split quill, measured from the lip of the inkwell. It stands in
 // the well until the copyist takes it. Below the lip the bare shaft
 // runs down to the nib.
-// Where the copyist starts and stops, across the open spread and up from
-// its foot, and how far the ink has come at any point beside that line.
-export const WRITING={from:[.06,.85],to:[.76,.40],across:.95,down:.7444};
-export const NIB=-.205;
-const LENGTH=.321;
-const along=(t:number,w=0):XYZ=>[.036*t+.058*t*Math.abs(t)+w,LENGTH*t-w*.4,-.058*t+Math.abs(w)*.64];
+// A goose quill is about as long as the hand that holds it is wide open.
+export const NIB=-.3;
+const LENGTH=.214;
+const along=(t:number,w=0):XYZ=>[.024*t+.039*t*Math.abs(t)+w,LENGTH*t-w*.4,-.039*t+Math.abs(w)*.64];
 
 export function feather(g:Joinery,tip=0){
   const steps=12;
@@ -23,7 +21,7 @@ export function feather(g:Joinery,tip=0){
   }
   for(const sign of [-1,1]){
     const vane=(t:number,cut=false)=>along(t+.128*(1-t)*Math.min(1,(t-.202)*31),
-      (sign<0?-.034:.025)*Math.pow(Math.max(0,Math.sin(Math.PI*(t-.202)/.798)),.64)*(cut?.49:1));
+      (sign<0?-.0235:.0175)*Math.pow(Math.max(0,Math.sin(Math.PI*(t-.202)/.798)),.64)*(cut?.49:1));
     for(let i=0;i<32;i++){
       const a=.202+.798*i/32, b=.202+.798*(i+1)/32;
       g.quad(along(a),vane(a),vane(b,(i+sign*3)%9===1),along(b),sign<0?0xd3bd86:0xf1e6d3,
