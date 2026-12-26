@@ -456,8 +456,8 @@ test('cross-family combinations preserve claims or expose a specific ambiguity w
   // Control's optional index and Phase's optional edge now share fields with
   // eight other fixtures; those pairs are excluded by the field-disjoint rule.
   // Verbal inflection and the scope box add 101 combinations, all complete.
-  // Selection and word building add 105 more.
-  assert.deepEqual(counts, { complete: 1261, competingRoles: 37, competingStages: 1, unownedOutcome: 6, includedByLargerDrawing: 1 });
+  // Selection, proper government, mutation and word building add 214 more.
+  assert.deepEqual(counts, { complete: 1370, competingRoles: 37, competingStages: 1, unownedOutcome: 6, includedByLargerDrawing: 1 });
 });
 
 test('repeated occurrence IDs remain invalid even when a relation explicitly claims sharing', () => {

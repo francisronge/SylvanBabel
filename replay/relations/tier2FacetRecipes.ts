@@ -317,6 +317,20 @@ export const TIER2_FACET_RECIPES: readonly Tier2FacetRecipe[] = [
     checks: [{ kind: 'distinct', roles: ['selection.head', 'selection.selected'] }],
     outputs: [output('Selection feature')]
   }),
+  // The feature a proper governor assigns a trace (Lasnik & Saito 1984).
+  recipe('proper-government', {
+    anchors: [current('government.governor', 1, 1), current('government.trace', 1, 1)],
+    values: [],
+    checks: [{ kind: 'distinct', roles: ['government.governor', 'government.trace'] }],
+    outputs: [output('Government feature')]
+  }),
+  // The floating piece of a word that changes its neighbour's first consonant (Lieber 1983; Laoide-Kemp 2024).
+  recipe('mutation', {
+    anchors: [current('mutation.trigger', 1, 1), current('mutation.target', 1, 1)],
+    values: [value('mutation.class', 1, 1)],
+    checks: [{ kind: 'distinct', roles: ['mutation.trigger', 'mutation.target'] }],
+    outputs: [output('Mutation feature'), output('Mutation line')]
+  }),
   recipe('word-building', {
     anchors: [current('word.host', 1, 1), current('word.dependents', 1)],
     values: [],

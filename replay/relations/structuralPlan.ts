@@ -13,7 +13,7 @@ import { tier2NativePlaqueRows } from './tier2EvidenceQueries.ts';
 import type { UndirectedLinkStyle } from './renderPlan.ts';
 import type { Tier2VisualPrimitiveName } from './tier2FacetTypes.ts';
 import { singleValue } from './tier2PlanValues.ts';
-import { headWordNodeId } from './verbalInflectionEvidence.ts';
+import { headWordNodeId, pronouncedWordIds } from './verbalInflectionEvidence.ts';
 
 export const structuralPlan = {
   'predication': (context) => {
@@ -514,6 +514,32 @@ export const structuralFacetPlan = {
     plaqueStyle: 'selection',
     rows: [{ label: `[\u2022${singleValue(evidence, 'selection.feature')}\u2022]`, value: '' }]
   }),
+  'proper-government': ({ push, base, facet, one }: FacetPlanContext) => push({
+    ...base(facet, ['Government feature'], 'government.feature'),
+    kind: 'node-plaque',
+    anchorNodeIds: [one('government.trace')],
+    plaqueStyle: 'government',
+    rows: [{ label: '[+\u03b3]', value: '' }]
+  }),
+  'mutation': ({ push, base, facet, one, evidence, nodes }: FacetPlanContext) => {
+    const [trigger, target] = [one('mutation.trigger'), one('mutation.target')];
+    // The piece floats at the trigger's right edge and changes the first consonant after it.
+    const words = [pronouncedWordIds(trigger, nodes).at(-1) ?? trigger, pronouncedWordIds(target, nodes)[0] ?? target];
+    push({
+      ...base(facet, ['Mutation feature'], 'mutation.feature'),
+      kind: 'node-plaque',
+      anchorNodeIds: [trigger],
+      positionNodeIds: [words[0]],
+      plaqueStyle: 'mutation',
+      rows: [{ label: `{${singleValue(evidence, 'mutation.class')}}`, value: '' }]
+    });
+    push({
+      ...base(facet, ['Mutation line'], 'mutation.path'),
+      kind: 'undirected-link',
+      pairs: [{ fromNodeId: trigger, toNodeId: target, positionNodeIds: words }],
+      linkStyle: 'mutation'
+    });
+  },
   'word-building': (context: FacetPlanContext) => headLink(context, 'Word bracket', 'word-building', 'word.host', 'word.dependents'),
   'polarity.licensing': polarityLicensingFacet,
   'strong-npi': polarityLicensingFacet,

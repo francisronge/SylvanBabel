@@ -31,6 +31,8 @@ const CASE_GIVERS = new Set(['governor', 'case governor', 'preposition']);
 const CASE_TAKERS = new Set(['complement', 'governed', 'governee']);
 const CHECKING_HEADS = new Set(['head', 'requiring head']);
 const CHECKED_SPECIFIERS = new Set(['specifier', 'expletive', 'satisfier']);
+const CHANGED = new Set(['target', 'dative clitic', 'realized']);
+const NEIGHBOURS = new Set(['trigger', 'context', 'conditioner']);
 const SPELLED_HEADS = new Set(['exponents', 'realized heads', 'heads', 'realized head', 'realized', 'supported head', 'stranded tense']);
 const SPELLINGS = new Set(['form', 'exponent', 'text', 'word', 'surface', 'surface form', 'surface word', 'realized form', 'verbal complex']);
 const SPELLED_FEATURES = new Set(['tense', 'features', 'inflection', 'infl', 'agreement', 'phi']);
@@ -116,10 +118,17 @@ export function recoverStandardWording(evidence: Tier2FacetEvidence): EvidenceSc
   if (typing && types.length) return [scopeEvidence(evidence, 'plaque.structured',
     [{ entry: typing.source, concept: 'plaque.anchor' }], types.map(entry => ({ entry, concept: 'plaque.rows' })))];
 
+  // One word spelled as another beside its neighbour (spurious se): the plate states both forms at the word.
+  const changed = names(/mutation|lenition|eclipsis/iu) ? undefined : pair(one(CHANGED), one(NEIGHBOURS)), word = changed && nodes.get(changed.source.items[0])?.word?.trim().toLowerCase();
+  const forms = values.map(entry => entry.items.length === 1 ? entry.items[0].trim().toLowerCase() : '');
+  if (changed && word && forms.length === 2 && forms.every(Boolean) && forms[0] !== forms[1] && forms.includes(word))
+    return [scopeEvidence(evidence, 'pf.structured', [{ entry: changed.source, concept: 'rewrite.output' }],
+      values.map(entry => ({ entry, concept: 'pf.rows' })))];
+
   const spelled = only(SPELLED_HEADS);
   const spellings = values.filter(entry => SPELLINGS.has(normalizeTier2Synonym(entry.key)) && entry.items.length === 1 && entry.items[0].trim());
   // The plate shows the features a head spells out beside their form.
-  if (spelled && anchors.length === 1 && spellings.length === 1) return [scopeEvidence(evidence, 'pf.structured',
+  if (spelled && spellings.length === 1 && anchors.every(entry => entry === spelled || NEIGHBOURS.has(normalizeTier2Synonym(entry.key)))) return [scopeEvidence(evidence, 'pf.structured',
     [{ entry: spelled, concept: 'rewrite.output' }], values.filter(entry => entry === spellings[0] || spelled.items.length === 1
       || SPELLED_FEATURES.has(normalizeTier2Synonym(entry.key))).map(entry => ({ entry, concept: 'pf.rows' })))];
   return [];

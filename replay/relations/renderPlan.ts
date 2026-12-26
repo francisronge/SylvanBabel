@@ -297,6 +297,7 @@ export type UndirectedLinkStyle =
   | 'strong-npi'
   | 'gapping-pair'
   | 'verbal-inflection'
+  | 'mutation'
   | 'word-building';
 
 
@@ -369,6 +370,8 @@ export type DomainMarkPlanItem = PlanItemBase & {
 export type NodePlaqueStyle =
   | 'feature'
   | 'selection'
+  | 'government'
+  | 'mutation'
   | 'realization'
   | 'correspondence'
   | 'cooper-storage'
@@ -379,6 +382,10 @@ export type NodePlaqueStyle =
   | 'impoverishment'
   | 'spellout-label';
 
+
+/** Notation written straight on the tree beside a node, with no box around it. */
+export const BARE_MARKS: ReadonlySet<string> = new Set(['selection', 'government', 'mutation']);
+export const isBareMark = (item: RelationPlanItem): item is NodePlaquePlanItem => item.kind === 'node-plaque' && BARE_MARKS.has(item.plaqueStyle);
 
 export type NodePlaquePlanItem = PlanItemBase & {
   kind: 'node-plaque';

@@ -253,8 +253,17 @@
   stroke-linejoin: miter;
   filter: drop-shadow(0 0 3px rgba(52, 211, 153, 0.32));
 }
-/* A selecting head's feature, satisfied (Zyman 2021: (58)). */
-.babel-selection-text {
+/* A mutation's dotted arrow from the floating piece to the consonant (Laoide-Kemp 2024: slide 27). */
+.babel-mutation {
+  fill: none;
+  stroke: rgba(110, 231, 183, 0.94);
+  stroke-width: 4.4px;
+  stroke-dasharray: 0.1 11;
+  stroke-linecap: round;
+}
+/* Notation written straight on the tree: a selected head's satisfied feature (Zyman 2021: (58)),
+ * a governed trace's [+γ] (Lasnik & Saito 1984), a mutation's {L}. */
+.babel-bare-mark-text {
   fill: #a7f3d0;
   /* The ground's own colour: a curve passing here breaks at the letters. */
   stroke: #02100b;
@@ -1147,6 +1156,7 @@ svg :is(
   .babel-control-dependency-marker path,
   .babel-predication-path,
   .babel-inflection-path,
+  .babel-mutation,
   .babel-word-building,
   .babel-selection-strike,
   .babel-binding-domain,

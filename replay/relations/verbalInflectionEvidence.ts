@@ -13,10 +13,10 @@ const VERBAL_HEADS = new Set(['V', 'v', 'Voice', 'Appl', 'Cause', 'Asp', 'Perf',
   'Cop', 'Prt', 'Part', 'T', 'I', 'Infl', 'Fin', 'AgrO', 'AgrS', 'Mood', 'Neg']);
 
 const GIVES_FORM = new Set(['valuer', 'licensor', 'licenser', 'licensing head', 'checker', 'auxiliary', 'finite auxiliary',
-  'tense', 'tense head', 'inflection', 'inflectional head', 'affix', 'selector', 'probe', 'feature source']);
+  'tense', 'tense head', 'inflection', 'inflectional head', 'affix', 'selector', 'probe', 'feature source', 'governor']);
 const TAKES_FORM = new Set(['valued', 'valued head', 'recipient', 'licensee', 'licensed head', 'participle', 'verb', 'lexical verb',
   'inflected verb', 'inflected head', 'verbal head', 'verbal host', 'verbal complex', 'host', 'target', 'goal', 'selected',
-  'selected head', 'feature target']);
+  'selected head', 'feature target', 'governed']);
 
 /** Values naming the form given; the rest of the inflection may accompany one. */
 const FORM_VALUES = new Set(['form', 'verbal form', 'verb form', 'licensed form', 'inflection', 'inflectional form', 'verbal inflection',
@@ -70,14 +70,19 @@ export function recoverVerbalInflection(evidence: Tier2FacetEvidence): EvidenceS
     [...forms, ...(STATES_FORM_ONLY.has(normalizeTier2Synonym(source.key)) ? [] : named(ACCOMPANYING_VALUES))].map(entry => ({ entry, concept: 'inflection.form' })))];
 }
 
+/** The pronounced words under a node, in order. */
+export function pronouncedWordIds(nodeId: string, nodes: ReadonlyMap<string, SyntaxNode>): string[] {
+  const pronounced = (node: SyntaxNode | undefined): string[] => !node || node.silent ? []
+    : node.children?.length ? node.children.flatMap(pronounced) : node.word?.trim() ? [node.id] : [];
+  return pronounced(nodes.get(nodeId));
+}
+
 /** Where a head's word stands. A silent v that its verb has joined is spelled
  * by that verb, so its inflection is drawn at the complex's one word. */
 export function headWordNodeId(nodeId: string, nodes: ReadonlyMap<string, SyntaxNode>): string {
-  const pronounced = (node: SyntaxNode | undefined): string[] => !node || node.silent ? []
-    : node.children?.length ? node.children.flatMap(pronounced) : node.word?.trim() ? [node.id] : [];
   let current = nodes.get(nodeId);
   while (current) {
-    const words = pronounced(current);
+    const words = pronouncedWordIds(current.id, nodes);
     if (words.length) return words.length === 1 ? words[0] : nodeId;
     const id: string = current.id;
     current = [...nodes.values()].find(node => node.children?.some(child => child.id === id));

@@ -1731,7 +1731,7 @@ const MEASURED_MARKS: ReadonlySet<string> = new Set(['trajectory', 'fallback', '
   'node-plaque/theta-grid', 'node-plaque/feature', 'node-plaque/realization', 'node-badges/theta-role',
   'directed-path/case-assignment', 'directed-path/case-agree',
   'undirected-link/pair-merge', 'undirected-link/predication', 'undirected-link/feature-sharing',
-  'node-plaque/selection', ...HEAD_LINKS.map(style => `undirected-link/${style}`)]);
+  'node-plaque/selection', 'node-plaque/government', 'node-plaque/mutation', ...HEAD_LINKS.map(style => `undirected-link/${style}`)]);
 const isMeasuredMark = (item: RelationPlanItem) => MEASURED_MARKS.has(item.kind === 'node-plaque' ? `${item.kind}/${item.plaqueStyle}`
   : item.kind === 'node-badges' ? `${item.kind}/${item.badgeStyle}` : item.kind === 'directed-path' ? `${item.kind}/${item.pathStyle}`
     : item.kind === 'undirected-link' ? `${item.kind}/${item.linkStyle}` : item.kind);

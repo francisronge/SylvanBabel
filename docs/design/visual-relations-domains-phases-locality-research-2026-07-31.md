@@ -314,10 +314,11 @@ drawing convention.
 ### Proper Government, ECP, and Gamma Marking
 
 The sources inspected mark traces with unary `+gamma` or `-gamma` annotations
-and otherwise use ordinary dependencies. Those annotations can be authored on
-the relevant leaf; they are not an overlay by themselves.
+and otherwise use ordinary dependencies. A model that states the claim as a
+relation does not also write the annotation on its leaf, so Babel writes
+`[+γ]` beside the governed trace (Lasnik & Saito 1984).
 
-**Result:** no separate visual relation.
+**Result:** one mark on the trace, no path from its governor.
 
 ## Pass Outcome
 
@@ -354,8 +355,8 @@ research context for ordinary movement rather than a separate renderer claim.
   derivations, with no additional overlay.
 - **Freezing, criterial freezing, and Strict Cycle:** ordinary movement order in
   Replay; the reviewed sources establish no separate overlay.
-- **Proper Government, ECP, and gamma marking:** unary annotations on authored
-  leaves, not renderer overlays.
+- **Proper Government, ECP, and gamma marking:** a unary annotation on the
+  governed trace, not a path.
 
 The source figures and Babel mappings in the four implemented candidates were
 reviewed on 2026-07-31. Relations classified above as stress contexts or as

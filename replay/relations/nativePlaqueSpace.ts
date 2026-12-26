@@ -8,10 +8,10 @@ import { treeInkObstacles, type TreeInkTextMeasure } from '../treeInkGeometry.ts
 import type { TreeLabelBounds, TreeLabelMeasure, TreeLabelRuns } from '../treeLabelRuns.ts';
 import { dependentCaseStatePlaques, featureSharingVineRoutes, vineConvergence, vineStarts } from './markGeometry.ts';
 import type { Point } from './overlayGeometry.ts';
-import { nativeRelationPlaqueRects, outerLabelSide, selectionFeatureRects, type PlaqueRect } from './plaquePlacement.ts';
+import { nativeRelationPlaqueRects, bareMarkRects, outerLabelSide, type PlaqueRect } from './plaquePlacement.ts';
 import type { PlaqueTextMeasure } from './plaqueTextLayout.ts';
 import { boundingRect } from './rectGeometry.ts';
-import type { RelationPlanItem } from './renderPlan.ts';
+import { isBareMark, type RelationPlanItem } from './renderPlan.ts';
 
 type Node = HierarchyPointNode<SyntaxNode>;
 
@@ -25,7 +25,7 @@ type NativePlaqueMeasures = {
 
 export const isFixedNativePlaque = (item: RelationPlanItem) => item.kind === 'undirected-link' && item.linkStyle === 'feature-sharing'
   || item.kind === 'directed-path' && item.pathStyle === 'dependent-case'
-  || item.kind === 'node-plaque' && item.plaqueStyle === 'selection';
+  || isBareMark(item);
 
 /** Fixed native plaques keep their geometry. Other plaques reserve their full
  * measured footprint, including the range of retained terminal/index variants. */
@@ -98,7 +98,7 @@ function nativePlaqueSpace(items: RelationPlanItem[], nodes: Node[], {
     const result: [PlaqueRect, PlaqueRect] = [edge(false), edge(true)];
     anchors.set(key, result); return result;
   };
-  const selection = [0, 1].map(edge => selectionFeatureRects(fixed, id => anchor(id, false)?.[edge] ?? null,
+  const bare = [0, 1].map(edge => bareMarkRects(fixed, (id, terminal) => (anchor(id, terminal) ?? anchor(id, true))?.[edge] ?? null,
     id => outerLabelSide(byId.get(id)!), measurePlaqueText));
   const vines = fixed.flatMap(item => {
     if (item.kind !== 'undirected-link') return [];
@@ -108,7 +108,7 @@ function nativePlaqueSpace(items: RelationPlanItem[], nodes: Node[], {
   });
   const footprints = fixed.flatMap((item, index) => {
     if (item.kind === 'node-plaque') {
-      const boxes = selection.flatMap(rects => rects.get(index) ?? []);
+      const boxes = bare.flatMap(rects => rects.get(index) ?? []);
       return boxes.length ? [boundingRect(boxes)] : [];
     }
     let alternatives: PlaqueRect[][];

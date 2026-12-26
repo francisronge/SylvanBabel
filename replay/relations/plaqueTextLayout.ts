@@ -1,4 +1,5 @@
 /** Shared local-SVG text layout; measurement is supplied by the renderer, never a DOM dependency. */
+import { BARE_MARKS } from './renderPlan.ts';
 import { completesPrevious, joiner, openingBracket, wordCharacter } from '../categoryTextLayout.ts';
 
 export type PlaqueTextStyle = Readonly<{
@@ -75,8 +76,8 @@ const styles = {
     title: { fontFamily: "'JetBrains Mono', monospace", fontSize: 20, fontWeight: 800, letterSpacing: 2.4 },
     row: { fontFamily: "'JetBrains Mono', monospace", fontSize: 30, fontWeight: 800, letterSpacing: 0.6 }
   },
-  // A selecting head's own feature: bare text beside the head, no shell.
-  selection: {
+  // Notation written straight on the tree, with no shell.
+  bare: {
     title: { fontFamily: "'JetBrains Mono', monospace", fontSize: 32, fontWeight: 800, letterSpacing: 0 },
     row: { fontFamily: "'JetBrains Mono', monospace", fontSize: 32, fontWeight: 800, letterSpacing: 0 }
   }
@@ -229,14 +230,14 @@ export const prepareSharedFeatureTextLayout = (label = '', measureText?: PlaqueT
 
 export type PlaqueTextVariant = keyof typeof styles;
 export const plaqueTextVariant = (plaqueStyle: string): PlaqueTextVariant =>
-  plaqueStyle === 'feature' || plaqueStyle === 'selection' ? plaqueStyle : 'generic';
+  plaqueStyle === 'feature' ? plaqueStyle : BARE_MARKS.has(plaqueStyle) ? 'bare' : 'generic';
 
 export const preparePlaqueTextLayout = (
   content: { title?: string; rows: readonly { label: string; value: string }[] },
   options: PlaqueTextLayoutOptions & { variant?: PlaqueTextVariant } = {}
 ): PlaqueTextLayout => {
   const feature = options.variant === 'feature';
-  const font = styles[options.variant ?? 'generic'], selection = options.variant === 'selection';
+  const font = styles[options.variant ?? 'generic'], bare = options.variant === 'bare';
   const paddingX = feature ? 18 : 8;
   const measure = createTextMeasure(options.measureText);
   // Uppercase is the existing feature-title appearance; authored content remains on the plan item.
@@ -246,7 +247,7 @@ export const preparePlaqueTextLayout = (
   const rowTexts = content.rows.map(({ label, value }) => feature
     ? `[${label}: ${value}]`
     : value ? `${label}: ${value}` : label);
-  let naturalWidth = feature ? 360 : selection ? 0 : 96;
+  let naturalWidth = feature ? 360 : bare ? 0 : 96;
   if (!feature) {
     const includeWidth = (text: string, style: PlaqueTextStyle) => {
       text.split(/\r\n|\r|\n/u).forEach((line) => {
@@ -278,11 +279,11 @@ export const preparePlaqueTextLayout = (
     ? Math.max(feature ? 46 : 20, title.bottom + (feature ? 15 : 2))
     : paddingX;
   const rows = rowTexts.map((text, rowIndex) => {
-    const row = block(text, font.row, rowTop, feature ? 25 : selection ? 26 : 8, feature ? 32 : selection ? 34 : 15, feature ? 1 : 0);
+    const row = block(text, font.row, rowTop, feature ? 25 : bare ? 26 : 8, feature ? 32 : bare ? 34 : 15, feature ? 1 : 0);
     rowTop = row.bottom + (feature ? 12 : 0);
     return { ...row.block, rowIndex };
   });
-  return { width, ...plaqueViewport(rowTop + (feature ? 16 : selection ? paddingX : 0), font.row.fontSize), ...(title ? { title: title.block } : {}), rows };
+  return { width, ...plaqueViewport(rowTop + (feature ? 16 : bare ? paddingX : 0), font.row.fontSize), ...(title ? { title: title.block } : {}), rows };
 };
 
 /** The space a Case plaque keeps below its last row. */

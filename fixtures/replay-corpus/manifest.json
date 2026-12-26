@@ -208,7 +208,7 @@
       "source": "../showcase/movement.json",
       "selector": "/cases/5",
       "mechanisms": ["showcase"],
-      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"1a1ec5285437a33fdf971c702ce7ab04c2b53aa7c2f4c0b807d788f09cfe9a5a","to":"0b2896630983ec9d8280c521ae0adab31a09989b478e8ac6358ad9770fea0e06"}
+      "allow": {"plan":true,"reason":"Government, a mutation or a form changed by its neighbour is now drawn. No syntax moves.","from":"0b2896630983ec9d8280c521ae0adab31a09989b478e8ac6358ad9770fea0e06","to":"134d0a55cbd8acdc2dd2a2fd95736b633e9bfabde896251658504fc75e5d752f"}
     },
     {
       "id": "showcase-53-en-object-control",

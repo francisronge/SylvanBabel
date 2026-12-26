@@ -8,7 +8,7 @@ import { categoryTextLayout } from './categoryTextLayout.ts';
 import { buildStageCoordinateReservations, closesOnEntry, entryCarry, recordClosingEntry } from './stageCoordinates.ts';
 import { buildReplayPlaqueSchedule, plaqueScheduleOver, stageTreeLayoutSize, type StageLayoutInput, type MeasuredStageCoordinates, type ReplayPlaqueSchedule } from './stageCamera.ts';
 import type { TreeCoordinateReservation } from './treeLayout.ts';
-import { nativeRelationPlaqueRects, prepareStagePlaqueRequests, selectionFeatureRects } from './relations/plaquePlacement.ts';
+import { bareMarkRects, nativeRelationPlaqueRects, prepareStagePlaqueRequests } from './relations/plaquePlacement.ts';
 import { resolveDisplayedTrajectoryAttachments } from './relations/renderPlan.ts';
 import type { PlaqueTextMetrics, PlaqueTextStyle } from './relations/plaqueTextLayout.ts';
 import { collectTreeInkMeasurements, type TreeInkTextMetrics, type TreeInkTextStyle } from './treeInkGeometry.ts';
@@ -179,7 +179,7 @@ export function* measurePlaqueLayoutJob(input: StageLayoutInput): Generator<void
       prepareStagePlaqueRequests(items, nodes as d3.HierarchyPointNode<SyntaxNode>[], measurePlaqueText);
       const labelFor = (id: string) => byId.has(id) ? { x: 0, y: 0, width: 1, height: 1 } : null;
       nativeRelationPlaqueRects(items, labelFor, measurePlaqueText);
-      selectionFeatureRects(items, labelFor, () => 'left', measurePlaqueText);
+      bareMarkRects(items, labelFor, () => 'left', measurePlaqueText);
       assertCurrent();
       yield;
     }

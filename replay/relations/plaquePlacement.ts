@@ -42,7 +42,8 @@ import {
   type PlaqueTextMeasure
 } from './plaqueTextLayout.ts';
 import { boundingRect } from './rectGeometry.ts';
-import { planItemRelationRefs, remapPlanOccurrence, type RelationPlanItem } from './renderPlan.ts';
+import { BARE_MARK_GAP } from './headLinkGeometry.ts';
+import { BARE_MARKS, isBareMark, planItemRelationRefs, remapPlanOccurrence, type RelationPlanItem } from './renderPlan.ts';
 import type { TreeLabelMeasure, TreeLabelRuns } from '../treeLabelRuns.ts';
 import type { PocketRoute } from './pocketHold.ts';
 export { plaquesOverlap } from './plaqueObstacleIndex.ts';
@@ -953,8 +954,8 @@ export function prepareStagePlaqueRequests(items: RelationPlanItem[], nodes: Nod
   items.forEach((item, index) => {
     if (includes && !includes(index)) return;
     if (item.kind === 'node-plaque') {
-      // A head's own feature stands beside its label (selectionFeatureRects), not in a pocket.
-      if (item.plaqueStyle === 'selection') return;
+      // Bare notation stands beside its own node (bareMarkRects), not in a pocket.
+      if (BARE_MARKS.has(item.plaqueStyle)) return;
       if (item.plaqueStyle === 'feature') {
         if (featurePlaqueAssignment(items, index) !== undefined) return;
       }
@@ -1547,27 +1548,27 @@ export function nativeRelationPlaqueRects(items: RelationPlanItem[],
   });
 }
 
-/** The space between a head's label and its own feature, and between two features of one head. */
-const LABEL_FEATURE_GAP = 14;
 /** The side of a node's label that no branch above it crosses: away from its sister. */
 export function outerLabelSide(node: Pick<Node, 'x' | 'parent'>): 'left' | 'right' {
   for (let parent = node.parent; parent; parent = parent.parent)
     if (Math.abs(parent.x - node.x) > 1) return node.x > parent.x ? 'right' : 'left';
   return 'left';
 }
-/** Each selection feature's box, by item index: level with its head's category label, on the
- * label's outer side. A head's later features stand further out, in plan order. */
-export function selectionFeatureRects(items: RelationPlanItem[], labelFor: (id: string) => PlaqueRect | null,
+/** Each bare mark's box, by item index: level with its node's category label (or its word, when
+ * that is all it shows), on the outer side, or after the word for the piece a word carries at its edge. Later marks stand further out, in plan order. */
+export function bareMarkRects(items: RelationPlanItem[], labelFor: (id: string, terminal: boolean) => PlaqueRect | null,
   sideFor: (id: string) => 'left' | 'right', measureText?: PlaqueTextMeasure): Map<number, PlaqueRect> {
   const rects = new Map<number, PlaqueRect>(), taken = new Map<string, number>();
   items.forEach((item, index) => {
-    if (item.kind !== 'node-plaque' || item.plaqueStyle !== 'selection') return;
-    const { width, height } = preparePlaqueTextLayout(item, { variant: 'selection', measureText });
-    const id = item.anchorNodeIds[0], label = labelFor(id);
+    if (!isBareMark(item)) return;
+    const { width, height } = preparePlaqueTextLayout(item, { variant: 'bare', measureText });
+    const word = item.plaqueStyle === 'mutation', id = item.positionNodeIds?.[0] ?? item.anchorNodeIds[0];
+    const label = labelFor(id, word), key = `${id}:${word}`;
     if (!label) return;
-    const offset = LABEL_FEATURE_GAP + (taken.get(id) ?? 0);
-    taken.set(id, offset + width);
-    rects.set(index, { x: sideFor(id) === 'left' ? label.x - offset - width : label.x + label.width + offset,
+    const side = word ? 'right' : sideFor(id);
+    const offset = BARE_MARK_GAP + (taken.get(key) ?? 0);
+    taken.set(key, offset + width);
+    rects.set(index, { x: side === 'left' ? label.x - offset - width : label.x + label.width + offset,
       y: label.y + (label.height - height) / 2, width, height });
   });
   return rects;

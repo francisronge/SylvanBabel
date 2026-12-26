@@ -15,11 +15,12 @@ import {
 import {
   featureCollectionPlaquePath
 } from '../../replay/relations/overlayGeometry.ts';
-import { outerLabelSide, projectPlaqueLayout, selectionFeatureRects } from '../../replay/relations/plaquePlacement.ts';
+import { bareMarkRects, outerLabelSide, projectPlaqueLayout } from '../../replay/relations/plaquePlacement.ts';
 import {
   reservePlaqueViewport
 } from '../../replay/relations/plaqueTextLayout.ts';
 import {
+  BARE_MARKS,
   type RelationPlanItem
 } from '../../replay/relations/renderPlan.ts';
 import {
@@ -170,18 +171,20 @@ export function createPlaqueDrawing({
         .attr('data-pf-row-refs', JSON.stringify(primitive.rowRefs || []));
       return;
     }
-    if (primitive.plaqueStyle === 'selection') {
-      const head = planItem.kind === 'node-plaque' ? planItem.anchorNodeIds[0] : '';
-      const origin = withPlaqueTextMeasure(svg, measureText => selectionFeatureRects(frameItems,
-        id => measuredTreeLabelRectNow(id, false), id => {
+    if (BARE_MARKS.has(primitive.plaqueStyle)) {
+      const anchorId = planItem.kind === 'node-plaque' ? planItem.anchorNodeIds[0] : '';
+      const origin = withPlaqueTextMeasure(svg, measureText => bareMarkRects(frameItems,
+        (id, terminal) => terminal ? measuredTerminalSubtreeRectNow(id)
+          : measuredTreeLabelRectNow(id, false) ?? measuredTerminalSubtreeRectNow(id), id => {
           const anchor = resolveOverlayAnchor(id);
           return anchor ? outerLabelSide(anchor) : 'left';
         }, measureText)).get(primitive.itemIndex);
       const block = primitive.textLayout.rows[0], line = block?.lines[0];
       if (!origin || !line) return;
-      const mark = host.append('g').attr('class', 'babel-selection-feature').attr('opacity', emphasis === 'quiet' ? 0.3 : null)
-        .attr('data-selection-head', head);
-      drawPlaqueText(mark, block, 'babel-selection-text', origin);
+      const mark = host.append('g').attr('class', `babel-bare-mark babel-${primitive.plaqueStyle}-feature`).attr('opacity', emphasis === 'quiet' ? 0.3 : null)
+        .attr('data-mark-anchor', anchorId);
+      drawPlaqueText(mark, block, 'babel-bare-mark-text', origin);
+      if (primitive.plaqueStyle !== 'selection') return;
       // Zyman's stroke: it rises from left to right through the brackets.
       const middle = origin.y + line.y - line.ascent * 0.36, rise = line.width * 0.07;
       mark.append('line').attr('class', 'babel-selection-strike')

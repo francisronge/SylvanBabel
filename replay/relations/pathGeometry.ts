@@ -491,8 +491,8 @@ export const pathGeometry = {
           type: 'shape-path',
           shapeStyle: linkStyle,
           d,
-          stroke: linkStyle === 'verbal-inflection' ? 'dashed' : 'solid',
-          arrowhead: false,
+          stroke: linkStyle === 'word-building' ? 'solid' : 'dashed',
+          arrowhead: linkStyle === 'mutation',
           extent: points.map(({ x, y }) => ({ x: x - 5, y: y - 5, width: 10, height: 10 })),
           itemIndex
         });
