@@ -531,6 +531,18 @@ export const domainFacetPlan = {
     });
     return;
   },
+  'scope.region': (context: FacetPlanContext) => {
+    const { push, base, facet, one, nodes } = context;
+    push({
+      ...base(facet, ['Scope domain'], 'scope.region'),
+      kind: 'domain-mark',
+      rootNodeId: one('scope.region'),
+      memberNodeIds: collectSubtreeIds(nodes.get(one('scope.region'))),
+      subtreeDerived: [{ field: 'memberNodeIds', rootNodeId: one('scope.region'), mode: 'all' }],
+      domainStyle: 'scope'
+    });
+    return;
+  },
   'domain.annotation': (context: FacetPlanContext) => {
     const { push, base, facet, one, evidence } = context;
     push({

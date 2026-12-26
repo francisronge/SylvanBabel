@@ -180,7 +180,7 @@ test('every recipe diagnoses competing groups in all evidence it uses', () => {
       ['values', 'authoredValues', recipe.values.map(r => r.value)]
     ]) {
       for (const concept of new Set(concepts)) {
-        if (field === 'values' ? ['plaque.rows', 'pf.rows'].includes(concept)
+        if (field === 'values' ? ['plaque.rows', 'pf.rows', 'inflection.form'].includes(concept)
           : ['phase.edge', 'large.anchor.array'].includes(concept)) continue;
         const original = evidence[entriesKey]?.find(entry => entry.concepts.includes(concept));
         if (!original) continue;
@@ -226,7 +226,7 @@ test('all required value fields are necessary and unknown additions remain attac
   }
 });
 
-test('all 69 audited primitives lower through production and Tier-2 metadata changes no bound drawing data', () => {
+test('all audited primitives lower through production and Tier-2 metadata changes no bound drawing data', () => {
   const fixtures = TIER2_FACET_RECIPES.map((recipe) => ({
     recipe,
     fixture: buildFacetFixture(recipe)
@@ -455,7 +455,8 @@ test('cross-family combinations preserve claims or expose a specific ambiguity w
   // six with an unqualified negative outcome that cannot assert coreference.
   // Control's optional index and Phase's optional edge now share fields with
   // eight other fixtures; those pairs are excluded by the field-disjoint rule.
-  assert.deepEqual(counts, { complete: 1055, competingRoles: 37, competingStages: 1, unownedOutcome: 6, includedByLargerDrawing: 1 });
+  // Verbal inflection and the scope box add 101 combinations, all complete.
+  assert.deepEqual(counts, { complete: 1156, competingRoles: 37, competingStages: 1, unownedOutcome: 6, includedByLargerDrawing: 1 });
 });
 
 test('repeated occurrence IDs remain invalid even when a relation explicitly claims sharing', () => {

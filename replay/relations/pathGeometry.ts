@@ -27,6 +27,7 @@ import {
 } from './markGeometry.ts';
 import type { Point, Rect } from './overlayGeometry.ts';
 import { trajectorySourceNodeId } from './renderPlan.ts';
+import { verbalInflectionCurve, type InflectedHead } from './verbalInflectionGeometry.ts';
 
 /** Babel's movement curve between two bound occurrences. Only the binder sees the
  * departure's parent and the tree labels; the painter reads the side from `bowSide`. */
@@ -462,6 +463,38 @@ export const pathGeometry = {
           ...(pairIndex === 0 && item.label
             ? { label: item.label, labelAt: { x: (from.x + to.x) / 2, y: Math.max(startY, endY) + 60 } }
             : {}),
+          itemIndex
+        });
+      });
+      return;
+    }
+    if (item.linkStyle === 'verbal-inflection') {
+      const head = (nodeId: string): InflectedHead | null => {
+        const at = requirePoint(itemIndex, nodeId);
+        if (!at) return null;
+        const word = context.positionFor(nodeId, 'terminal'), labels = context.trajectoryLabelBoxes();
+        const box = (x: number, bottom: number) => labels.filter(rect => rect.x <= x && rect.x + rect.width >= x
+          && Math.abs(rect.y + rect.height - bottom) < 40)
+          .sort((a, b) => Math.abs(a.y + a.height - bottom) - Math.abs(b.y + b.height - bottom))[0];
+        return {
+          label: box(at.x, at.y) ?? { x: at.x - 25, y: at.y - 45, width: 50, height: 45 },
+          word: word && (box(word.x, word.y) ?? { x: word.x - 60, y: word.y - 65, width: 120, height: 65 })
+        };
+      };
+      item.pairs.forEach(pair => {
+        const [from, to] = [pair.fromNodeId, pair.toNodeId].map((nodeId, index) => {
+          const wordAt = pair.positionNodeIds?.[index];
+          return head(wordAt && context.positionFor(wordAt, 'terminal') ? wordAt : nodeId);
+        });
+        if (!from || !to) return;
+        const curve = verbalInflectionCurve(from, to, context.trajectoryLabelBoxes());
+        primitives.push({
+          type: 'shape-path',
+          shapeStyle: 'verbal-inflection',
+          d: curve.d,
+          stroke: 'dashed',
+          arrowhead: false,
+          extent: curve.points.map(({ x, y }) => ({ x: x - 5, y: y - 5, width: 10, height: 10 })),
           itemIndex
         });
       });

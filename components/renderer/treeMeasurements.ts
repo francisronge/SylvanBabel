@@ -2,6 +2,7 @@ import * as d3 from 'd3';
 import { getNodeId, isReplayDisplayChild } from '../../replay/displayIdentity.ts';
 import { resolveUniqueDisplayTerminal } from '../../replay/relations/trajectoryAttachment.ts';
 import { categoryLineBaselineY, outlinedTreeLabelCell, SHELL_ATTACHMENT_CLEARANCE, TERMINAL_ATTACHMENT_Y, TRAJECTORY_ROUTES } from '../../replay/rendererMetrics.ts';
+import type { Rect } from '../../replay/relations/overlayGeometry.ts';
 import { treeLabelIndexAttributes, type TreeLabelRuns } from '../../replay/treeLabelRuns.ts';
 import { isDisplayTerminalNode } from '../../replay/replaySurfaceNotation.ts';
 import { type HierNode } from '../../replay/types.ts';
@@ -163,6 +164,17 @@ export function createTreeMeasurements({ g, overlayNodeById, measureGraphicsElem
     .map((label) => measureGraphicsElementsInTreeSpace([label]))
     .filter((rect): rect is { x: number; y: number; width: number; height: number } =>
       Boolean(rect && (rect.width || rect.height)));
+  /** Every painted label, split by whether its node belongs to the given subtree. */
+  const measuredSubtreeLabelRects = (nodeId: string) => {
+    const subtreeIds = new Set(overlayNodeById.get(nodeId)?.descendants()
+      .map((candidate) => getNodeId(candidate as unknown as HierNode)));
+    const inside: Rect[] = [], outside: Rect[] = [];
+    g.selectAll<SVGTextElement, HierNode>('.category-label, .terminal-label').each(function measure(node) {
+      const rect = measureGraphicsElementsInTreeSpace([this]);
+      if (rect && (rect.width || rect.height)) (subtreeIds.has(getNodeId(node)) ? inside : outside).push(rect);
+    });
+    return { inside, outside };
+  };
   const measuredTerminalSubtreeRectNow = (nodeId: string) => {
     const anchor = overlayNodeById.get(nodeId);
     if (!anchor) return null;
@@ -236,6 +248,7 @@ export function createTreeMeasurements({ g, overlayNodeById, measureGraphicsElem
     measuredTerminalBottom,
     measuredTreeTextTopY,
     measuredTreeLabelRects,
+    measuredSubtreeLabelRects,
     measuredTerminalSubtreeRectNow,
     measuredTreeLabelRectNow,
     exactScreenTreeLabelRectNow,

@@ -6,7 +6,7 @@ import { paintedShift, type PaintedNodes } from './cameraCarry.ts';
 import { argumentSharingDomainEllipse, argumentSharingEllipseBounds } from './relations/argumentSharingGeometry.ts';
 import { bindingDomainTreeRect, bindingEllipseBounds, sceneBindingDomainEllipse } from './relations/bindingDomainGeometry.ts';
 import { bindRelationPlanFrame } from './relations/geometryBinding.ts';
-import { stagePositionProvider, trajectoryPlaqueObstacles, trajectoryPoints, treeLabelBoxes } from './relations/trajectoryObstacles.ts';
+import { isRoutedPath, stagePositionProvider, trajectoryPlaqueObstacles, trajectoryPoints, treeLabelBoxes } from './relations/trajectoryObstacles.ts';
 import { boundOverlayBounds, quadraticRouteBounds, TRAJECTORY_CLEARANCE, type OverlayBounds } from './relations/geometryBounds.ts';
 import { controlPlaqueObstacles } from './relations/controlPlaqueSpace.ts';
 import { predicationPlaqueObstacles } from './relations/predicationPlaqueSpace.ts';
@@ -1518,7 +1518,7 @@ export function measureStagePlaqueSpace(input: StageLayoutInput, geometry?: Stag
         || isPlanItemRevealed(item, input.stageIndex, scene.playedRelations)), items, byId, currentNodes, input.measureCategoryText));
       // Use the trajectory binder's actual geometry in each frame's coordinates.
       if (input.plan) obstacles.push(...trajectoryPlaqueObstacles(input.plan, input.stageIndex,
-        marks.filter(item => item.kind === 'trajectory'), byId, () => treeLabelBoxes(currentNodes, input,
+        marks.filter(isRoutedPath), byId, () => treeLabelBoxes(currentNodes, input,
           input.treeLabelRuns ? sceneLabelRuns(input, scene.stepIndices) : undefined)));
       return obstacles;
     };
@@ -1717,7 +1717,8 @@ export type StageCameraFit = { bounds: OverlayBounds | null; containment: Overla
 const MEASURED_MARKS: ReadonlySet<string> = new Set(['trajectory', 'fallback', 'coindex',
   'node-plaque/theta-grid', 'node-plaque/feature', 'node-plaque/realization', 'node-badges/theta-role',
   'directed-path/case-assignment', 'directed-path/case-agree',
-  'undirected-link/pair-merge', 'undirected-link/predication', 'undirected-link/feature-sharing']);
+  'undirected-link/pair-merge', 'undirected-link/predication', 'undirected-link/feature-sharing',
+  'undirected-link/verbal-inflection']);
 const isMeasuredMark = (item: RelationPlanItem) => MEASURED_MARKS.has(item.kind === 'node-plaque' ? `${item.kind}/${item.plaqueStyle}`
   : item.kind === 'node-badges' ? `${item.kind}/${item.badgeStyle}` : item.kind === 'directed-path' ? `${item.kind}/${item.pathStyle}`
     : item.kind === 'undirected-link' ? `${item.kind}/${item.linkStyle}` : item.kind);

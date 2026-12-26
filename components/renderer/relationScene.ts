@@ -157,6 +157,7 @@ export function paintRelationScene({
       measuredTerminalBottom,
       measuredTreeTextTopY,
       measuredTreeLabelRects,
+      measuredSubtreeLabelRects,
       measuredTerminalSubtreeRectNow,
       measuredTreeLabelRectNow,
       exactScreenTreeLabelRectNow,
@@ -567,6 +568,7 @@ export function paintRelationScene({
     const { drawShapePath, drawPathNodeRing } = createShapeDrawing({
       measuredTreeLabelRectNow,
       measuredTerminalSubtreeRectNow,
+      measuredTreeLabelRects,
       queueAcceptedRelationDraw,
       ensureDomainLocalityLayers,
       ensureAgreementCaseRelationLayer,
@@ -656,6 +658,9 @@ export function paintRelationScene({
       queueAcceptedRelationDraw,
       ensureDomainLocalityLayers,
       measuredTreeLabelRectNow,
+      measuredSubtreeLabelRects,
+      shownScopeRoots: () => frameItems.flatMap((item, index) => item.kind === 'domain-mark' && item.domainStyle === 'scope'
+        && item.rootNodeId && revealedItemIndices.has(index) ? [item.rootNodeId] : []),
       markPreterminalLensNode,
       ensureControlRelationLayer,
       appendMarker

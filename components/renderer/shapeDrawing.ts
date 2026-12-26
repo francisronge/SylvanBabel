@@ -22,6 +22,7 @@ import {
 import {
   type RelationPlanItem
 } from '../../replay/relations/renderPlan.ts';
+import { verbalInflectionCurve } from '../../replay/relations/verbalInflectionGeometry.ts';
 import {
   isNullLike,
   resolveLeafSurface
@@ -39,7 +40,7 @@ interface ShapeDrawingContext extends Pick<ClaimDrawing, 'queueAcceptedRelationD
   | 'acceptedLayerInHost'
   | 'idiomChunkLayers'
   | 'acceptedIslandLayer'
->, Pick<TreeMeasurements, 'measuredTreeLabelRectNow' | 'measuredTerminalSubtreeRectNow'> {
+>, Pick<TreeMeasurements, 'measuredTreeLabelRectNow' | 'measuredTerminalSubtreeRectNow' | 'measuredTreeLabelRects'> {
   ensureDomainLocalityLayers: () => { background: DrawingLayer; foreground: DrawingLayer; markerId: string; };
   activeDerivationFrameIndex: number;
   frameItems: RelationPlanItem[];
@@ -56,6 +57,7 @@ interface ShapeDrawingContext extends Pick<ClaimDrawing, 'queueAcceptedRelationD
 export function createShapeDrawing({
   measuredTreeLabelRectNow,
   measuredTerminalSubtreeRectNow,
+  measuredTreeLabelRects,
   queueAcceptedRelationDraw,
   ensureDomainLocalityLayers,
   ensureAgreementCaseRelationLayer,
@@ -510,6 +512,25 @@ export function createShapeDrawing({
             .attr('cx', point.x.toFixed(1))
             .attr('cy', point.y.toFixed(1))
             .attr('r', 9);
+        });
+      });
+      return;
+    }
+
+    if (primitive.shapeStyle === 'verbal-inflection') {
+      queueAcceptedRelationDraw(planItem, emphasis, () => {
+        const item = planItem.kind === 'undirected-link' ? planItem : null;
+        const layer = ensureAgreementCaseRelationLayer();
+        item?.pairs.forEach(pair => {
+          const head = (nodeId: string) => {
+            const word = measuredTerminalSubtreeRectNow(nodeId), label = measuredTreeLabelRectNow(nodeId, false) ?? word;
+            return label && { label, word };
+          };
+          const [from, to] = [pair.fromNodeId, pair.toNodeId]
+            .map((nodeId, index) => head(pair.positionNodeIds?.[index] ?? nodeId) ?? head(nodeId));
+          if (!from || !to) return;
+          const curve = verbalInflectionCurve(from, to, measuredTreeLabelRects());
+          layer.append('path').attr('class', 'babel-inflection-path').attr('d', curve.d).attr('opacity', opacity);
         });
       });
       return;
