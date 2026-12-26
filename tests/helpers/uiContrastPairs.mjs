@@ -76,9 +76,9 @@ export const UI_CONTRAST_PAIRS = [
   { where: 'Footer: External API Key Required', file: 'App.tsx', snippet: 'text-amber-400/80', fg: 'amber-400/80', bg: FOOTER, min: TEXT },
 
   // View failure notice
-  { where: 'View failure title and Retry', file: 'components/ViewErrorBoundary.tsx', snippet: 'p-6 text-emerald-200', fg: 'emerald-200', bg: SHELL, min: TEXT },
-  { where: 'View failure message', file: 'components/ViewErrorBoundary.tsx', snippet: 'text-sm text-emerald-100/70', fg: 'emerald-100/70', bg: SHELL, min: TEXT },
-  { where: 'View failure details', file: 'components/ViewErrorBoundary.tsx', snippet: 'text-sm text-emerald-100/60', fg: 'emerald-100/60', bg: SHELL, min: TEXT },
+  { where: 'View failure title', file: 'components/workspace/FailureScreen.tsx', snippet: '<p role="alert" className="serif text-[22px] md:text-[24px] md:roomy:text-[34px] leading-tight text-emerald-50">', fg: 'emerald-50', bg: SHELL, min: TEXT },
+  { where: 'View failure message', file: 'components/workspace/FailureScreen.tsx', snippet: 'leading-relaxed text-emerald-300/90 max-w-[24rem] md:roomy:max-w-[32rem]', fg: 'emerald-300/90', bg: SHELL, min: TEXT },
+  { where: 'View failure details', file: 'components/ViewErrorBoundary.tsx', snippet: 'text-[13px] text-emerald-100/60', fg: 'emerald-100/60', bg: SHELL, min: TEXT },
 
   // Generation failure panel
   { where: 'Failure panel text', file: 'components/FailurePanel.tsx', snippet: 'px-4 py-3 text-xs text-rose-300', fg: 'rose-300', bg: FAILURE, min: TEXT },
@@ -110,7 +110,8 @@ export const UI_CONTRAST_PAIRS = [
   { where: 'Sentence check line labels', file: 'components/TreeVisualizer.tsx', snippet: 'tracking-[0.3em] text-emerald-100/80', fg: 'emerald-100/80', opacity: 0.75, bg: TREE, min: TEXT },
   { where: 'Sentence check words', file: 'components/TreeVisualizer.tsx', snippet: 'serif italic text-[15px] text-emerald-50/80', fg: 'emerald-50/80', opacity: 0.75, bg: TREE, min: TEXT },
   { where: 'Sentence check words out of order', file: 'components/TreeVisualizer.tsx', snippet: "outOfOrderSpan ? 'text-amber-400'", fg: 'amber-400', opacity: 0.75, bg: TREE, min: TEXT },
-  { where: 'Replay layout message', file: 'components/TreeVisualizer.tsx', snippet: 'text-center text-emerald-100', fg: 'emerald-100', bg: [...TREE, 'rgba(3,19,14,0.9)'], min: TEXT },
+  { where: 'Undrawable tree: title', file: 'components/workspace/FailureScreen.tsx', snippet: 'leading-tight text-emerald-50', fg: 'emerald-50', bg: [...TREE, 'rgba(3,19,14,0.9)'], min: TEXT },
+  { where: 'Undrawable tree: message', file: 'components/workspace/FailureScreen.tsx', snippet: 'leading-relaxed text-emerald-300/90', fg: 'emerald-300/90', bg: [...TREE, 'rgba(3,19,14,0.9)'], min: TEXT },
 
   // Library
   ...LIBRARY_CONTRAST_PAIRS,

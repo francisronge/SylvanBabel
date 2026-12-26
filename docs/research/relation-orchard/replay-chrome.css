@@ -1686,8 +1686,8 @@ Constrain images and videos to the parent width and preserve their intrinsic asp
   --tw-text-opacity: 1;
   color: rgb(209 250 229 / var(--tw-text-opacity, 1));
 }
-:where(.babel-render-mount) .text-emerald-100\/50 {
-  color: rgb(209 250 229 / 0.5);
+:where(.babel-render-mount) .text-emerald-100\/60 {
+  color: rgb(209 250 229 / 0.6);
 }
 :where(.babel-render-mount) .text-emerald-100\/70 {
   color: rgb(209 250 229 / 0.7);

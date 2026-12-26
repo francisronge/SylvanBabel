@@ -35,7 +35,7 @@ export const ViewFailure: React.FC<{
   retryLabel = 'Try again', className
 }) => (
   <BrokenView title={title} message={message} actionLabel={retryLabel} onAction={onRetry} className={className}>
-    <details className="text-[13px] text-emerald-100/50">
+    <details className="text-[13px] text-emerald-100/60">
       <summary className="cursor-pointer list-none">Error details</summary>
       <pre className="mt-3 whitespace-pre-wrap break-words text-left">{describeViewError(error)}</pre>
     </details>
