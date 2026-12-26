@@ -243,7 +243,8 @@ export const regionGeometry = {
     primitives.push({
       type: 'domain-region',
       domainStyle: item.domainStyle,
-      ...(item.domainStyle === 'control-domain' ? { fitPolicy: 'tree-first' as const } : {}),
+      // The camera fits a scope by the box it paints (sceneScopeBox).
+      ...(item.domainStyle === 'control-domain' || item.domainStyle === 'scope' ? { fitPolicy: 'tree-first' as const } : {}),
       x: domainRect.x,
       y: domainRect.y,
       width: domainRect.width,

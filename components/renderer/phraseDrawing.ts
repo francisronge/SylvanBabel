@@ -7,7 +7,7 @@ import {
 import {
   type RelationPlanItem
 } from '../../replay/relations/renderPlan.ts';
-import { scopeOutline } from '../../replay/relations/scopeOutline.ts';
+import { nestedScopes, scopeOutline } from '../../replay/relations/scopeOutline.ts';
 import { type HierNode } from '../../replay/types.ts';
 import { type SyntaxNode } from '../../types.ts';
 import type { ClaimDrawing, DrawingLayer, RelationEmphasis, RelationLayers, TreeMeasurements } from './drawingContext.ts';
@@ -160,10 +160,7 @@ export function createPhraseDrawing({
         const root = planItem.kind === 'domain-mark' ? planItem.rootNodeId || '' : '';
         const { inside, outside } = measuredSubtreeLabelRects(root);
         if (!inside.length) return;
-        // The scopes boxed inside this one, nested one in another.
-        const within = new Set(resolveOverlayAnchor(root)?.descendants().slice(1).map(node => node.data.id));
-        const nested = new Set(shownScopeRoots().filter(id => within.has(id))).size;
-        const box = scopeOutline(inside, outside, nested);
+        const box = scopeOutline(inside, outside, nestedScopes(resolveOverlayAnchor(root), shownScopeRoots()));
         ensureDomainLocalityLayers().background.append('rect')
           .attr('class', 'babel-scope-box')
           .attr('x', box.x.toFixed(1)).attr('y', box.y.toFixed(1))

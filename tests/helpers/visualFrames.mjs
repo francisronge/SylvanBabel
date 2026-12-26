@@ -31,6 +31,7 @@ import { bindRelationPlanFrame } from '../../replay/relations/geometryBinding.ts
 import { paintedShift } from '../../replay/cameraCarry.ts';
 import { drawnPlaque, projectPlaqueLayout } from '../../replay/relations/plaquePlacement.ts';
 import { sceneBindingDomainEllipse } from '../../replay/relations/bindingDomainGeometry.ts';
+import { boxedScopes, sceneScopeBox } from '../../replay/relations/scopeOutline.ts';
 import { caseFeatureComposition, caseShellLayout } from '../../replay/relations/featureComposition.ts';
 import { projectVisibleAnchorSetOrganization } from '../../replay/relations/relationFrame.ts';
 import {
@@ -405,8 +406,13 @@ function relationGeometry({ visual, step, stepIndex, tree, painted, plan, schedu
   const drawable = createPrimitiveVisibility(items, resolveOverlayAnchor);
   const shownMarks = bound => bound.primitives.filter(primitive => revealed.has(primitive.itemIndex) && drawable(primitive));
   // A binding domain paints its own ellipse over the visible syntax and the plaques inside it (bindingDrawing.ts).
+  // A scope paints its box around its painted labels (phraseDrawing.ts).
+  const scopeLabels = painted.texts.map(text => ({ ...text.cell, connectorAttachment: text.id.replace(/:word$/, ':terminal') }));
   const markRecords = primitives => boundMarks(primitives, items).map((mark, index) => {
     const item = items[primitives.filter(primitive => !UNBOUND_MARKS.has(primitive.type))[index].itemIndex];
+    const scope = mark.type === 'domain-region' && item?.domainStyle === 'scope'
+      && sceneScopeBox(item.rootNodeId, laidOut, scopeLabels, boxedScopes(items.filter((_item, at) => revealed.has(at))));
+    if (scope) return { ...mark, painted: scope };
     const ellipse = mark.type === 'domain-ellipse' && item?.kind === 'binding-domain'
       && sceneBindingDomainEllipse(item.domainNodeId, laidOut, painted.nodes, items, placements, measureCategoryText);
     return ellipse ? { ...mark, painted: { cx: ellipse.cx, cy: ellipse.cy, rx: ellipse.rx, ry: ellipse.ry } } : mark;

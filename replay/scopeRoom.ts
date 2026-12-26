@@ -3,6 +3,7 @@ import type { SyntaxNode } from '../types.ts';
 import type { CategoryTextMeasure } from './categoryTextLayout.ts';
 import { applyVizIds, getNodeId, isPaintedSyntax } from './displayIdentity.ts';
 import type { RelationRenderPlan } from './relations/renderPlan.ts';
+import { boxedScopes } from './relations/scopeOutline.ts';
 import type { PreparedTreeLabelRuns, TreeLabelMeasure } from './treeLabelRuns.ts';
 import { layoutSyntaxTree, type TreeCoordinateReservation } from './treeLayout.ts';
 import { paintedTextBoxes } from './treeTextCollision.ts';
@@ -19,8 +20,6 @@ type Painted = (step: PlaybackStep) => readonly [TreeCoordinateReservation | und
 type Cut = { scope: string; phrase: string; ids: Set<string>; by: number };
 type Frame = { root: d3.HierarchyNode<SyntaxNode>; byId: Map<string, d3.HierarchyNode<SyntaxNode>> };
 
-const boxedScopes = (plan: RelationRenderPlan | null | undefined) => new Set(plan?.frames.flatMap(frame => frame.items.flatMap(item =>
-  item.kind === 'domain-mark' && item.domainStyle === 'scope' && item.rootNodeId ? [item.rootNodeId] : [])));
 
 const frameOf = (canvas: SyntaxNode): Frame => {
   const root = d3.hierarchy(canvas); applyVizIds(root);
@@ -71,7 +70,7 @@ function shifts({ root, byId }: Frame, cuts: readonly Cut[]): Map<string, number
  * that lies beyond it, equally in every frame, so the room adds no motion. */
 export function scopeCuts(steps: readonly PlaybackStep[], painted: Painted, plan: RelationRenderPlan | null | undefined,
   labels: PreparedTreeLabelRuns | undefined, measure: TreeLabelMeasure | undefined, measureCategoryText?: CategoryTextMeasure): Cut[] {
-  const scopes = boxedScopes(plan);
+  const scopes = new Set(plan?.frames.flatMap(frame => boxedScopes(frame.items)));
   if (!scopes.size || !labels || !measure) return [];
   const frames = steps.flatMap(step => {
     const [coordinates, size] = step.replayCanvasData && painted(step) || [];

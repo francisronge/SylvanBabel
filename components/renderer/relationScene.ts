@@ -1,3 +1,4 @@
+import { boxedScopes } from '../../replay/relations/scopeOutline.ts';
 import * as d3 from 'd3';
 import { type BindGeometryOptions, type PlanPositionProvider } from '../../replay/relations/boundGeometry.ts';
 import { bindAnchorSetBadges, bindRelationPlanFrame } from '../../replay/relations/geometryBinding.ts';
@@ -659,8 +660,7 @@ export function paintRelationScene({
       ensureDomainLocalityLayers,
       measuredTreeLabelRectNow,
       measuredSubtreeLabelRects,
-      shownScopeRoots: () => frameItems.flatMap((item, index) => item.kind === 'domain-mark' && item.domainStyle === 'scope'
-        && item.rootNodeId && revealedItemIndices.has(index) ? [item.rootNodeId] : []),
+      shownScopeRoots: () => boxedScopes(frameItems.filter((_item, index) => revealedItemIndices.has(index))),
       markPreterminalLensNode,
       ensureControlRelationLayer,
       appendMarker

@@ -8,6 +8,7 @@ import { bindingDomainTreeRect, bindingEllipseBounds, sceneBindingDomainEllipse 
 import { bindRelationPlanFrame } from './relations/geometryBinding.ts';
 import { isRoutedPath, stagePositionProvider, trajectoryPlaqueObstacles, trajectoryPoints, treeLabelBoxes } from './relations/trajectoryObstacles.ts';
 import { boundOverlayBounds, quadraticRouteBounds, TRAJECTORY_CLEARANCE, type OverlayBounds } from './relations/geometryBounds.ts';
+import { boxedScopes, sceneScopeBox } from './relations/scopeOutline.ts';
 import { controlPlaqueObstacles } from './relations/controlPlaqueSpace.ts';
 import { predicationPlaqueObstacles } from './relations/predicationPlaqueSpace.ts';
 import { nativePlaqueFootprints, nativePlaqueObstacles } from './relations/nativePlaqueSpace.ts';
@@ -1512,14 +1513,16 @@ export function measureStagePlaqueSpace(input: StageLayoutInput, geometry?: Stag
           && isPlanItemRevealed(item, input.stageIndex, scene.playedRelations)), currentNodes, {
           measureCategoryText: input.measureCategoryText, measureTreeInk: input.measureTreeInk
         })];
-      // A binding domain's ellipse spans the syntax it is painted over, so it is reserved
-      // only in the scenes that paint it.
+      const labelBoxes = () => treeLabelBoxes(currentNodes, input,
+        input.treeLabelRuns ? sceneLabelRuns(input, scene.stepIndices) : undefined);
+      // A binding domain's ellipse and a scope's box span the syntax they are painted over,
+      // so they are reserved only in the scenes that paint them.
       obstacles.push(...regionPlaqueObstacles(input.plan, input.stageIndex, marks.filter(item => item.kind !== 'binding-domain'
-        || isPlanItemRevealed(item, input.stageIndex, scene.playedRelations)), items, byId, currentNodes, input.measureCategoryText));
+        && !boxedScopes([item]).length || isPlanItemRevealed(item, input.stageIndex, scene.playedRelations)),
+      items, byId, currentNodes, labelBoxes, input.measureCategoryText));
       // Use the trajectory binder's actual geometry in each frame's coordinates.
       if (input.plan) obstacles.push(...trajectoryPlaqueObstacles(input.plan, input.stageIndex,
-        marks.filter(isRoutedPath), byId, () => treeLabelBoxes(currentNodes, input,
-          input.treeLabelRuns ? sceneLabelRuns(input, scene.stepIndices) : undefined)));
+        marks.filter(isRoutedPath), byId, labelBoxes));
       return obstacles;
     };
     // Every stage mark and every node the scene shows at any of its steps reserves its
@@ -1562,13 +1565,16 @@ export function measureStagePlaqueSpace(input: StageLayoutInput, geometry?: Stag
  * outside but not across. Enclosures and domain marks are bound as the painter binds
  * them; a binding domain's ellipse is the one it paints over `nodes`
  * (sceneBindingDomainEllipse) before it grows around the plaques of `items` attached
- * inside its domain (bindingDomainPlaques), which it does not block. */
+ * inside its domain (bindingDomainPlaques), which it does not block; a scope's box is
+ * the one it paints (sceneScopeBox). */
 function regionPlaqueObstacles(plan: StageLayoutInput['plan'], stageIndex: number, marks: readonly RelationPlanItem[],
   items: readonly RelationPlanItem[], byId: Map<string, d3.HierarchyPointNode<SyntaxNode>>,
-  nodes: readonly d3.HierarchyPointNode<SyntaxNode>[], measureCategoryText?: CategoryTextMeasure): PlaqueRect[] {
-  const regions = marks.filter(item => item.kind === 'enclosure' || item.kind === 'domain-mark');
-  const stroke = 4, edge = (x: number, y: number, width: number, height: number): PlaqueRect =>
-    ({ x: x - stroke, y: y - stroke, width: width + 2 * stroke, height: height + 2 * stroke });
+  nodes: readonly d3.HierarchyPointNode<SyntaxNode>[], labelBoxes: () => ReturnType<typeof treeLabelBoxes>,
+  measureCategoryText?: CategoryTextMeasure): PlaqueRect[] {
+  const scopes = boxedScopes(marks);
+  const regions = marks.filter(item => item.kind === 'enclosure' || item.kind === 'domain-mark' && item.domainStyle !== 'scope');
+  const stroke = 4, scopeClearance = 14, edge = (x: number, y: number, width: number, height: number, clear = stroke): PlaqueRect =>
+    ({ x: x - clear, y: y - clear, width: width + 2 * clear, height: height + 2 * clear });
   const outline = (ellipse: { cx: number; cy: number; rx: number; ry: number }) => ellipseOutlineObstacles(ellipse, stroke);
   const domains = marks.flatMap(item => {
     const domain = item.kind === 'binding-domain' && byId.get(item.domainNodeId);
@@ -1579,15 +1585,21 @@ function regionPlaqueObstacles(plan: StageLayoutInput['plan'], stageIndex: numbe
       && other.anchorNodeIds.every(id => members.has(id)) ? [plaqueIdentity(other), claimIdentity(other)] : []));
     return outline(ellipse).map(box => enclosedPlaques.size ? { ...box, enclosedPlaques } : box);
   });
+  const sides = ({ x, y, width, height }: { x: number; y: number; width: number; height: number }, clear?: number) =>
+    [edge(x, y, width, 0, clear), edge(x, y + height, width, 0, clear), edge(x, y, 0, height, clear), edge(x + width, y, 0, height, clear)];
+  if (scopes.length) {
+    const labels = labelBoxes();
+    for (const id of new Set(scopes)) {
+      const box = sceneScopeBox(id, byId, labels, scopes);
+      if (box) domains.push(...sides(box, scopeClearance));
+    }
+  }
   if (!plan || !regions.length) return domains;
   const bound = bindRelationPlanFrame({ ...plan, frames: plan.frames.map((frame, index) => index === stageIndex ? { ...frame, items: regions } : frame) },
     stageIndex, stagePositionProvider(byId), { ...RELATION_BINDING_METRICS, markerScale: 1 });
   return [...domains, ...bound.primitives.flatMap((primitive): PlaqueRect[] => {
     if (primitive.type === 'enclosure') return [edge(primitive.x, primitive.y, primitive.width, primitive.height)];
-    if (primitive.type === 'domain-region') {
-      const { x, y, width, height } = primitive;
-      return [edge(x, y, width, 0), edge(x, y + height, width, 0), edge(x, y, 0, height), edge(x + width, y, 0, height)];
-    }
+    if (primitive.type === 'domain-region') return sides(primitive);
     return primitive.type === 'domain-ellipse' ? outline(primitive) : [];
   })];
 }
@@ -1799,6 +1811,14 @@ function measureStageCameraBounds({ steps, stageIndex, completedCanvas, plan, wi
       if (!rect.connectorAttachment) continue;
       include({ minX: rect.x + STAGE_CAMERA_PADDING.x, maxX: rect.x + rect.width - STAGE_CAMERA_PADDING.x,
         minY: rect.y + STAGE_CAMERA_PADDING.y, maxY: rect.y + rect.height - STAGE_CAMERA_PADDING.y });
+    }
+    const scopes = includeOverlays || includeDomainEnclosures ? boxedScopes(plan?.frames[stageIndex]?.items ?? []) : [];
+    if (scopes.length) {
+      const boxes = treeLabelBoxes(fitNodes, { measureCategoryText, measureTreeInk, measureTreeLabel }, labels);
+      for (const id of new Set(scopes)) {
+        const box = sceneScopeBox(id, byId, boxes, scopes);
+        if (box) include({ minX: box.x, minY: box.y, maxX: box.x + box.width, maxY: box.y + box.height });
+      }
     }
     if (includeDomainEnclosures && plan) {
       const frameItems = plan.frames[stageIndex]?.items ?? [];
