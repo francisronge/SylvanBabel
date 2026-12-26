@@ -311,18 +311,6 @@ test('stage prose and processing success do not create a judgment graphic', () =
   }
 });
 
-test('a local check requires an authored positive outcome and preserves its literal', () => {
-  const tree = node('analysis', 'TP', [leaf('word', 'N', 'Mia')]);
-  for (const outcome of ['licensed', 'converged', 'The derivation converges.', 'completed', 'not licensed']) {
-    const relation = { relation: 'Model judgment', anchors: { 'judged.anchor': 'word' }, values: { outcome } };
-    const items = compileRelationRenderPlan([stage([relation], [tree])]).frames[0].items;
-    const check = items.find(item => item.badgeStyle === 'local-judgment');
-    assert.equal(Boolean(check), outcome === 'licensed', outcome);
-    assert.ok(buildLiteralRelationDisplays({ relation, stageIndex: 0, relationIndex: 0 })
-      .some(row => row.kind === 'value-row' && row.values.includes(outcome)));
-  }
-});
-
 describe('Unrecognized outcome neutral', () => {
   const leaf = (id, label, extra = {}) => ({ id, label, children: [], ...extra });
   const node = (id, label, children) => ({ id, label, children });

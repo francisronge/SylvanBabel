@@ -51,7 +51,7 @@ const OVERLAY_SELECTORS = {
   control: '.babel-control-relation-layer, .babel-control-dependency',
   predication: '.babel-predication-relation-layer, .babel-predication-path',
   pairMerge: '.babel-pair-merge-relation-layer, .babel-pair-merge-arc',
-  blockedExtraction: '.babel-blocked-extraction-relation-layer, .babel-blocked-extraction-path',
+  blockedExtraction: '.babel-blocked-extraction-relation-layer',
   verdict: '.babel-analysis-verdict',
   operatorVariable: '.babel-operator-variable-relation-layer, .babel-operator-variable-path',
   deletion: '.babel-deletion-terminal-strike-layer, .babel-partial-copy-deletion-layer',

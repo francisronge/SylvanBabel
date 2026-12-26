@@ -18,7 +18,6 @@ import {
   WITNESS_REQUIRED_TRAJECTORY_KINDS,
   type ProductionRenderFamily
 } from './renderFamilies.ts';
-import { pairedLiterals } from './tier2EvidenceQueries.ts';
 import { singleValue } from './tier2PlanValues.ts';
 import { claimDeniesOrWithholds } from './tier2Synonyms.ts';
 import { headTrajectoryAttachment } from './trajectoryAttachment.ts';
@@ -534,23 +533,6 @@ export const movementFacetPlan = {
       ...(state === 'licensed' || state === 'blocked' ? { outcome: state } : {}),
       sourceAttachment: 'shell-bottom',
       targetAttachment: 'shell-bottom'
-    });
-    return;
-  },
-  // Babel never writes gap notation of its own: the label is the model's
-  // authored label for that gap, or else the gap's own word or category label.
-  'gap.notation': (context: FacetPlanContext) => {
-    const { evidence, push, base, facet, many, nodes } = context;
-    const labels = pairedLiterals(evidence, 'gap', 'label') ?? [];
-    push({
-      ...base(facet, ['Gap label'], 'tier2.gap-notation'),
-      kind: 'node-badges',
-      badgeStyle: 'gap-notation',
-      badges: many('gap').map((nodeId, index) => ({
-        nodeId,
-        text: labels[index]?.trim() ? labels[index]
-          : String(nodes.get(nodeId)?.word || nodes.get(nodeId)?.label || ''), shape: 'plain'
-      }))
     });
     return;
   },

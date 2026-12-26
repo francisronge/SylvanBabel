@@ -62,8 +62,7 @@ test('paired literals prefer the exact authored key regardless of property order
 test('ambiguous normalized literal keys never choose the first association', () => {
   for (const [anchors, key, facet] of [
     [{ predicate: 'v', arguments: ['a', 'b'] }, 'arguments', 'theta-grid'],
-    [{ assigner: 'v', recipient: ['a', 'b'] }, 'recipient', 'feature.dependency'],
-    [{ correspondenceSource: ['a', 'b'], correspondenceTarget: ['b', 'c'] }, 'correspondenceSource', 'correspondence.alignment']
+    [{ assigner: 'v', recipient: ['a', 'b'] }, 'recipient', 'feature.dependency']
   ]) {
     const entries = [[key.replace(/([a-z])([A-Z])/g, '$1 $2').toUpperCase(), ['x', 'y']], [` ${key} `, ['y', 'x']]];
     for (const ordered of [entries, entries.toReversed()]) {
@@ -108,22 +107,6 @@ test('recognized contradictory outcomes fail closed with a diagnostic', () => {
   assert(!has(result, 'feature.dependency'));
   assert(result.dispatch.diagnostics.some(item => item.collision === 'outcome-conflict'));
   assert.deepEqual(result.dispatch.primaryRelation.values.outcome, ['licensed', 'blocked']);
-});
-
-test('correspondence retains repeated targets and each authored index', () => {
-  const result = inspect(relation({ correspondenceSource: ['a', 'b'], correspondenceTarget: ['c', 'c'] }, { correspondenceSource: ['i', 'j'] }));
-  assert(has(result, 'correspondence.alignment'));
-  assert.deepEqual(result.items.find(item => item.linkStyle === 'gapping-pair').pairs,
-    [{ fromNodeId: 'a', toNodeId: 'c' }, { fromNodeId: 'b', toNodeId: 'c' }]);
-  assert.deepEqual(result.items.filter(item => item.kind === 'coindex').map(item => [item.nodeIds, item.index]), [[['a', 'c'], 'i'], [['b', 'c'], 'j']]);
-});
-
-test('correspondence does not manufacture an index or accept uneven pair arrays', () => {
-  const anchors = { correspondenceSource: ['a', 'b'], correspondenceTarget: ['c', 'c'] };
-  assert(!inspect(relation(anchors)).items.some(item => item.kind === 'coindex'));
-  assert(!has(inspect(relation(anchors, { correspondenceSource: ['i', 'j', 'k'] })), 'correspondence.alignment'));
-  assert(!inspect(relation(anchors, { index: ['i', 'j'] })).items.some(item => item.kind === 'coindex'), 'a differently named list is not paired');
-  assert(!has(inspect(relation({ ...anchors, correspondenceTarget: 'c' })), 'correspondence.alignment'));
 });
 
 test('generic source-target, licensing, membership and negated specialized terms stay neutral', () => {
@@ -348,17 +331,6 @@ test('complete exact claims retain harmless context without salvaging incomplete
   const contradictory = inspect(relation({ probe: 'a', goal: 'b', inactiveIntervener: 'c' }, { outcome: ['licensed', 'blocked'] }, 'Agree'));
   assert.equal(contradictory.dispatch.primaryClaim.tier, 3);
   assert(contradictory.dispatch.tier1Dispatch.signatureIssues.some(issue => issue.kind === 'ambiguous-outcome-values'));
-});
-
-test('trace role attaches only to the exact compact silent occurrence', () => {
-  for (const label of ['DP', 't_alpha', 't']) {
-    const tree = [node('root', 'TP', [leaf('a', { label, word: undefined, silent: true })])];
-    const good = inspect(relation({ gap: 'a' }), tree);
-    assert(has(good, 'gap.notation'));
-    assert.deepEqual(good.items.find(item => item.badgeStyle === 'gap-notation').badges, [{ nodeId: 'a', text: label, shape: 'plain' }]);
-  }
-  const tree = [node('vp', 'VP', [leaf('v'), leaf('trace', { label: 't', word: undefined, silent: true })])];
-  assert(!has(inspect(relation({ gap: 'vp' }), tree), 'gap.notation'));
 });
 
 test('silence never licenses deletion, while explicit deletion remains supported', () => {

@@ -2,16 +2,13 @@ import * as d3 from 'd3';
 import { getNodeId } from '../../replay/displayIdentity.ts';
 import {
   caseFeatureComposition,
-  presentCaseRows
+  caseShellLayout
 } from '../../replay/relations/featureComposition.ts';
 import {
   caseAssignmentPlaquePath,
   featureCollectionPlaquePath
 } from '../../replay/relations/overlayGeometry.ts';
 import { caseAssignmentSource, projectPlaqueLayout } from '../../replay/relations/plaquePlacement.ts';
-import {
-  prepareCasePlaqueRows
-} from '../../replay/relations/plaqueTextLayout.ts';
 import {
   planItemRelationRefs,
   type RelationPlanItem
@@ -86,9 +83,9 @@ export function createCaseFeatureDrawing({
     if (!revealedOwners.length) return;
     renderedCaseCompositions.add(String(assignmentIndex));
     const { assignment } = composition;
-    // Rows a later relation superseded have left; the shell fits the rest at this step.
-    const rows = presentCaseRows(frameItems, composition.rows, activeDerivationFrameIndex, playedRelationIndices);
-    const rowLayout = prepareCasePlaqueRows(rows);
+    // Rows a later relation superseded have left and later rows have not come; the shell fits the rest.
+    const rowLayout = caseShellLayout(frameItems, composition.rows, activeDerivationFrameIndex, playedRelationIndices);
+    const rows = rowLayout.present;
     const box = { x: placement.x, y: placement.y, width: rowLayout.width, height: rowLayout.height };
     const layer = ensureAgreementCaseRelationLayer();
     const plaque = layer.append('g')

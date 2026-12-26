@@ -2,8 +2,8 @@ import {
   clearTrajectoryBowSide, quadraticTrajectoryRoute, steepTrajectoryBowWeight, TRAJECTORY_ROUTES,
   trajectoryBowSide
 } from '../rendererMetrics.ts';
-import type { BoundShapePath } from './boundGeometry.ts';
-import type { GeometryBinders } from './geometryContext.ts';
+import type { BoundShapePath, BoundTrajectory } from './boundGeometry.ts';
+import type { GeometryBinders, GeometryContext } from './geometryContext.ts';
 import {
   barCapPath,
   caseAssignmentPath,
@@ -28,6 +28,37 @@ import {
 import type { Point, Rect } from './overlayGeometry.ts';
 import { trajectorySourceNodeId } from './renderPlan.ts';
 
+/** Babel's movement curve between two bound occurrences. Only the binder sees the
+ * departure's parent and the tree labels; the painter reads the side from `bowSide`. */
+const movementCurve = (
+  trajectoryKind: string, departureNodeId: string, from: Point, to: Point, ordinal: number, itemIndex: number, context: GeometryContext
+): BoundTrajectory => {
+  const fanOffset = ordinal * 20;
+  const bowWeight = steepTrajectoryBowWeight(from, to);
+  const preferred = bowWeight > 0 ? trajectoryBowSide(from, context.positionFor(departureNodeId, 'parent'), context.options.direction) : null;
+  const labels = preferred ? context.trajectoryLabelBoxes() : undefined;
+  const bowSide = preferred && labels?.length
+    ? clearTrajectoryBowSide(from, to, { side: preferred, weight: bowWeight }, fanOffset, labels)
+    : preferred;
+  const bow = bowSide ? { side: bowSide, weight: bowWeight } : null;
+  const { start, end, control } = quadraticTrajectoryRoute(from, to, bow, fanOffset);
+  return {
+    type: 'trajectory-path',
+    trajectoryKind,
+    route: 'quadratic',
+    fitPolicy: 'tree-first',
+    from,
+    to,
+    ordinal,
+    ...(bowSide ? { bowSide } : {}),
+    d: `M ${start.x.toFixed(1)} ${start.y.toFixed(1)} Q ${control.x.toFixed(1)} ${control.y.toFixed(1)}, ${end.x.toFixed(1)} ${end.y.toFixed(1)}`,
+    control,
+    start,
+    end,
+    itemIndex
+  };
+};
+
 export const pathGeometry = {
   'trajectory': (item, itemIndex, context) => {
     const { requirePoint, nextStyleOrdinal, primitives, options } = context;
@@ -48,7 +79,6 @@ export const pathGeometry = {
      * extrema — no duplicated or guessed curve math anywhere else.
      */
     const ordinal = nextStyleOrdinal(`trajectory:${item.sourceNodeId}->${item.targetNodeId}`);
-    const fanOffset = ordinal * 20;
     if (item.trajectoryKind === 'sideward') {
       const crestY = options.trajectoryCeilingY
         ?? Math.min(from.y - TRAJECTORY_ROUTES.crestAboveEndpoint, to.y - TRAJECTORY_ROUTES.crestAboveEndpoint);
@@ -97,34 +127,19 @@ export const pathGeometry = {
       });
       return;
     }
-    // Only the binder sees the departure's parent and the tree labels; the
-    // painter reads the side from `bowSide`.
-    const bowWeight = steepTrajectoryBowWeight(from, to);
-    const preferred = bowWeight > 0 ? trajectoryBowSide(from, context.positionFor(departureNodeId, 'parent'), context.options.direction) : null;
-    const labels = preferred ? context.trajectoryLabelBoxes() : undefined;
-    const bowSide = preferred && labels?.length
-      ? clearTrajectoryBowSide(from, to, { side: preferred, weight: bowWeight }, fanOffset, labels)
-      : preferred;
-    const bow = bowSide ? { side: bowSide, weight: bowWeight } : null;
-    const { start, end, control } = quadraticTrajectoryRoute(from, to, bow, fanOffset);
-    primitives.push({
-      type: 'trajectory-path',
-      trajectoryKind: item.trajectoryKind,
-      route: 'quadratic',
-      fitPolicy: 'tree-first',
-      from,
-      to,
-      ordinal,
-      ...(bowSide ? { bowSide } : {}),
-      d: `M ${start.x.toFixed(1)} ${start.y.toFixed(1)} Q ${control.x.toFixed(1)} ${control.y.toFixed(1)}, ${end.x.toFixed(1)} ${end.y.toFixed(1)}`,
-      control,
-      start,
-      end,
-      itemIndex
-    });
+    primitives.push(movementCurve(item.trajectoryKind, departureNodeId, from, to, ordinal, itemIndex, context));
     return;
   },
   'directed-path': (item, itemIndex, context) => {
+    if (item.pathStyle === 'blocked-extraction') {
+      // The movement the model says cannot happen, drawn as that movement's own curve.
+      const from = context.requirePoint(itemIndex, item.fromNodeId, 'shell-bottom');
+      const to = context.requirePoint(itemIndex, item.toNodeId, 'shell-bottom');
+      if (!from || !to) return;
+      const ordinal = context.nextStyleOrdinal(`trajectory:${item.fromNodeId}->${item.toNodeId}`);
+      context.primitives.push(movementCurve('phrasal', item.fromNodeId, from, to, ordinal, itemIndex, context));
+      return;
+    }
     const { requirePoint, primitives, registerRoutedCurve, labelHeight } = context;
     const from = requirePoint(itemIndex, item.fromNodeId);
     const to = requirePoint(itemIndex, item.toNodeId);
@@ -305,21 +320,6 @@ export const pathGeometry = {
           blocked: true,
           originDot: start,
           tip: { kind: 'cross', at: below(midpoint, 30) }
-        }));
-        return;
-      }
-      case 'blocked-extraction': {
-        // Oseki's double-ended diagnostic with the authored star label.
-        const start = below(from, 24);
-        const end = below(to, 24);
-        registerSweep(start, end, (ordinal) => ({
-          shapeStyle: 'blocked-extraction',
-          d: sweepingCurvePath(start, end, ordinal * 26),
-          stroke: 'dashed',
-          arrowhead: true,
-          arrowheadBoth: true,
-          blocked: true,
-          ...(item.label ? { label: item.label, labelAt: below(midpoint, 34) } : {})
         }));
         return;
       }

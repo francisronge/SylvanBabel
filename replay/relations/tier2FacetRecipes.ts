@@ -159,16 +159,6 @@ export const TIER2_FACET_RECIPES: readonly Tier2FacetRecipe[] = [
     outputs: [output('Carrier arrow')],
     transitionRules: [{ kind: 'movement', evidence: 'overt-movement-stage-difference' }]
   }),
-  recipe('gap.notation', {
-    anchors: [current('gap', 1)],
-    values: [optionalValue('index'), optionalValue('label')],
-    checks: [
-      { kind: 'authored-trace-or-gap', role: 'gap' },
-      { kind: 'paired-values', role: 'gap', value: 'index', optional: true },
-      { kind: 'paired-values', role: 'gap', value: 'label', optional: true }
-    ],
-    outputs: [output('Gap label')]
-  }),
   recipe('identity.occurrences', {
     anchors: [current('occurrences', 2)],
     values: [{ ...optionalValue('index', 1, 1), nonBlank: true }],
@@ -242,15 +232,6 @@ export const TIER2_FACET_RECIPES: readonly Tier2FacetRecipe[] = [
     checks: [{ kind: 'contains-authored-silent', role: 'ellipsis.site' }, { kind: 'explicit-role', roles: ['ellipsis.site'] }],
     outputs: [output('Ghosting')],
     transitionRules: [{ kind: 'deletion', evidence: 'deletion-stage-difference' }]
-  }),
-  recipe('correspondence.alignment', {
-    anchors: [current('correspondence.source', 1), current('correspondence.target', 1)],
-    values: [optionalValue('index')],
-    checks: [
-      { kind: 'paired-cardinality', roles: ['correspondence.source', 'correspondence.target'] },
-      { kind: 'paired-values', role: 'correspondence.source', value: 'index', optional: true }
-    ],
-    outputs: [output('Correspondence curves'), output('Correspondence index', { kind: 'value-present', value: 'index' })]
   }),
   recipe('deletion.site', {
     anchors: [current('deleted.material', 1, 1)],
@@ -391,13 +372,6 @@ export const TIER2_FACET_RECIPES: readonly Tier2FacetRecipe[] = [
     checks: [{ kind: 'accepted-outcome' }],
     outputs: [output('Blocking cross', { kind: 'accepted-outcome' })]
   }),
-  recipe('judgment.licensed', {
-    anchors: [current('judged.anchor', 1, 1)],
-    values: [value('outcome', 1, 1)],
-    acceptedOutcomeConcepts: POSITIVE_OUTCOMES,
-    checks: [{ kind: 'accepted-outcome' }],
-    outputs: [output('Licensed check', { kind: 'accepted-outcome' })]
-  }),
   recipe('intervention', {
     anchors: [current('intervention.target', 1, 1), current('intervention.landing', 1, 1), current('intervener', 1, 1)],
     values: [optionalValue('outcome', 1, 1)],
@@ -415,7 +389,7 @@ export const TIER2_FACET_RECIPES: readonly Tier2FacetRecipe[] = [
       { kind: 'native-parent-branch', role: 'adjunct.domain' }
     ],
     outputs: [
-      output('Blocked extraction curve'),
+      output('Movement curve'),
       output('Branch overlay')
     ]
   }),

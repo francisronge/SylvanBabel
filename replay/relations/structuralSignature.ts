@@ -36,6 +36,8 @@ export type StructuralNodeFacts = {
   whollySilent?: boolean;
   lineageId?: string;
   lineageOccurrences?: number;
+  /** The node or something containing it has another current occurrence: it is a copy in a chain. */
+  inChain?: boolean;
   /** A projection whose parent has its category and its explicitly marked phrase or bar level:
    * the lower segment of a two-segment category. */
   segmentOfParent?: boolean;
@@ -69,6 +71,10 @@ export type StructuralNodeChange = {
   rewordedTerminals: string[];
   /** Silenced terminals inside an occurrence (up to this node) whose lineage has another current occurrence. */
   silencedChainMembers: string[];
+  /** Silenced terminals whose lineage, or that of an occurrence holding them inside this node, also stands outside this node. */
+  movedOutTerminals: string[];
+  /** This stage silences the node itself, as one constituent: it is silent now, was not before, and nothing above it is. */
+  silencedAsWhole: boolean;
 };
 
 export type StructuralPairRelation =
@@ -236,7 +242,13 @@ const subtreeTerminalIds = (node: SyntaxNode): string[] => {
 
 const terminalChanges = (current: StructureIndex, prior: StructureIndex, id: string) => {
   const silencedTerminals: string[] = [], voicedTerminals: string[] = [], rewordedTerminals: string[] = [];
-  const silencedChainMembers: string[] = [];
+  const silencedChainMembers: string[] = [], movedOutTerminals: string[] = [];
+  const inside = new Map<string, number>();
+  const count = (node: SyntaxNode) => {
+    if (node.lineageId) inside.set(node.lineageId, (inside.get(node.lineageId) ?? 0) + 1);
+    node.children?.forEach(count);
+  };
+  count(current.byId.get(id)!.node);
   const anchorDepth = current.byId.get(id)!.ancestors.length;
   for (const terminal of subtreeTerminalIds(current.byId.get(id)!.node)) {
     const now = current.byId.get(terminal), before = prior.byId.get(terminal);
@@ -245,11 +257,12 @@ const terminalChanges = (current: StructureIndex, prior: StructureIndex, id: str
       silencedTerminals.push(terminal);
       const occurrences = [...now.ancestors.slice(anchorDepth), terminal].map(other => current.byId.get(other)?.node.lineageId);
       if (occurrences.some(lineage => lineage && (current.lineages.get(lineage) ?? 0) > 1)) silencedChainMembers.push(terminal);
+      if (occurrences.some(lineage => lineage && (current.lineages.get(lineage) ?? 0) > (inside.get(lineage) ?? 0))) movedOutTerminals.push(terminal);
     }
     if (before.silent && !now.silent && now.node.word?.trim()) voicedTerminals.push(terminal);
     if ((before.node.word ?? '') !== (now.node.word ?? '')) rewordedTerminals.push(terminal);
   }
-  return { silencedTerminals, voicedTerminals, rewordedTerminals, silencedChainMembers };
+  return { silencedTerminals, voicedTerminals, rewordedTerminals, silencedChainMembers, movedOutTerminals };
 };
 
 const realizationKeys = (realizations: readonly SurfaceRealization[] | undefined, id: string): string[] =>
@@ -304,6 +317,10 @@ export const structuralSignature = (input: StructuralSignatureInput): Structural
       pronounced: pronouncedWords(current, id),
       whollySilent: subtreeTerminalIds(node).every(terminal => current.byId.get(terminal)?.silent || !current.byId.get(terminal)?.node.word?.trim()),
       ...(node.lineageId ? { lineageId: node.lineageId, lineageOccurrences: current.lineages.get(node.lineageId) ?? 0 } : {}),
+      inChain: [...entry.ancestors, id].some(other => {
+        const lineage = current.byId.get(other)?.node.lineageId;
+        return Boolean(lineage && (current.lineages.get(lineage) ?? 0) > 1);
+      }),
       segmentOfParent: Boolean(children.length && shape?.head && parentShape && !shape.compound && !parentShape.compound
         && shape.head === parentShape.head && (level === 'phrase' || level === 'bar') && level === parentLevel),
       sameCategoryAsParent: Boolean(shape?.head && parentShape && !shape.compound && !parentShape.compound
@@ -327,6 +344,7 @@ export const structuralSignature = (input: StructuralSignatureInput): Structural
         annotationsAdded: before ? labelAnnotations(node.label).filter(item => !labelAnnotations(before.node.label).includes(item)) : [],
         wordChanged: Boolean(before && (before.node.word ?? '') !== (node.word ?? '')),
         silenceChanged: Boolean(before && before.silent !== entry.silent),
+        silencedAsWhole: Boolean(before && !before.silent && entry.silent && !(entry.parentId && current.byId.get(entry.parentId)?.silent)),
         subtreeChanged: Boolean(before && subtreeFingerprint(before.node) !== subtreeFingerprint(node)),
         lineageGained: Boolean(node.lineageId && (current.lineages.get(node.lineageId) ?? 0) > (prior.lineages.get(node.lineageId) ?? 0)),
         realizationChanged: JSON.stringify(realizationKeys(input.currentRealizations, id))

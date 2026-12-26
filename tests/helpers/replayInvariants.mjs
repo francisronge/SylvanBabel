@@ -1329,29 +1329,3 @@ export function checkPlanIdentityUnique(replay) {
   return out;
 }
 
-/** Babel never writes gap or trace notation of its own (t₁, pg₁, label_i …):
- * a gap label shows only the model's text, verbatim. That is the gap node's
- * own word or category label in its stage, or a string the model authored in
- * the values of the relation that owns the label. */
-export function checkNoGeneratedGapLabel(replay, record) {
-  const out = [];
-  const strings = value => typeof value === 'string' ? [value]
-    : value && typeof value === 'object' ? Object.values(value).flatMap(strings) : [];
-  (replay.relationRenderPlan?.frames ?? []).forEach((frame, stageIndex) => {
-    const nodes = new Map();
-    const visit = node => { if (!node) return; (nodes.get(node.id) ?? nodes.set(node.id, []).get(node.id)).push(node); node.children?.forEach(visit); };
-    (record?.derivationStages?.[stageIndex]?.workspaceForest ?? []).forEach(visit);
-    (replay.replayDerivationFrames?.[stageIndex]?.workspaceForest ?? []).forEach(visit);
-    for (const item of frame?.items ?? []) {
-      if (item.kind !== 'node-badges' || item.badgeStyle !== 'gap-notation') continue;
-      const ref = item.relationRef;
-      const authored = new Set(strings(record?.derivationStages?.[ref?.stageIndex]?.relations?.[ref?.relationIndex]?.values));
-      for (const badge of item.badges ?? []) {
-        const own = (nodes.get(badge.nodeId) ?? []).flatMap(node => [node.word, node.label]);
-        if (own.includes(badge.text) || authored.has(badge.text)) continue;
-        out.push(violation('no-generated-gap-label', null, `${badge.nodeId} gets the generated gap label ${badge.text} in stage ${stageIndex + 1}`));
-      }
-    }
-  });
-  return out;
-}

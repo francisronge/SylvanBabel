@@ -13,7 +13,6 @@ import type { DrawingLayer, RelationMeasurements } from './drawingContext.ts';
 interface TrajectoryRefinementsContext extends Pick<RelationMeasurements,
   | 'measuredShellRect'
   | 'measuredTerminalSubtreesRect'
-  | 'measuredSubtreeRect'
   | 'measuredTrajectoryShellRect'
   | 'measuredTrajectoryTerminalRect'
   | 'measureRenderedElementsInTreeSpace'
@@ -27,7 +26,6 @@ interface TrajectoryRefinementsContext extends Pick<RelationMeasurements,
 export function createTrajectoryRefinements({
   measuredShellRect,
   measuredTerminalSubtreesRect,
-  measuredSubtreeRect,
   measuredTrajectoryShellRect,
   measuredTrajectoryTerminalRect,
   g,
@@ -106,33 +104,6 @@ export function createTrajectoryRefinements({
       .attr('data-phase-node', null)
       .attr('data-phase-edge', null)
       .attr('data-phase-primary', null);
-  };
-  const refineBlockedExtractionPath = function refineBlockedExtractionPath() {
-    const path = d3.select(this);
-    const sourceRect = measuredShellRect(path.attr('data-extraction-source'));
-    const targetRect = measuredShellRect(path.attr('data-extraction-target'));
-    const domainRect = measuredSubtreeRect(path.attr('data-extraction-domain'));
-    if (!sourceRect || !targetRect || !domainRect) return;
-    const source = {
-      x: sourceRect.x + sourceRect.width / 2,
-      y: sourceRect.y + sourceRect.height + 14
-    };
-    const target = {
-      x: targetRect.x + targetRect.width / 2,
-      y: targetRect.y + targetRect.height + 14
-    };
-    const laneY = Math.max(source.y, target.y, domainRect.y + domainRect.height) + 94;
-    const span = Math.max(120, Math.abs(source.x - target.x));
-    const direction = Math.sign(source.x - target.x || 1);
-    const targetControlX = target.x + direction * span * 0.12;
-    const sourceControlX = source.x - direction * span * 0.12;
-    const d = [
-      `M ${target.x.toFixed(1)} ${target.y.toFixed(1)}`,
-      `C ${targetControlX.toFixed(1)} ${laneY.toFixed(1)},`,
-      `${sourceControlX.toFixed(1)} ${laneY.toFixed(1)},`,
-      `${source.x.toFixed(1)} ${source.y.toFixed(1)}`
-    ].join(' ');
-    path.attr('d', d);
   };
   const refineParasiticGapPath = function refineParasiticGapPath() {
     const path = d3.select(this);
@@ -389,7 +360,6 @@ export function createTrajectoryRefinements({
   return {
     refineAcrossTheBoardPaths,
     refinePhaseArc,
-    refineBlockedExtractionPath,
     refineParasiticGapPath,
     refinePhillipsPathNode,
     refinePhillipsBlockedEdge,

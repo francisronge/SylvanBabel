@@ -132,8 +132,7 @@ export const boundOverlayBounds = (
       case 'identity-lens':
         return;
       case 'text-badge':
-        if (primitive.badgeStyle === 'gap-notation'
-          || primitive.badgeStyle === 'agreement-goal'
+        if (primitive.badgeStyle === 'agreement-goal'
           || primitive.badgeStyle === 'idiom-chunk'
           || primitive.badgeStyle === 'split-antecedence') {
           return;
@@ -178,7 +177,6 @@ export const boundOverlayBounds = (
         // These accepted annotations are measured after the ordinary tree fit.
         if (primitive.fitPolicy === 'tree-first'
           || primitive.shapeStyle === 'phase-arc'
-          || primitive.shapeStyle === 'blocked-extraction'
           || primitive.shapeStyle === 'idiom-bracket'
           || primitive.shapeStyle === 'blocked-edge-slash') return;
         pathPoints(primitive.d, 10);

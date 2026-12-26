@@ -417,8 +417,8 @@ describe('Anchor set claim ownership', () => {
       assert.deepEqual(sets(moment)[0].set.roles.map(role => role.role), Object.keys(relation.anchors));
       const active = bind(plan, 0, new Set([0]), 0);
       assert.equal(active.primitives.filter(mark => mark.type === 'anchor-set-rail').length, 2);
-      assert.equal(active.primitives.filter(mark => mark.type === 'anchor-set-badge').length, 0,
-        'exact context numerals are reused, so roles sharing nodes never get duplicate badges');
+      assert.equal(active.primitives.filter(mark => mark.type === 'anchor-set-badge').length, 5,
+        'roles sharing nodes share one numeral each, never duplicates');
       for (const [index, played] of [[0, new Set([0])], [1, new Set()]]) {
         const after = visiblePlanFrameItems(plan, index, played);
         assert.equal(sets(after).length, 1);
@@ -547,8 +547,6 @@ describe('Anchor set claim ownership', () => {
     assert.equal(sets(items).length, 0, 'missing members fail the organization closed without rewriting its authored array');
   });
 
-  const examples = JSON.parse(readFileSync(new URL('../fixtures/replay-regressions/pf-correspondence-evidence.json', import.meta.url)))
-    .examples.filter(example => example.id.includes('spanish'));
   const nodes = forest => forest.flatMap(function walk(node) { return [node, ...(node.children ?? []).flatMap(walk)]; });
 
   // TreeVisualizer binds every frame item for stable allocation, then filters
@@ -579,52 +577,6 @@ describe('Anchor set claim ownership', () => {
     });
     return { items, bound, visible };
   };
-
-  for (const example of examples) test(`${example.id}: native full-frame allocation preserves supported badges after neutral paint disappears`, () => {
-    const stage = structuredClone(example.stage);
-    // A later plaque must reserve its original slot before its relation plays.
-    stage.relations.push({ relation: 'PFRealization', anchors: { stem: 'sub' }, values: { number: 'singular' } });
-    const stages = [stage, { ...stage, relations: [] }];
-    const plan = compileRelationRenderPlan(stages), original = structuredClone(plan);
-    const belongs = (items, primitive) => items[primitive.itemIndex].relationRef.stageIndex === 0
-      && items[primitive.itemIndex].relationRef.relationIndex === example.relationIndex;
-    for (let read = 0; read < 2; read++) {
-      const before = nativeBind(plan, stages, 0, new Set(), null);
-      assert(!before.visible.some(primitive => belongs(before.items, primitive)));
-      const moment = nativeBind(plan, stages, 0, new Set([example.relationIndex]), example.relationIndex);
-      const momentRails = moment.visible.filter(primitive => primitive.type === 'anchor-set-rail' && belongs(moment.items, primitive));
-      assert.equal(momentRails.length, 2, 'raw mixed owners compose to exactly one visible rail for each authored role');
-      assert(momentRails.every(rail => rail.anchors.length === 5));
-      if (Math.max(momentRails[0].x1, momentRails[1].x1) < Math.min(momentRails[0].x2, momentRails[1].x2)) {
-        assert.notEqual(momentRails[0].lane, momentRails[1].lane, 'overlapping roles require distinct lanes');
-      }
-      assert(!moment.visible.some(primitive => primitive.type === 'anchor-set-badge' && belongs(moment.items, primitive)),
-        'the owning moment reuses its exact neutral context numerals without duplicating them');
-      for (const index of [0, 1]) {
-        const after = nativeBind(plan, stages, index, index ? new Set() : new Set([example.relationIndex]), null);
-        const own = after.visible.filter(primitive => belongs(after.items, primitive));
-        const badges = own.filter(primitive => primitive.type === 'anchor-set-badge');
-        assert.deepEqual(badges.map(badge => badge.numeral), [1, 2, 5, 1, 2, 5]);
-        const rails = own.filter(primitive => primitive.type === 'anchor-set-rail');
-        assert.equal(rails.length, 2);
-        assert(rails.every(rail => rail.anchors.every(anchor => badges.includes(anchor))),
-          'every join terminates at its actual visible supported badge, never a hidden fallback position');
-        assert(!own.some(primitive => primitive.type === 'fallback-mark'));
-        if (!index) assert(after.bound.primitives.some(primitive => primitive.type === 'fallback-mark'),
-          'hidden fallback geometry still exists for allocation; this test exercises native paint filtering');
-        const fitted = fitFallbackGeometry(after.bound, { fittedMarkerScale: 1, fittedAnchorScale: 1,
-          markerScale: 1, separateFallbackMoments: true });
-        for (const rail of rails) {
-          const fittedRail = fitted.get(rail);
-          assert(fittedRail);
-          assert.deepEqual(fittedRail.anchors.map(anchor => [anchor.nodeId, anchor.x, anchor.y]),
-            rail.anchors.map(anchor => [anchor.nodeId, anchor.x, anchor.y]));
-          assert(fittedRail.anchors.every(anchor => anchor.type === 'anchor-set-badge'));
-        }
-      }
-      assert.deepEqual(plan, original, 'seeking and rebinding do not mutate the prepared plan or allocation');
-    }
-  });
 
   test('native organization projection keeps an independent visible owner when its companion is hidden', () => {
     const members = ['a', 'b', 'c', 'd', 'e'];

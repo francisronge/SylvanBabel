@@ -159,13 +159,11 @@ export const annotationGeometry = {
     return;
   },
   'node-badges': (item, itemIndex, context) => {
-    const { requirePoint, nextStackIndex, primitives, labelWidth, badgeGap, markerScale, options } = context;
+    const { requirePoint, nextStackIndex, primitives, labelWidth, badgeGap, markerScale } = context;
     item.badges.forEach((badge) => {
       const point = requirePoint(itemIndex, badge.nodeId);
       if (!point) return;
-      const reuseExistingNotation = item.badgeStyle === 'gap-notation'
-        && options.hasExistingGapNotation?.(badge.nodeId, badge.text) === true;
-      const stackIndex = !reuseExistingNotation && usesBoundBadgePosition(item) ? nextStackIndex(badge.nodeId) : 0;
+      const stackIndex = usesBoundBadgePosition(item) ? nextStackIndex(badge.nodeId) : 0;
       primitives.push({
         type: 'text-badge',
         badgeStyle: item.badgeStyle,
@@ -175,7 +173,6 @@ export const annotationGeometry = {
         text: badge.text,
         shape: badge.shape,
         stackIndex,
-        ...(reuseExistingNotation ? { reuseExistingNotation: true as const } : {}),
         ...(item.outcome ? { outcome: item.outcome } : {}),
         itemIndex
       });

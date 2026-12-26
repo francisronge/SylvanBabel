@@ -7,7 +7,6 @@ export const TIER2_VISUAL_PRIMITIVE_NAMES = [
   'Cross-workspace crest',
   'Carrier arrow',
   'Path states',
-  'Gap label',
   'Coindex',
   'Lens emphasis',
   'Forest light',
@@ -19,8 +18,6 @@ export const TIER2_VISUAL_PRIMITIVE_NAMES = [
   'Copy fork',
   'Barrier cut',
   'Ghosting',
-  'Correspondence curves',
-  'Correspondence index',
   'Strike',
   'Constituent enclosure',
   'Gradient enclosure',
@@ -46,9 +43,7 @@ export const TIER2_VISUAL_PRIMITIVE_NAMES = [
   'Verdict label',
   'Candidate rail',
   'Blocking cross',
-  'Licensed check',
   'Intervention path',
-  'Blocked extraction curve',
   'Prominence branches',
   'Projection hop',
   'Feature annotation',
@@ -78,7 +73,6 @@ export type Tier2VisualPrimitiveName = typeof TIER2_VISUAL_PRIMITIVE_NAMES[numbe
 export const TIER2_FACET_IDS = [
   'movement.path',
   'movement.carrier',
-  'gap.notation',
   'identity.occurrences',
   'coreference.coindex',
   'presentation.lens',
@@ -89,7 +83,6 @@ export const TIER2_FACET_IDS = [
   'parasitic-gap.copy',
   'locality.boundary',
   'ellipsis.site',
-  'correspondence.alignment',
   'deletion.site',
   'constituent.occurrence',
   'constituent.region',
@@ -111,7 +104,6 @@ export const TIER2_FACET_IDS = [
   'judgment.verdict',
   'landing-candidates',
   'judgment.blocked',
-  'judgment.licensed',
   'intervention',
   'blocked-extraction',
   'focus.prominence',
@@ -190,14 +182,12 @@ export type Tier2StructuralCheck =
   | { kind: 'distinct'; roles: readonly string[]; allowRepeatedWithinRole?: boolean }
   | { kind: 'contains'; containerRole: string; memberRole: string }
   | { kind: 'contains-authored-silent'; role: string }
-  | { kind: 'authored-trace-or-gap'; role: string }
   | { kind: 'gap-or-silent-copy'; role: string; fillerRole: string }
   | { kind: 'shared-lineage'; roles: readonly string[] }
   | { kind: 'shared-root-lineage'; roles: readonly string[] }
   | { kind: 'separate-occurrences'; roles: readonly [string, string] }
   | { kind: 'movement-evidence' }
   | { kind: 'prior-source-consistency'; role: string }
-  | { kind: 'paired-cardinality'; roles: readonly [string, string] }
   | { kind: 'multiple-parents'; role: string; minParents: number }
   | { kind: 'paired-values'; role: string; value: string; optional?: boolean }
   | { kind: 'projection-chain' }
@@ -304,7 +294,6 @@ export type Tier2FacetEvidence = {
    * separate claim it was. */
   recognizedOccurrenceGroups?: readonly (readonly string[])[];
   /** Literal role rows prove a remnant pairing but are not authored coindices. */
-  correspondenceRoleWitnesses?: readonly Tier2AuthoredEvidenceEntry[];
   currentAnchors: Readonly<Record<string, readonly string[]>>;
   priorAnchors?: Readonly<Record<string, readonly string[]>>;
   values: Readonly<Record<string, readonly string[]>>;

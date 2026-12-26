@@ -105,36 +105,38 @@ describe('Shared relation participants', () => {
   };
   const witnesses = item => item.drawing.marks.map(mark => mark.witness);
 
-  for (const [name, stageIndex, relationIndex, expected] of [
-    ['astra-xbar', 3, 1, ['complexC', 'tenseI']],
-    ['fable-xbar', 4, 2, ['dp3', 'dp1', 'v1']]
-  ]) {
-    test(`${name}: recovered notation does not detach government participants`, () => {
-      const record = saved.find(record => record.name === name);
-      const current = record.derivationStages[stageIndex];
-      const relation = current.relations[relationIndex];
-      const result = inspect(relation, current.workspaceForest, record.derivationStages[stageIndex - 1].workspaceForest);
-      const fallback = result.items.find(item => item.kind === 'fallback');
-      assert.deepEqual(witnesses(fallback), expected);
-      assert.deepEqual(result.dispatch.claims.find(claim => claim.tier === 3).contextAnchors, relation.anchors);
-      assert.ok(result.items.some(item => item.kind !== 'fallback'));
-      assert.ok(result.dispatch.evidenceCoverage.fields.some(field => field.field === 'anchors'
-        && field.unrecoveredItemIndices.length), 'context is not counted as semantic recovery');
-    });
-  }
+  const savedClaim = (name, stageIndex, relationIndex) => {
+    const { derivationStages: stages } = saved.find(record => record.name === name), relation = stages[stageIndex].relations[relationIndex];
+    const result = inspect(relation, stages[stageIndex].workspaceForest, stages[stageIndex - 1].workspaceForest);
+    return { relation, result, labelled: witnesses(result.items.find(item => item.kind === 'fallback')) };
+  };
+
+  test('a government claim with no picture of its own labels both participants', () => {
+    const { labelled, result } = savedClaim('astra-xbar', 3, 1);
+    assert.deepEqual(labelled, ['complexC', 'tenseI']);
+    assert.ok(result.items.every(item => item.kind === 'fallback'));
+  });
+
+  test('a drawn binding labels only the governor its path leaves out', () => {
+    const { labelled, relation, result } = savedClaim('fable-xbar', 4, 2);
+    assert.deepEqual(labelled, ['v1']);
+    assert.deepEqual(result.dispatch.claims.find(claim => claim.tier === 3).contextAnchors, relation.anchors);
+    assert.ok(result.items.some(item => item.kind !== 'fallback'));
+    assert.ok(result.dispatch.evidenceCoverage.fields.some(field => field.field === 'anchors'
+      && field.unrecoveredItemIndices.length), 'context is not counted as semantic recovery');
+  });
 
   for (const [name, anchors, values] of [
     ['Open binding claim', { binder: 'a', variable: 'b', unknownRole: 'extra' }],
-    ['Open feature claim', { featureSource: 'a', valuedNode: 'b', unknownRole: 'extra' }, { feature: 'phi' }],
     ['Agree', { probe: 'a', goal: 'b', unknownRole: 'extra' }]
   ]) {
-    test(`${name}: the residual keeps current context without changing the recovered claim`, () => {
+    test(`${name}: only the participant its drawing leaves out is labelled`, () => {
       const relation = { relation: name, anchors, ...(values ? { values } : {}) };
       const full = inspect(relation);
       const { unknownRole, ...knownAnchors } = anchors;
       const known = inspect({ ...relation, anchors: knownAnchors });
       const fallback = full.items.find(item => item.kind === 'fallback');
-      assert.deepEqual(witnesses(fallback), ['a', 'b', 'extra']);
+      assert.deepEqual(witnesses(fallback), ['extra']);
       assert.deepEqual(full.dispatch.claims.filter(c => c.tier !== 3), known.dispatch.claims.filter(c => c.tier !== 3));
       assert.equal(full.dispatch.evidenceCoverage.fields.find(f => f.key === 'unknownRole').recognizedBy.length, 0);
       assert.equal(full.dispatch.primaryRelation.anchors.unknownRole ?? full.dispatch.residualRelation?.anchors.unknownRole, unknownRole);
@@ -162,7 +164,7 @@ describe('Shared relation participants', () => {
     const relation = { relation: 'Agree', anchors: { probe: 'a', goal: 'b', unexplained: 'extra' }, priorAnchors: { probe: 'a' } };
     const result = inspect(relation, forest, forest);
     const fallback = result.items.find(item => item.kind === 'fallback');
-    assert.deepEqual(witnesses(fallback), ['a', 'b', 'extra']);
+    assert.deepEqual(witnesses(fallback), ['extra']);
     assert.equal(fallback.backward, false);
     assert.deepEqual(fallback.priorWitnessNodeIds, []);
     assert.equal(fallback.relationRef.priorAnchors, undefined);
@@ -181,7 +183,7 @@ describe('Shared relation participants', () => {
     const relation = { relation: 'Open binding', anchors: { binder: 'a', variable: 'b', unknownRole: 'extra' } };
     const plan = compileRelationRenderPlan([stage([{ relation: 'Other claim', anchors: { witness: 'root' } }, relation]), stage([])]);
     const fallback = plan.frames[0].items.find(item => item.kind === 'fallback' && item.relationRef.relationIndex === 1);
-    assert.deepEqual(witnesses(fallback), ['a', 'b', 'extra']);
+    assert.deepEqual(witnesses(fallback), ['extra']);
     assert.ok(fallback.drawing.marks.every(mark => mark.instance === 2));
     assert.equal(fallback.persistence, 'relation-only');
     assert.ok(!plan.frames[1].items.some(item => item.kind === 'fallback'));

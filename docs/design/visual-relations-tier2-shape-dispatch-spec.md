@@ -298,7 +298,8 @@ malformed exact Tier-1 claim or add to a recovered one. The rules read the
 relation's structural signature (`structuralSignature.ts`): its anchored nodes
 and their positions, what changed since the previous stage, and the contract's
 pairing of a values entry with the anchor entry of the same name. They never
-read what a relation name, role name or value literal means. Two rules apply,
+read what a relation name or value literal means, and only `fork.modifier` reads
+a role: the one the shared vocabulary already calls a modifier. Four rules apply,
 each through an existing Tier-2 recipe that still checks cardinality, nodes and
 structure, so a recovered claim is a Tier-2 claim drawn with the shared
 primitives:
@@ -317,6 +318,15 @@ primitives:
   neutral. A later mark other than a plaque, such as a line, arrow, connector
   or badge on the node, leaves the plaque in place beside it. Two
   structure-only plaques on one host therefore both yield, and neither draws.
+- `fork.modifier` (`pair-merge`): the claim's own wording names one modifier, and
+  that modifier's only sister is anchored too and carries their parent's
+  category. The sister may have any role name except a scope domain. Every other
+  participant must be their parent or stand inside one of them; a participant
+  elsewhere in the tree leaves the claim neutral.
+- `ellipsis.silenced-site` (`ellipsis.site`): this stage silences a whole
+  anchored constituent below the root. A silenced copy of a chain, and a phrase
+  whose silenced words all moved out of it, are not sites; copies that escaping
+  remnants left inside a constituent silenced as one are part of the site.
 
 Structure reads no meaning into names, with two exceptions that only withhold a
 drawing. A relation title earns nothing when one of its label clauses matches
@@ -339,8 +349,7 @@ verb phrase it scopes over, and drawing it as a fork drops the claim's role
 labels and scope rail while showing only what the branches already show;
 structure cannot tell scope from modification. The further measured rules
 (`fork.two-segment-in-context`,
-`plaque.paired-entry`, `plaque.annotation-owner`, `ellipsis.silenced-site`,
-`verdict.symbol-on-root`) recognise only part of their envelopes and stay off;
+`plaque.paired-entry`, `plaque.annotation-owner`, `verdict.symbol-on-root`) recognise only part of their envelopes and stay off;
 they are available by name for evaluation.
 
 `STRUCTURAL_RECOGNITION` in `structuralRecognition.ts` lists the rules that
@@ -901,18 +910,13 @@ A relative modifier and its named nominal host can use the existing attachment
 overlay when those exact occurrences are sisters. A deep lexical head cannot
 replace the actual attachment host. The same rule accepts an explicit modifier
 and modified clause or domain, preserving the authored interpretation as text.
-An explicit ellipsis antecedent or overt
-identity source paired with one elided domain similarly establishes the existing
-correspondence curve. Silence is established separately; counterpart recovery
-does not invent deletion or pair unordered lists.
+An ellipsis claim draws its silent domain faded; its
+antecedent keeps its role label. No line joins the two.
 Within an asserted, explicitly qualified ellipsis claim, an ordinary scalar
 `target` can identify the elided domain when one exact antecedent is supplied.
-The ghosting recipe still requires authored silence; correspondence alone does
-not establish deletion. Other licensing and contrast claims remain inspectable.
-Explicit PF and LF occurrence lists pair by unique exact root lineage. An
-ambiguous lineage family remains neutral without suppressing independent,
-uniquely paired families. Denied or provisional correspondence earns no curve;
-uninterpreted values and unresolved participants remain visible as neutral text.
+The ghosting recipe still requires authored silence. Other licensing and
+contrast claims remain inspectable. A claim that only pairs occurrences, such as
+PF and LF lists, stays neutral: its lists keep their numbered rails.
 For a partly recovered array, each entry's organizational mark inherits the
 claim that consumes that exact authored field and item index. Recovered entries
 retain their owning claim's lifetime and witness dependencies; unresolved entries
@@ -1303,8 +1307,7 @@ Category comparisons read trailing feature annotations separately and preserve
 every authored label.
 Within a stage, the first supported relation owns each exact occurrence transition;
 later claims can draw or inspect it without executing the structural change again.
-Drawing dispatch may consume a replacement witness as a gap label; neutral
-structural ownership still retains that exact prior-slot replacement. This does
+Neutral structural ownership still retains that exact prior-slot replacement. This does
 not absorb independent sibling claims or their unrelated structure.
 
 Ordinary and carrier movement use the shared structural refusal and transition
@@ -1409,16 +1412,12 @@ or trace, or search for another nearby endpoint. Lexical endpoints still require
 unique terminal resolution. Both plan binding and post-fit head-trajectory
 refinement must honor the attachment selected by the plan.
 
-The audited inventory contains 69 distinct visual primitives across 70 facet
-output assignments. Historical counts of 71 predate the `Terminal cap` merge;
-the later count of 70 treated the Pair-Merge fork and blocked-extraction
-adjunct branch as separate pieces. They now share the one parameterized
-`Branch overlay` primitive.
-
-Every primitive below is explicitly assigned. `Branch overlay` is intentionally
-shared by exactly two facets: Pair Merge supplies both sibling branches, while
-Blocked Extraction supplies only the adjunct branch. Every other primitive has
-one owning facet recipe. A recipe may emit several pieces.
+The audited inventory contains 64 distinct visual primitives across 71 facet
+output assignments. Every primitive below is explicitly assigned, and a recipe
+may emit several. Several recipes share one: Pair Merge draws both sibling
+branches with `Branch overlay` while Blocked Extraction draws only the adjunct
+branch, and Blocked Extraction draws its attempted path with the ordinary
+`Movement curve`, dashed and without an arrowhead.
 Fifty recipes are claim facets that may earn dispatch. The presentation and
 organization recipes own pieces for inventory purposes but cannot dispatch
 independently. The executable catalog declares every recipe's anchors, values,
@@ -1429,7 +1428,6 @@ structural checks, outputs, and Replay transition evidence.
 | --- | --- | --- |
 | `movement.path` | claim | `Movement curve`, `Orthogonal movement`, `Cross-workspace crest`, `Path states` |
 | `movement.carrier` | claim | `Carrier arrow` |
-| `gap.notation` | claim | `Gap label` |
 | `identity.occurrences` | claim | `Coindex`, `Forest light` |
 | `coreference.coindex` | claim | `Coindex` |
 | `presentation.lens` | presentation companion | `Lens emphasis` |
@@ -1440,7 +1438,6 @@ structural checks, outputs, and Replay transition evidence.
 | `parasitic-gap.copy` | claim | `Copy fork` |
 | `locality.boundary` | claim | `Barrier cut` |
 | `ellipsis.site` | claim | `Ghosting` |
-| `correspondence.alignment` | claim | `Correspondence curves`, `Correspondence index` |
 | `deletion.site` | claim | `Strike` |
 | `constituent.occurrence` | claim | `Constituent enclosure` |
 | `constituent.region` | claim | `Gradient enclosure` |
@@ -1462,9 +1459,8 @@ structural checks, outputs, and Replay transition evidence.
 | `judgment.verdict` | claim | `Verdict glyph`, `Verdict label` |
 | `landing-candidates` | claim | `Candidate rail` |
 | `judgment.blocked` | claim | `Blocking cross` |
-| `judgment.licensed` | claim | `Licensed check` |
 | `intervention` | claim | `Intervention path` |
-| `blocked-extraction` | claim | `Blocked extraction curve`, `Branch overlay` (adjunct branch only) |
+| `blocked-extraction` | claim | `Movement curve`, `Branch overlay` (adjunct branch only) |
 | `focus.prominence` | claim | `Prominence branches` |
 | `focus.projection` | claim | `Projection hop`, `Feature annotation`, `Accent annotation` |
 | `focus.association` | claim | `Nested association curves` |
@@ -1711,15 +1707,9 @@ The geometry follows the resolved structure:
 Tier 2 preserves the model's lower occupant and its notation verbatim. A silent
 full word remains that word, `null`/empty symbols remain those symbols, and no
 lower occupant is converted into a trace. Derived chain identities still bind
-movement paths without replacing the authored trace label or index. A
-`Gap label` shows only the model's text: the `label` value it authored for that
-gap, or else the gap's own word or category label. An authored `index` value is
-never appended to it; Babel writes no gap notation of its own. A label that is
-authored text the tree paints for the gap (its category label, its word, or
-both for a preterminal Replay expands) is already in the tree and draws nothing
-more, even where the tree paints a chain index after it. Any other `label`
-value, such as a trace-like label `t` above the word `t_i` that the tree does
-not paint, is drawn beside the gap.
+movement paths without replacing the authored trace label or index.
+Babel draws no gap or trace label of its own, and none beside the model's: the
+tree already shows the authored category label and word.
 
 ### Silence And Deletion
 
@@ -1938,7 +1928,7 @@ claim that names a movement an earlier claim of its stage already draws (the
 same preceding position, lower occurrence and landing), as A-trace licensing,
 chain interpretation or empty-category licensing claims restate a raising or
 head movement, restates it (`restatedMovements` on its dispatch). It keeps its
-own Replay moment and its other marks: role labels and gap notation, plaques
+own Replay moment and its other marks: role labels, plaques
 and links, and a neutral fallback for the anchors the arrow would have
 consumed. Its moment adds no trajectory and no refused-drawing diagnostic; the
 earlier claim's arrow persists. A claim that is the only one of its stage

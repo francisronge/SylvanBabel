@@ -14,7 +14,6 @@ export type PrimitiveName =
   | 'Cross-workspace crest'
   | 'Carrier arrow'
   | 'Path states'
-  | 'Gap label'
   | 'Coindex'
   | 'Lens emphasis'
   | 'Forest light'
@@ -26,8 +25,6 @@ export type PrimitiveName =
   | 'Copy fork'
   | 'Barrier cut'
   | 'Ghosting'
-  | 'Correspondence curves'
-  | 'Correspondence index'
   | 'Strike'
   | 'Constituent enclosure'
   | 'Gradient enclosure'
@@ -53,9 +50,7 @@ export type PrimitiveName =
   | 'Verdict label'
   | 'Candidate rail'
   | 'Blocking cross'
-  | 'Licensed check'
   | 'Intervention path'
-  | 'Blocked extraction curve'
   | 'Prominence branches'
   | 'Projection hop'
   | 'Feature annotation'
@@ -85,7 +80,6 @@ export const visualPrimitiveNames: PrimitiveName[] = [
   'Cross-workspace crest',
   'Carrier arrow',
   'Path states',
-  'Gap label',
   'Coindex',
   'Lens emphasis',
   'Forest light',
@@ -97,8 +91,6 @@ export const visualPrimitiveNames: PrimitiveName[] = [
   'Copy fork',
   'Barrier cut',
   'Ghosting',
-  'Correspondence curves',
-  'Correspondence index',
   'Strike',
   'Constituent enclosure',
   'Gradient enclosure',
@@ -124,9 +116,7 @@ export const visualPrimitiveNames: PrimitiveName[] = [
   'Verdict label',
   'Candidate rail',
   'Blocking cross',
-  'Licensed check',
   'Intervention path',
-  'Blocked extraction curve',
   'Prominence branches',
   'Projection hop',
   'Feature annotation',
@@ -452,23 +442,6 @@ function PrimitiveDrawing({ name, markerPrefix }: { name: PrimitiveName; markerP
           <path className="babel-anti-locality-cap" d="M 254 92 L 282 92" />
         </>
       );
-    case 'Gap label':
-      /*
-       * Babel writes no gap notation of its own. The only gap label is the
-       * model's own text for its gap, drawn as a plain badge beside the node
-       * when the tree does not already show that exact text.
-       */
-      return (
-        <text
-          className="vr-text-badge vr-badge-gap-notation"
-          x="160"
-          y="100"
-          textAnchor="middle"
-          fontSize="11px"
-          fill="#a7f3d0"
-          fontFamily="'IBM Plex Mono', monospace"
-        >authored label</text>
-      );
     case 'Coindex':
       return (
         <>
@@ -631,42 +604,6 @@ function PrimitiveDrawing({ name, markerPrefix }: { name: PrimitiveName; markerP
             >{text}</text>
           ))}
         </g>
-      );
-    case 'Correspondence curves':
-      return (
-        <>
-          <defs>
-            <marker
-              id={`${markerPrefix}-gapping-arrow`}
-              viewBox="0 0 10 10"
-              refX="8"
-              refY="5"
-              markerWidth="7"
-              markerHeight="7"
-              orient="auto"
-              markerUnits="userSpaceOnUse"
-            >
-              <path className="babel-gapping-arrowhead" d="M 1 1 L 9 5 L 1 9" />
-            </marker>
-          </defs>
-          <path
-            className="babel-gapping-correspondence babel-gapping-correspondence-predicate"
-            markerEnd={`url(#${markerPrefix}-gapping-arrow)`}
-            d="M 72 58 C 72 132 248 132 248 58"
-          />
-          <path
-            className="babel-gapping-correspondence babel-gapping-correspondence-pair"
-            markerEnd={`url(#${markerPrefix}-gapping-arrow)`}
-            d="M 112 82 C 112 116 208 116 208 82"
-          />
-        </>
-      );
-    case 'Correspondence index':
-      return (
-        <>
-          <text className="babel-gapping-index babel-relation-index" x="112" y="104" textAnchor="middle">α</text>
-          <text className="babel-gapping-index babel-relation-index" x="208" y="104" textAnchor="middle">=α</text>
-        </>
       );
     case 'Strike':
       return (
@@ -995,14 +932,6 @@ function PrimitiveDrawing({ name, markerPrefix }: { name: PrimitiveName; markerP
           <line className="babel-domain-locality-x" x1="240" y1="75" x2="206" y2="109" />
         </>
       );
-    case 'Licensed check':
-      /* The licensed check mark at its production 13-unit proportions. */
-      return (
-        <g transform="translate(160 92) scale(2)">
-          <path className="babel-domain-locality-check-shadow" d="M -13 0 L -3.6 9.4 L 13 -13" />
-          <path className="babel-domain-locality-check" d="M -13 0 L -3.6 9.4 L 13 -13" />
-        </g>
-      );
     case 'Intervention path':
       /* The failed probe search lane and its chevron arrowhead. */
       return (
@@ -1011,32 +940,6 @@ function PrimitiveDrawing({ name, markerPrefix }: { name: PrimitiveName; markerP
           <path className="babel-intervention-search-path" d="M 244 48 L 244 110 L 76 110 L 76 64" />
           <path className="babel-intervention-arrowhead-shadow" d="M 66.3 87 L 76 64 L 85.7 87" />
           <path className="babel-intervention-arrowhead" d="M 66.3 87 L 76 64 L 85.7 87" />
-        </>
-      );
-    case 'Blocked extraction curve':
-      return (
-        <>
-          <defs>
-            <marker
-              className="babel-blocked-extraction-marker"
-              id={`${markerPrefix}-blocked-extraction-arrow`}
-              viewBox="0 0 12 12"
-              markerWidth="13"
-              markerHeight="13"
-              refX="10"
-              refY="6"
-              orient="auto-start-reverse"
-              markerUnits="userSpaceOnUse"
-            >
-              <path d="M 1 1 L 11 6 L 1 11 Z" />
-            </marker>
-          </defs>
-          <path
-            className="babel-blocked-extraction-path"
-            markerStart={`url(#${markerPrefix}-blocked-extraction-arrow)`}
-            markerEnd={`url(#${markerPrefix}-blocked-extraction-arrow)`}
-            d="M 236 56 C 216 128, 104 128, 84 56"
-          />
         </>
       );
     case 'Verdict label':

@@ -869,19 +869,19 @@ test('movement, Forest light, feature valuation, and lens survive together on sh
 
 test('a companion records every surviving parent claim instead of guessing one', () => {
   const result = dispatch({
-    relation: 'UnknownMovementWithGapAndLens',
+    relation: 'UnknownMovementWithIdentityAndLens',
     anchors: {
       source: 'source',
       'trace witness': 'witness',
       landing: 'landing',
-      gap: 'witness',
+      occurrences: ['source', 'landing'],
       anchors: ['source', 'landing']
     }
   }, movementForest(), { activeLens: true });
 
   assert.deepEqual(claimTiers(result), [2, 2]);
-  assert.deepEqual(facetIds(result), ['movement.path', 'gap.notation', 'presentation.lens']);
-  assert.deepEqual(result.facets[2].parentFacetIds, ['gap.notation', 'movement.path']);
+  assert.deepEqual(facetIds(result), ['movement.path', 'identity.occurrences', 'presentation.lens']);
+  assert.deepEqual(result.facets[2].parentFacetIds, ['identity.occurrences', 'movement.path']);
   assert.ok(result.facets.every(({ facetIdentity, outputIdentities }) => (
     facetIdentity.length > 0 && outputIdentities.length > 0
   )));

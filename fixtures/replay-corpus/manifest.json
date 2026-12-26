@@ -6,6 +6,7 @@
       "id": "spanish-head-and-ordinary-wrapper",
       "source": "../replay-regressions/head-movement-ordinary-wrapper.json",
       "mechanisms": ["movement-wrapper", "ordinary-wrapper", "nonmovement"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"801ce71a1b1c5e35679f731da871328b82b119a31867ec5919132cb4a56ea74e","to":"562cc686ade0ec83e613cf6dc0fbf5b1f723bb79dc8b0538ec1b52a5464d5aa6"},
       "expect": {
         "minMovementMoments": 1,
         "minMerges": 1,
@@ -20,36 +21,42 @@
       "id": "nested-premovement-wrapper",
       "source": "../replay-regressions/nested-premovement-width.json",
       "mechanisms": ["movement-wrapper", "later-movement"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"cd0f1f27d33e3b6c6a15fe920e09243c0c60973bcafbed113f87297a22bb43d8","to":"4f53d385c578d52713f424bbb1226626d5bd09e600f7108d71df2ab0af242cc0"},
       "expect": {"minMovementMoments": 2}
     },
     {
       "id": "pending-source-pronunciation",
       "source": "../replay-regressions/pending-source-pronunciation.json",
       "mechanisms": ["later-movement", "separate-pronunciation"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"1b37dcf6c9ddd1f37b2cb3407c1b7b7ee1a56a7165eb3641a7e27ebaf36faddf","to":"f4494839605fc5e9f850b670e556aa57e0a130963146bf81930e5eb48f65de1f"},
       "expect": {"minMovementMoments": 1}
     },
     {
       "id": "japanese-independent-clause-realization",
       "source": "../replay-regressions/independent-clause-and-realization.json",
       "mechanisms": ["nonmovement", "separate-pronunciation"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"b3ef20e3377ba45652ca37f34733344940e502abcb4beb6481927b073f347958","to":"3260fde5d79365045e8891f10b6a2fe8b9e2a51e08862436dd4c00c70db7fbf6"},
       "expect": {"minRealizationGroups": 1, "minMerges": 1, "maxMovementMoments": 0}
     },
     {
       "id": "ordinary-receiving-width-control",
       "source": "../replay-regressions/ordinary-receiving-width-control.json",
       "mechanisms": ["ordinary-wrapper", "nonmovement"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"57b4d2683485534f3a61bc08b00ae769096a66b25cc2e0c06fdbbc58f34e9a3c","to":"02e8defe6d967b2ed33c821571f63936fb32cbe117fa80cfb867ef327de183d1"},
       "expect": {"minMerges": 1}
     },
     {
       "id": "receiving-slot-width-control",
       "source": "../replay-regressions/receiving-slot-width-control.json",
-      "mechanisms": ["movement-wrapper", "nonmovement"]
+      "mechanisms": ["movement-wrapper", "nonmovement"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"c6a8dabf90dc930e2261a9d2a58e0451f138e994a50e6fbf94503affd0a3196a","to":"35c42bcf4e57a861165311dcf164f20ce31dd7188c57728b3e626b2caf836bb7"}
     },
     {
       "id": "irish-detached-lexical-roots",
       "source": "../replay-regressions/construction-slot-continuity.json",
       "selector": "/cases/0",
       "mechanisms": ["multiple-roots", "nonmovement"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"de1a3017ab08d5e20506a80376e17911d1d7667902258aa43c5d5c23bd8adfcd","to":"01cb286f345cd413e52a527488c1dae7a8e76525a10e7275e1440a71e8321684"},
       "expect": {"minWorkspaceRoots": 2, "minMerges": 1}
     },
     {
@@ -57,23 +64,26 @@
       "source": "../replay-regressions/construction-slot-continuity.json",
       "selector": "/cases/1",
       "mechanisms": ["multiple-roots", "nonmovement"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"d975421a300520f73003e6c6ec40f12306e916d7c8e7de6d195a9fd22f6999ae","to":"bf2a52e69fc149b7443e52f8109b4b760f236694a5907da921b3fe7d2429dcd0"},
       "expect": {"minWorkspaceRoots": 2, "minMerges": 1}
     },
     {
       "id": "retained-root-growth",
       "source": "../replay-regressions/retained-root-growth.json",
       "mechanisms": ["ordinary-wrapper", "nonmovement"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"20124a11fdaaf2097013b1d67dd9c4a15298efc4381cee590c978a541a569308","to":"b579f1e3f0acd41fb6fe9f9c94837b748a35c613ab6c07c4286d772b1529cc28"},
       "expect": {"minMerges": 1, "maxMovementMoments": 0}
     },
     {
       "id": "relative-clause-waiting-clearance",
       "source": "../replay-regressions/relative-clause-waiting-clearance.json",
       "mechanisms": ["multiple-roots", "ordinary-wrapper", "later-movement"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"b95c477bc34dd47d4305b4c43faf1163fc1efb84b64d32334f00a46678d73ced","to":"a8c28e6f9666632fbbd87e971b997a142847250b41f9b5ffdbc202cbc7cd9c7d"},
       "expect": {"minWorkspaceRoots": 2, "minMerges": 1, "minMovementMoments": 1}
     },
     {
       "id": "phase-edge-retained-sister-contour",
-      "allow": {"replay": true, "reason": "Intended Replay order: Agree and other claims about parts of one tree play after the merge that joins them, which gets its own step (approved by Francis on 22 Dec 2026: \"yes, fix all four\"). One step is added, and T moves down into its complex at the head movement.", "from": "781d948be8dce32d8bcbbd1516fa9f20d9e44126f9c94bdfb839b29f0dcec907", "to": "90ae7524a52cbc26a7202693f00c92a3a2849cf6ded5efbbd2627b93740289a8"},
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"90ae7524a52cbc26a7202693f00c92a3a2849cf6ded5efbbd2627b93740289a8","to":"be81cb6094c727d98231a8b29802b0675f0158558bc59db21195a74d5fbcd772"},
       "source": "../replay-regressions/es-wh-phase-edge-contour.json",
       "mechanisms": ["movement-wrapper", "later-movement", "multiple-roots"],
       "expect": {"minMovementMoments": 4, "minWorkspaceRoots": 2, "samePoints": [
@@ -85,6 +95,7 @@
       "id": "compact-landing-sister-contour",
       "source": "../replay-regressions/hi-correlative-landing-contour.json",
       "mechanisms": ["movement-wrapper", "later-movement", "multiple-roots"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"3562e57ec48afaa3aead066d3034c8d7259b7f275378908986aeb1c0d22b5602","to":"55184ffea71d17afc26e5d24b99ae81ced3e88a4093ae081c1c46f098b5d9db5"},
       "expect": {"minMovementMoments": 3, "minWorkspaceRoots": 2}
     },
     {
@@ -99,6 +110,7 @@
       "source": "relation-controls.json",
       "selector": "/cases/1",
       "mechanisms": ["malformed-exact-claim"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"fe5ba9f933b266cfd3c2132a975eb5bdc09304494022dad7604488fbd3ec2b76","to":"d817ddd16b782ac62b765f95e65c9dd93e4152c0594074fc1d163ce9bc430e77"},
       "expect": {"facets": [{"stage": 0, "facet": "judgment.verdict", "present": true}], "fallbacks": [{"stage": 0, "relationIndex": 0}]}
     },
     {
@@ -111,89 +123,103 @@
       "id": "showcase-09-hi-light-verb",
       "source": "../showcase/agreement-and-case.json",
       "selector": "/cases/1",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"9f7e735864a20d4576d24f51900e23019bc1d411142d641604998a133041cae1","to":"e95b9657b6c05398454d9053d6a857038e7f960cb3507ace0a307b4f41d51e09"}
     },
     {
       "id": "showcase-21-sw-object-marker",
       "source": "../showcase/agreement-and-case.json",
       "selector": "/cases/2",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"82c944edd56174eeffc11806f8c1365edf9041d6e5dd0a42f329781010806192","to":"55f34db8116f0bb45d20775f9b4602661dc7c4478d1dcc8af98865a015077fb7"}
     },
     {
       "id": "showcase-31-ha-focus",
       "source": "../showcase/agreement-and-case.json",
       "selector": "/cases/3",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"1e34fcb8513763e18914f40a1893f0ff01ee0f42122bc21b8f8525f5798152f6","to":"33216e9ebf74f24d425b482e083d512a825746e51c3cad084a7a2dbbf3d368fc"}
     },
     {
       "id": "showcase-56-ka-split-ergative",
       "source": "../showcase/agreement-and-case.json",
       "selector": "/cases/4",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"db7ce8f26e11c472f886f674b49f0636eeb653cc85f587bcda0c44288f3e9fa0","to":"27a2e0136bbbaf6c85b89926867b4afbcea4b26c3504c6ed8db241b2a0ce5c0a"}
     },
     {
       "id": "showcase-22-zu-noun-class.r2",
       "source": "../showcase/agreement-and-case.json",
       "selector": "/cases/5",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"1ace643afb9524b4b93d6ebf87464d6394454ca8eded101ed42f4b52b46fb8c0","to":"dfff074da1d673ac4e2003cd229beb86edf34803064f0f690044ac16fd11f939"}
     },
     {
       "id": "showcase-68-en-there-expletive",
       "source": "../showcase/agreement-and-case.json",
       "selector": "/cases/6",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"ee69a01991704b237ea22f3934301d56e0ab704e5f79c2156fba69397e2f328d","to":"3e39c9826e808bf0bc4f817e88e063a8560233f3957da267827fb3e39a34ebef"}
     },
     {
       "id": "showcase-54-en-double-object",
       "source": "../showcase/agreement-and-case.json",
       "selector": "/cases/7",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"3b2dd0b11f3497505a76c10c739fedca0bb93c9b7dd2e6071c96c46ab479f41c","to":"cc5051b0b60bf056ae2d9e7c11d84eac31f518081ea6871467ef974b11b79c2f"}
     },
     {
       "id": "showcase-79-de-v2-wh",
       "source": "../showcase/movement.json",
       "selector": "/cases/0",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"3cc3239b64f515266efe45aa89a158cc81f4c607f0fef77945876546f4185070","to":"bb537b313d91ec87973c85a1e5a39cef57bc56de966d48239bfcfbbac55089ed"}
     },
     {
       "id": "showcase-01-en-passive-raising",
       "source": "../showcase/movement.json",
       "selector": "/cases/1",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"84c435836d9f36bf9b63294e07f65389a47b522736e5dd61954da3c81f5e9608","to":"e5980dc8b4f0c15f227f1e0a1e8d022921458eb88ac89250a7585e6160528ebb"}
     },
     {
       "id": "showcase-18-sv-long-v2",
       "source": "../showcase/movement.json",
       "selector": "/cases/2",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"a5cd2fba1a07ee7d62066df774de076c051db2a76adae04a87a9b97c74c3ba7b","to":"3b9c87e4eea024aa566cfcbfb7c97cafcb94b3fd6bacf08a81df551a5d83425a"}
     },
     {
       "id": "showcase-18-ga-vso",
       "source": "../showcase/movement.json",
       "selector": "/cases/3",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"65631535a24be1e7a87b6517c144764f1ad8fd0fcb06207f5d0787e3ed93e083","to":"2c03398f70f67b799a99fdd0ee1fdfd1be96fd278f04d866e945c403d8e82177"}
     },
     {
       "id": "showcase-01-ja-scrambling",
       "source": "../showcase/movement.json",
       "selector": "/cases/4",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"711d7189f77ba392e0062a423f92b9ddf045892e84a0ef690ede664240595a53","to":"677cda60362be2408aa4c2361e9a20a16f0f8e8c0982cabf4ca5330f29630ef0"}
     },
     {
       "id": "showcase-38-de-scrambling.r2",
       "source": "../showcase/movement.json",
       "selector": "/cases/5",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"1a1ec5285437a33fdf971c702ce7ab04c2b53aa7c2f4c0b807d788f09cfe9a5a","to":"0b2896630983ec9d8280c521ae0adab31a09989b478e8ac6358ad9770fea0e06"}
     },
     {
       "id": "showcase-53-en-object-control",
       "source": "../showcase/movement.json",
       "selector": "/cases/6",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"7cc80d4d5b3343935ef5f548c69bef3cc4d41add926bb8309cef80b3097ce893","to":"d298bd01452d75e9463e0e0e6c2dd0c7e9b11623f3270d569e3e2ba3aa125891"}
     },
     {
       "id": "showcase-13-en-negative-inversion",
-      "allow": {"replay": true, "reason": "Intended Replay order: Agree and other claims about parts of one tree play after the merge that joins them, which gets its own step (approved by Francis on 22 Dec 2026: \"yes, fix all four\"). One step is added.", "from": "2343f6119519a127b84b426675c07b2b2d9296380256bec72e3d704146b40c44", "to": "888bca161adf65bdd3f76842ab5d46f433bfcbf837eac710ae5c373c7af4dc17"},
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"888bca161adf65bdd3f76842ab5d46f433bfcbf837eac710ae5c373c7af4dc17","to":"92cd044084ff150f5c12dc07e23d0a06e7143514bd7e0bf10a3d2392124db688"},
       "source": "../showcase/movement.json",
       "selector": "/cases/7",
       "mechanisms": ["showcase"]
@@ -202,35 +228,40 @@
       "id": "showcase-66-en-subject-aux-inversion",
       "source": "../showcase/movement.json",
       "selector": "/cases/8",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"3f883dee95c30cdc0ad1e38e133ddc302ebd1578b454609870cdbe4417e4417c","to":"1f49de789bdd050d076e24e097a30cd99eb7a447a783c0c355fc5132e8c26066"}
     },
     {
       "id": "showcase-52-en-ecm",
       "source": "../showcase/movement.json",
       "selector": "/cases/9",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"b6d25cde434fe4a04bc236a7fe1242fc293d3ae1f16e412d1397770374f6bee3","to":"30d490a64cfc86ebe8a21ef306140afccf95dfcc79c9f06e69e9f2c6bbd65b2b"}
     },
     {
       "id": "showcase-71-ja-relative",
       "source": "../showcase/relatives-and-clitics.json",
       "selector": "/cases/0",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"e898551db8ed6ab3ca9af7900f0b592a1fc4a76e1f09b4007560314fe4e959eb","to":"f25b7e1ad4f21c9ce563849841361789cf9464ce0723ab0b50b078d8280dc2f2"}
     },
     {
       "id": "showcase-78-sw-relative",
       "source": "../showcase/relatives-and-clitics.json",
       "selector": "/cases/1",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"ec9d80e980d132679c318ebd13867bccf34417ae19bbc4187f0636e500464b99","to":"2daf03cc8b687ffbd3df6b1ed06498d5bc323ddeb2ce52f1b9722aa702e6e15f"}
     },
     {
       "id": "showcase-17-el-clitic-doubling",
       "source": "../showcase/relatives-and-clitics.json",
       "selector": "/cases/2",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"a28da8a5380346170e0c5c004208adbd0541e2bd08020b4d73cca2b9bd7d8ef3","to":"211509a1833dae45a9b707acadf1344d1b978a167c3b32ae81ee69ed338dfb80"}
     },
     {
       "id": "showcase-39-fr-clitic-climbing",
-      "allow": {"replay": true, "finalCoordinates": true, "reason": "Intended Replay order: Agree and other claims about parts of one tree play after the merge that joins them, which gets its own step (approved by Francis on 22 Dec 2026: \"yes, fix all four\"). One step is added, and the finished tree keeps its shape at another horizontal origin.", "from": "336bd1d643e58396e480a8cdfcc70118a85064ac5f4003c27a744c0a70947f18", "to": "5b6bcd06dce7b4879f6dd866f9d3243b49178244540ea25a1df1a15d9f015e4a"},
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"5b6bcd06dce7b4879f6dd866f9d3243b49178244540ea25a1df1a15d9f015e4a","to":"d3fea236f8ec2881fbd7c30afb0266eb2ba08abf52a14c0c49c5302017c70b74"},
       "source": "../showcase/relatives-and-clitics.json",
       "selector": "/cases/3",
       "mechanisms": ["showcase"]
@@ -239,143 +270,164 @@
       "id": "showcase-04-yue-sfp",
       "source": "../showcase/relatives-and-clitics.json",
       "selector": "/cases/4",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"563d27c859898b5cb5b34071134c9cac1b45062c3f2b297fe3bbeb3204bbb8df","to":"f7f0fe0cbad0b65eee7b5804f8e9381f18beac0c692d76341ad18814e98128dd"}
     },
     {
       "id": "showcase-76-tr-relative",
       "source": "../showcase/relatives-and-clitics.json",
       "selector": "/cases/5",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"6dbe2bc5e0a7ef95b0df7dda1092d318f7b9faf5c033cdd2180d28cac07d4791","to":"da93b57bb77a659bdb91f3e0be0149895d5e8f8fbc086eb4754b5c6e4d93f210"}
     },
     {
       "id": "showcase-60-en-scope-a1",
       "source": "../showcase/scope-ellipsis-coordination.json",
       "selector": "/cases/0/analyses/0",
       "contextSelector": "/cases/0",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"cd45fc040942eb1b641e4d82f02c108c0627cf1c53ecdfee5b80dd121c24fdb9","to":"44b42e7f5f915d4c8b4e09fb9288755f7ced22b1b205548be50f3cf107d21a7d"}
     },
     {
       "id": "showcase-60-en-scope-a2",
       "source": "../showcase/scope-ellipsis-coordination.json",
       "selector": "/cases/0/analyses/1",
       "contextSelector": "/cases/0",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"1e1f82857b6b3899d3890c922ca677305b430339ee80b3e34b4ccdc996ca244e","to":"87439d6fd1b3cb0de63b777d6aa23b2bcd6b3ebc2c5c17ca915404149efd2737"}
     },
     {
       "id": "showcase-64-en-unlike-coordination",
       "source": "../showcase/scope-ellipsis-coordination.json",
       "selector": "/cases/1",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"23d7e05de53c75401f3b74ce914b100c0e1487af89f940df993a7d6c9c362cd4","to":"f8b8d156bc6a66c77b38c1f935f6dbff8cdf2d32e4f751806374c1d35b52537b"}
     },
     {
       "id": "showcase-37-en-ambiguous-pp-a1",
       "source": "../showcase/scope-ellipsis-coordination.json",
       "selector": "/cases/2/analyses/0",
       "contextSelector": "/cases/2",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"a5d42a02615d6ec886ff57089b58d6b7132d73c3bc1f754311647b54d41c3fe8","to":"2b3ad11577c19107037abbc456afa7249f4e3fd19b455b8f85d4484946225c18"}
     },
     {
       "id": "showcase-37-en-ambiguous-pp-a2",
       "source": "../showcase/scope-ellipsis-coordination.json",
       "selector": "/cases/2/analyses/1",
       "contextSelector": "/cases/2",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"ff5f2cfd865dcd186b6e8df4f838e053ee6b657d3a184ce78160bf0b7a22324e","to":"58296005d3114f5eb5d5610cfb25d14b154f0af5b9d4bca89b18db1840168d66"}
     },
     {
       "id": "showcase-37-en-ambiguous-pp-a3",
       "source": "../showcase/scope-ellipsis-coordination.json",
       "selector": "/cases/2/analyses/2",
       "contextSelector": "/cases/2",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"305c1de586ef707ab8d5f43d69496836e30f677dcd6de93f9b9547b809d9a678","to":"86dab80043bdc79c8d4cd7ca0b0053990b580258ad90ce54110cdeee403d3044"}
     },
     {
       "id": "showcase-37-en-ambiguous-pp-a4",
       "source": "../showcase/scope-ellipsis-coordination.json",
       "selector": "/cases/2/analyses/3",
       "contextSelector": "/cases/2",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"5ee864be506b759f4238fc9f8fc19baf906b1586b8a9018da781e1f35ea6aa52","to":"fca40ddacd2bfc05c83b6282c70bb4abcf8082bf2bb2d4c6c6e3c0486f5b7da7"}
     },
     {
       "id": "showcase-37-en-ambiguous-pp-a5",
       "source": "../showcase/scope-ellipsis-coordination.json",
       "selector": "/cases/2/analyses/4",
       "contextSelector": "/cases/2",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"1a3fe34f4a70f7cad172bd67e8910554cac254aeea2bd8b8b9061754971bec84","to":"55897341f95128e048bd14da699981390f3bcef7091d5575539a59eafc5001e5"}
     },
     {
       "id": "showcase-37-en-ambiguous-pp-a6",
       "source": "../showcase/scope-ellipsis-coordination.json",
       "selector": "/cases/2/analyses/5",
       "contextSelector": "/cases/2",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"c9b57b237f95b95de8d36e4c546167f9823e3ed2b66895b4a05583e0bb0aad5d","to":"b9cb772ce93cede9e61d22f6ce5f751fa88b4e189cd4bcca5473b2af5108e60a"}
     },
     {
       "id": "showcase-37-en-ambiguous-pp-a7",
       "source": "../showcase/scope-ellipsis-coordination.json",
       "selector": "/cases/2/analyses/6",
       "contextSelector": "/cases/2",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"c04f4cb68eb2c38cbe124bb8b7dacf15faeb91ec6f2aad2a621b80842180e488","to":"ea0012e5d4a40b5bae59c9fb79e65e5e83265b86cd9ea46441ba31dec522b1f3"}
     },
     {
       "id": "showcase-37-en-ambiguous-pp-a8",
       "source": "../showcase/scope-ellipsis-coordination.json",
       "selector": "/cases/2/analyses/7",
       "contextSelector": "/cases/2",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"cef040c12effc0cebac4c7df40ae793c13f205e0cd10666ac988b2bb74acc798","to":"dca83206b07ef861c4ba3fff52168f706a9bab88e4b65bde5a02455238a79d08"}
     },
     {
       "id": "showcase-37-en-ambiguous-pp-a9",
       "source": "../showcase/scope-ellipsis-coordination.json",
       "selector": "/cases/2/analyses/8",
       "contextSelector": "/cases/2",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"7e15840176472eff4dab6fe75dd86a533eefcfcaa2a0489aef225269400385fe","to":"09ad88001a270e3f8a075fda34eee6aafe0576f017aa4ffcad6bbbd9764f1227"}
     },
     {
       "id": "showcase-37-en-ambiguous-pp-a10",
       "source": "../showcase/scope-ellipsis-coordination.json",
       "selector": "/cases/2/analyses/9",
       "contextSelector": "/cases/2",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"0cc4660ae2c7c233dfdd2c82a2c294e7d0309d6a2696e058ded2780d0e8fa2c6","to":"a5dd94a062343707ea7cf40e7a92baeda926bd4407273c2c57e2210d76f92041"}
     },
     {
       "id": "showcase-37-en-ambiguous-pp-a11",
       "source": "../showcase/scope-ellipsis-coordination.json",
       "selector": "/cases/2/analyses/10",
       "contextSelector": "/cases/2",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"1c1af2f76198fdbe6f781ef267d5849ede6ae0e5d1dcb19168aee7fc1b240ee1","to":"aba9bc50edae4de9275a48c72b25fffde18d82b2b17b4b143f93ab64412631e3"}
     },
     {
       "id": "showcase-37-en-ambiguous-pp-a12",
       "source": "../showcase/scope-ellipsis-coordination.json",
       "selector": "/cases/2/analyses/11",
       "contextSelector": "/cases/2",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"8eb7d683b4713c019179f31c82d30cf6af39465eede088613bdefffbfe5b6fac","to":"01a68a931190ae583481fa0365d71c6f0fc3e923a2c84f295d0d9cac7c15b463"}
     },
     {
       "id": "showcase-37-en-ambiguous-pp-a13",
       "source": "../showcase/scope-ellipsis-coordination.json",
       "selector": "/cases/2/analyses/12",
       "contextSelector": "/cases/2",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"1167fa245b91b0b5f21e7807ad19eebfc7adb8b7f454f1b5f2dc45000268c042","to":"12dbcbe59f63dfb3b0522757e076e8fae5f3818f78e3a1871ee62f1e370dc0a1"}
     },
     {
       "id": "showcase-37-en-ambiguous-pp-a14",
       "source": "../showcase/scope-ellipsis-coordination.json",
       "selector": "/cases/2/analyses/13",
       "contextSelector": "/cases/2",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"1e7de28137e31fc9864eefbfa89f024cf062b02889acb96615475cd7923f4f06","to":"a1e2e85d319072c2d5a0ce32b0e1782223a75a9bca6b835442491c1791d41bae"}
     },
     {
       "id": "showcase-62-en-vp-ellipsis",
       "source": "../showcase/scope-ellipsis-coordination.json",
       "selector": "/cases/3",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"df0c993a1e13046b7eaa27cf18326d46e6eb33cf85a0f947f767d782a8e7abf2","to":"701c75be555edce08b994b0b4a0ac3b7ee4a8d08fe1fd6eb6b361138b0cda051"}
     },
     {
       "id": "showcase-58-en-it-cleft",
       "source": "../showcase/scope-ellipsis-coordination.json",
       "selector": "/cases/4",
-      "mechanisms": ["showcase"]
+      "mechanisms": ["showcase"],
+      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"8c9cbd1362d04c90bea802d4a11ad1a66941c55f10399e6fe2253aca4e2442ef","to":"50eb56a860294e414102648f0b0c60563efc5fda4302b977b419dc092fffc7c8"}
     }
   ]
 }

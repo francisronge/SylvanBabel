@@ -92,6 +92,8 @@ test('a Case plaque takes a new pocket where the head it leaves becomes a head c
  * at frame 38. */
 
 const record = JSON.parse(readFileSync(new URL('./data/laterMarkPocketRecord.json', import.meta.url), 'utf8'));
+// With its value the tense claim draws a plaque instead of a link; without it the link is its whole drawing.
+delete record.derivationStages[5].relations[2].values;
 const frames = layoutVisualFrames(prepareVisualRecord(record), [VIEWPORTS[0]], { steps: Array.from({ length: 11 }, (_, i) => 29 + i) });
 const grid = frame => frame.plaques.find(plaque => plaque.grid && plaque.anchorNodeId === 'lv2');
 

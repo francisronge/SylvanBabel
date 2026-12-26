@@ -602,7 +602,6 @@ export const domainFacetPlan = {
     return;
   },
   'judgment.blocked': judgmentBlockedFacet,
-  'judgment.licensed': judgmentBlockedFacet,
   'landing-candidates': (context: FacetPlanContext) => {
     const { one, many, push, base, facet } = context;
     const witness = one('movement.witness');
@@ -661,7 +660,7 @@ export const domainFacetPlan = {
       domainStyle: 'adjunct-domain'
     });
     push({
-      ...base(facet, ['Blocked extraction curve'], 'blocked-extraction.diagnostic', 'path'),
+      ...base(facet, ['Movement curve'], 'blocked-extraction.diagnostic', 'path'),
       kind: 'directed-path',
       fromNodeId: source,
       toNodeId: target,

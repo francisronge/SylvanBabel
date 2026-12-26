@@ -100,8 +100,9 @@ const whitespace = /\s/u;
  * comma, unless the next visible grapheme is a completing mark: no line starts
  * with one, so an overflowing one hangs past the width instead. Otherwise take
  * the latest break after a slash, hyphen or dash joining two words, or before an
- * opening bracket. Only a word wider than the line splits, before its
- * overflowing grapheme. Whitespace that opens the text never ends a line. */
+ * opening bracket. A run-together name wider than the line, such as
+ * `objectDefiniteness` or `verb_form`, breaks where its next word starts. Only a
+ * single word wider than the line splits, before its overflowing grapheme. Whitespace that opens the text never ends a line. */
 const plaqueLineEnd = (units: readonly string[], start: number, end: number): number => {
   let ink = start;
   while (whitespace.test(units[ink] ?? '')) ink += 1;
@@ -121,6 +122,8 @@ const plaqueLineEnd = (units: readonly string[], start: number, end: number): nu
   }
   return latest((before, after, index) => openingBracket.test(after) ? !openingBracket.test(before)
     : index - 1 > start && joiner.test(before) && wordCharacter.test(units[index - 2]) && wordCharacter.test(after))
+    ?? latest((before, after, index) => index - 2 > ink && (before === '_' ? wordCharacter.test(after)
+      : /\p{Ll}/u.test(before) && /\p{Lu}/u.test(after)))
     ?? Math.min(units.length, Math.max(end, ink + 1));
 };
 
@@ -273,6 +276,9 @@ export const preparePlaqueTextLayout = (
   return { width, ...plaqueViewport(rowTop + (feature ? 16 : 0), font.row.fontSize), ...(title ? { title: title.block } : {}), rows };
 };
 
+/** The space a Case plaque keeps below its last row. */
+export const CASE_PLAQUE_FOOT = 14;
+
 /** Keep D6's short rows; allow longer content a bounded width before wrapping. */
 export function prepareCasePlaqueRows(rows: readonly { label: string; value: string }[]) {
   const measure = (value: string) => ({ width: graphemes(value).reduce((width, char) => width
@@ -285,11 +291,11 @@ export function prepareCasePlaqueRows(rows: readonly { label: string; value: str
     const lines = wrapPlaqueText(text, width - 44, measure);
     lines.forEach(line => { right = Math.max(right, measure(line).width); });
     const height = 62 + (lines.length - 1) * 38;
-    const result = { ...row, lines, y: top + height / 2, firstLineY: top + 31 };
+    const result = { ...row, lines, y: top + height / 2, firstLineY: top + 31, bottom: top + height };
     top += height;
     return result;
   });
-  return { width: Math.max(width, Math.ceil(right + 44)), height: top + 14, rows: laidOut };
+  return { width: Math.max(width, Math.ceil(right + 44)), height: top + CASE_PLAQUE_FOOT, rows: laidOut };
 }
 
 /** Native grid columns share one content-sized layout for reservation and drawing. */

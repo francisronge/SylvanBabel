@@ -2,11 +2,9 @@ import * as d3 from 'd3';
 import { getNodeId } from '../../replay/displayIdentity.ts';
 import { markerScaleAtZoom } from '../../replay/rendererMetrics.ts';
 import { isSyntheticWorkspaceRootNode } from '../../replay/replayCanvas.ts';
-import { formatAuthoredWitnessSurface, formatIndexedSurfaceForDisplayValue, isOwnNodeNotation, isTraceLike, isWordlessCategoryLeaf } from '../../replay/replaySurfaceNotation.ts';
-import type { HierNode } from '../../replay/types.ts';
+import { isWordlessCategoryLeaf } from '../../replay/replaySurfaceNotation.ts';
 import type { SyntaxNode } from '../../types.ts';
 import type { DrawingLayer } from './drawingContext.ts';
-import { labelBelongsToNode } from './treeMeasurements.ts';
 
 export const alignReplayUnaryTerminalLeaves = (root: d3.HierarchyPointNode<SyntaxNode>, replayVisibleNodeIdSet: Set<string> | null) => {
   root.eachBefore((node) => {
@@ -32,24 +30,6 @@ export const alignReplayUnaryTerminalLeaves = (root: d3.HierarchyPointNode<Synta
     }
   });
 };
-
-export const hasTreeGapNotation = (g: DrawingLayer, nodeId: string, text: string): boolean => Boolean(
-  g.selectAll<SVGTextElement, HierNode>('.category-label, .terminal-label')
-    .filter(function exactGapOccurrence() {
-      return labelBelongsToNode(this, nodeId);
-    })
-    .filter(function sameGapNotation(node) {
-      if (!text) return false;
-      if (this.textContent === text || isOwnNodeNotation(node?.data, text)) return true;
-      if (this.getAttribute('data-default-label') !== text) return false;
-      const index = this.getAttribute('data-trace-index');
-      const formatted = isTraceLike(text)
-        ? formatAuthoredWitnessSurface(text, index)
-        : formatIndexedSurfaceForDisplayValue(text, index);
-      return this.textContent === formatted;
-    })
-    .node()
-);
 
 const overlayMarkerScale = (zoom: number) => markerScaleAtZoom(zoom || 1);
 

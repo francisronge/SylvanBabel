@@ -514,7 +514,7 @@ test('Tier-2 large-array organization preserves unrelated envelope evidence as T
   const atMoment = visiblePlanFrameItems(plan, 0, new Set([0]), 0);
   assert.deepEqual(atMoment.map(item => item.kind).sort(), ['anchor-set', 'coindex', 'fallback']);
   const residual = plan.frames[0].items.find((item) => item.kind === 'fallback');
-  assert.deepEqual(residual?.drawing.marks.map(({ witness }) => witness), [...members, ...members, 'anno_ch']);
+  assert.deepEqual(residual?.drawing.marks.map(({ witness }) => witness), ['anno_ch']);
   assert.deepEqual(residual.relationRef.anchors, { annotation: 'anno_ch' });
   const afterMoment = visiblePlanFrameItems(plan, 0, new Set([0]));
   const nextStage = visiblePlanFrameItems(plan, 1, new Set());

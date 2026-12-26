@@ -283,9 +283,8 @@ test('a landing site describes the parent, not the moved occurrence, across unfa
       x => { x.relation.anchors.observedObject = ['higher', 'higher']; },
       x => { x.currentForest[0].children[0].lineageId = 'unrelated'; },
       x => { x.relation.anchors.landingSite = ['landing-parent', 'landing-parent']; },
-      // With the lower occurrence keeping its id, no worded piece is drawn, so
-      // structure reads lower -> higher whatever the outer wrapper is called.
-      x => { x.currentForest = [{ id: 'outer', label: 'XP', children: x.currentForest }]; x.relation.anchors.landingSite = 'outer'; return keepLowerId; },
+      // The stage difference proves lower -> higher whatever the outer wrapper is called.
+      x => { x.currentForest = [{ id: 'outer', label: 'XP', children: x.currentForest }]; x.relation.anchors.landingSite = 'outer'; return true; },
       x => { x.currentForest[0].children.push({ id: 'rival', label: 'DP', lineageId: 'chain' }); x.relation.anchors.anotherObject = 'rival'; }
     ]) {
       const conflicting = structuredClone(input);
