@@ -667,6 +667,7 @@ export function paintRelationScene({
     });
     const { drawPlaque, drawTextBadge, drawAnalysisVerdict } = createPlaqueDrawing({
       g,
+      svg,
       queueAcceptedRelationDraw,
       frameItems,
       drawCaseFeatureComposition,

@@ -27,7 +27,8 @@ import {
 } from './markGeometry.ts';
 import type { Point, Rect } from './overlayGeometry.ts';
 import { trajectorySourceNodeId } from './renderPlan.ts';
-import { verbalInflectionCurve, type InflectedHead } from './verbalInflectionGeometry.ts';
+import { headLinkGroups, headLinkShape, isHeadLink } from './headLinkGeometry.ts';
+import type { InflectedHead } from './verbalInflectionGeometry.ts';
 
 /** Babel's movement curve between two bound occurrences. Only the binder sees the
  * departure's parent and the tree labels; the painter reads the side from `bowSide`. */
@@ -468,7 +469,8 @@ export const pathGeometry = {
       });
       return;
     }
-    if (item.linkStyle === 'verbal-inflection') {
+    if (isHeadLink(item)) {
+      const linkStyle = item.linkStyle;
       const head = (nodeId: string): InflectedHead | null => {
         const at = requirePoint(itemIndex, nodeId);
         if (!at) return null;
@@ -481,20 +483,17 @@ export const pathGeometry = {
           word: word && (box(word.x, word.y) ?? { x: word.x - 60, y: word.y - 65, width: 120, height: 65 })
         };
       };
-      item.pairs.forEach(pair => {
-        const [from, to] = [pair.fromNodeId, pair.toNodeId].map((nodeId, index) => {
-          const wordAt = pair.positionNodeIds?.[index];
-          return head(wordAt && context.positionFor(wordAt, 'terminal') ? wordAt : nodeId);
-        });
-        if (!from || !to) return;
-        const curve = verbalInflectionCurve(from, to, context.trajectoryLabelBoxes());
+      headLinkGroups(item).forEach(group => {
+        const heads = group.map(({ nodeId, wordAt }) => head(context.positionFor(wordAt, 'terminal') ? wordAt : nodeId));
+        if (heads.some(found => !found)) return;
+        const { d, points } = headLinkShape(linkStyle, heads as InflectedHead[], context.trajectoryLabelBoxes());
         primitives.push({
           type: 'shape-path',
-          shapeStyle: 'verbal-inflection',
-          d: curve.d,
-          stroke: 'dashed',
+          shapeStyle: linkStyle,
+          d,
+          stroke: linkStyle === 'verbal-inflection' ? 'dashed' : 'solid',
           arrowhead: false,
-          extent: curve.points.map(({ x, y }) => ({ x: x - 5, y: y - 5, width: 10, height: 10 })),
+          extent: points.map(({ x, y }) => ({ x: x - 5, y: y - 5, width: 10, height: 10 })),
           itemIndex
         });
       });

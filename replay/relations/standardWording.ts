@@ -13,9 +13,20 @@ import { claimDeniesOrWithholds, namedThematicRole, normalizeTier2Synonym, title
  */
 const SCOPE_TAKERS = new Set(['operator', 'negation', 'negator', 'quantifier', 'scope taker', 'adverb']);
 const RELATIVE_HEADS = new Set(['head', 'head noun', 'nominal head', 'relative head', 'modified', 'modified nominal']);
-const RELATIVE_CLAUSES = new Set(['clause', 'relative clause', 'predicate']);
+const RELATIVE_CLAUSES = new Set(['clause', 'relative clause', 'predicate', 'predicate clause']);
 const ROLE_GIVERS = new Set(['assigner', 'theta assigner', 'role assigner']);
 const ROLE_TAKERS = new Set(['recipient', 'argument', 'role recipient']);
+const ROLE_PATH = new Set(['mediating projection', 'theta position']);
+const MODIFIERS = new Set(['modifier', 'adjunct', 'degree modifier']);
+const MODIFIED = new Set(['modified', 'modified nominal', 'modified phrase', 'adjective', 'predicate']);
+const DOUBLING = new Set(['clitic', 'pronoun', 'clitic head']);
+const DOUBLED = new Set(['double', 'associate', 'doubled argument', 'doubled nominal', 'doubled goal', 'doubled object', 'doubled phrase']);
+const AGREEING = new Set(['controller', 'noun', 'name', 'object', 'antecedent', 'nominal head', 'valuer']);
+const AGREED = new Set(['possessive', 'article', 'target', 'relative head', 'relative pronoun', 'demonstrative', 'definite head', 'quantifier', 'numeral', 'number head', 'copula', 'agreement head', 'agreeing head', 'participial head', 'adjective']);
+const AGREEMENT_VALUES = new Set(['phi', 'features', 'feature', 'shared features', 'matching features', 'person', 'number', 'gender', 'case', 'noun class', 'definiteness', 'animacy']);
+const TYPING_HEADS = new Set(['typing head', 'typer', 'force head']);
+const TYPED_CLAUSES = new Set(['clause', 'proposition']);
+const CLAUSE_TYPES = new Set(['type', 'force', 'clause type', 'feature']);
 const CASE_GIVERS = new Set(['governor', 'case governor', 'preposition']);
 const CASE_TAKERS = new Set(['complement', 'governed', 'governee']);
 const CHECKING_HEADS = new Set(['head', 'requiring head']);
@@ -46,11 +57,12 @@ export function recoverStandardWording(evidence: Tier2FacetEvidence): EvidenceSc
   };
   const one = (roles: ReadonlySet<string>) => { const entry = only(roles); return entry?.items.length === 1 ? entry : undefined; };
   const literal = (concept: string) => values.filter(entry => entry.concepts.includes(concept) && entry.items.every(item => item.trim()));
-  const pair = (source: Tier2AuthoredEvidenceEntry | undefined, target: Tier2AuthoredEvidenceEntry | undefined) =>
-    source && target && source !== target && anchors.length === 2 ? { source, target } : undefined;
+  const pair = (source: Tier2AuthoredEvidenceEntry | undefined, target: Tier2AuthoredEvidenceEntry | undefined, path: ReadonlySet<string> = new Set()) =>
+    source && target && source !== target && anchors.every(entry => entry === source || entry === target
+      || path.has(normalizeTier2Synonym(entry.key))) ? { source, target } : undefined;
 
   // An open title with an assigner and a recipient can be about anything; this one names theta.
-  const theta = pair(one(ROLE_GIVERS), one(ROLE_TAKERS)), roles = literal('role.label');
+  const theta = pair(one(ROLE_GIVERS), one(ROLE_TAKERS), ROLE_PATH), roles = literal('role.label');
   if (theta && names(/theta|thematic|\u03b8/iu) && roles.length === 1 && roles[0].items.length === 1 && namedThematicRole(roles[0].items[0]))
     return [scopeEvidence(evidence, 'theta-grid',
       [{ entry: theta.source, concept: 'predicate' }, { entry: theta.target, concept: 'theta.arguments' }],
@@ -84,6 +96,25 @@ export function recoverStandardWording(evidence: Tier2FacetEvidence): EvidenceSc
   const taker = one(SCOPE_TAKERS), region = one(new Set(['scope', 'scope domain']));
   if (taker && region && anchors.length === 2 && nodes.get(region.items[0])?.children?.length)
     return [scopeEvidence(evidence, 'scope.region', [{ entry: region, concept: 'scope.region' }])];
+
+  // A modifier adjoined to what it modifies.
+  const adjoined = pair(one(MODIFIED), one(MODIFIERS));
+  if (adjoined && parentOf(adjoined.source.items[0]) === parentOf(adjoined.target.items[0])) return [scopeEvidence(evidence, 'pair-merge',
+    [{ entry: adjoined.source, concept: 'host' }, { entry: adjoined.target, concept: 'pair.member' }])];
+
+  // Concord and clitic doubling: two places carry the same features.
+  const shared = values.filter(entry => AGREEMENT_VALUES.has(normalizeTier2Synonym(entry.key)) && entry.items.every(item => item.trim()));
+  const doubled = pair(one(DOUBLED), one(DOUBLING), new Set(['referential dp', 'case licensor', 'object marker']));
+  const agreeing = names(/concord|agree/iu) ? pair(one(AGREEING), one(AGREED), new Set(['mediator'])) : undefined;
+  const bearers = doubled ?? (agreeing && ['D', 'N', 'K'].includes(head(agreeing.source.items[0])) ? agreeing : undefined);
+  if (bearers && shared.length) return [scopeEvidence(evidence, 'feature-sharing',
+    [{ entry: bearers.source, concept: 'feature.bearers' }, { entry: bearers.target, concept: 'feature.bearers' }],
+    shared.map(entry => ({ entry, concept: 'feature.rows' })))];
+
+  const typing = pair(one(TYPING_HEADS), one(TYPED_CLAUSES));
+  const types = values.filter(entry => CLAUSE_TYPES.has(normalizeTier2Synonym(entry.key)) && entry.items.every(item => item.trim()));
+  if (typing && types.length) return [scopeEvidence(evidence, 'plaque.structured',
+    [{ entry: typing.source, concept: 'plaque.anchor' }], types.map(entry => ({ entry, concept: 'plaque.rows' })))];
 
   const spelled = only(SPELLED_HEADS);
   const spellings = values.filter(entry => SPELLINGS.has(normalizeTier2Synonym(entry.key)) && entry.items.length === 1 && entry.items[0].trim());

@@ -83,7 +83,7 @@
     },
     {
       "id": "phase-edge-retained-sister-contour",
-      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"90ae7524a52cbc26a7202693f00c92a3a2849cf6ded5efbbd2627b93740289a8","to":"be81cb6094c727d98231a8b29802b0675f0158558bc59db21195a74d5fbcd772"},
+      "allow": {"plan":true,"reason":"A head that selects or hosts another is now drawn, or a relation Babel already draws is recognised under its usual name. No syntax moves.","from":"be81cb6094c727d98231a8b29802b0675f0158558bc59db21195a74d5fbcd772","to":"2110e3c57a262db55ef8a4eaa31ba10c698f6d6ad75f407f6bfa132c4a2b4ee1"},
       "source": "../replay-regressions/es-wh-phase-edge-contour.json",
       "mechanisms": ["movement-wrapper", "later-movement", "multiple-roots"],
       "expect": {"minMovementMoments": 4, "minWorkspaceRoots": 2, "samePoints": [
@@ -95,7 +95,7 @@
       "id": "compact-landing-sister-contour",
       "source": "../replay-regressions/hi-correlative-landing-contour.json",
       "mechanisms": ["movement-wrapper", "later-movement", "multiple-roots"],
-      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"3562e57ec48afaa3aead066d3034c8d7259b7f275378908986aeb1c0d22b5602","to":"55184ffea71d17afc26e5d24b99ae81ced3e88a4093ae081c1c46f098b5d9db5"},
+      "allow": {"plan":true,"reason":"A head that selects or hosts another is now drawn, or a relation Babel already draws is recognised under its usual name. No syntax moves.","from":"55184ffea71d17afc26e5d24b99ae81ced3e88a4093ae081c1c46f098b5d9db5","to":"5d94887c212910dea01ed411d4851b9f6ac4181360ea536da6c965c06a1eeda5"},
       "expect": {"minMovementMoments": 3, "minWorkspaceRoots": 2}
     },
     {
@@ -236,7 +236,7 @@
       "source": "../showcase/movement.json",
       "selector": "/cases/9",
       "mechanisms": ["showcase"],
-      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"b6d25cde434fe4a04bc236a7fe1242fc293d3ae1f16e412d1397770374f6bee3","to":"30d490a64cfc86ebe8a21ef306140afccf95dfcc79c9f06e69e9f2c6bbd65b2b"}
+      "allow": {"plan":true,"reason":"A head that selects or hosts another is now drawn, or a relation Babel already draws is recognised under its usual name. No syntax moves.","from":"30d490a64cfc86ebe8a21ef306140afccf95dfcc79c9f06e69e9f2c6bbd65b2b","to":"0ec41c5b9fc5f45fa61c4d15ae8df0be2ab2cd3896c2cec9abf622ee59bf1a81"}
     },
     {
       "id": "showcase-71-ja-relative",
@@ -257,7 +257,7 @@
       "source": "../showcase/relatives-and-clitics.json",
       "selector": "/cases/2",
       "mechanisms": ["showcase"],
-      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"a28da8a5380346170e0c5c004208adbd0541e2bd08020b4d73cca2b9bd7d8ef3","to":"211509a1833dae45a9b707acadf1344d1b978a167c3b32ae81ee69ed338dfb80"}
+      "allow": {"plan":true,"reason":"A head that selects or hosts another is now drawn, or a relation Babel already draws is recognised under its usual name. No syntax moves.","from":"211509a1833dae45a9b707acadf1344d1b978a167c3b32ae81ee69ed338dfb80","to":"fb00426dbc3a3ef492aa2f67af3be435ea163462812e5127c8bb28d9f3820688"}
     },
     {
       "id": "showcase-39-fr-clitic-climbing",
@@ -301,7 +301,7 @@
       "source": "../showcase/scope-ellipsis-coordination.json",
       "selector": "/cases/1",
       "mechanisms": ["showcase"],
-      "allow": {"plan":true,"reason":"Standard participant names and the inflection curve are recognised, so the relation is drawn instead of labelled; no syntax moves.","from":"f8b8d156bc6a66c77b38c1f935f6dbff8cdf2d32e4f751806374c1d35b52537b","to":"48a544b3532418352ccbe15bd0d763ac562f9f9f7f7ba2cb838dbf963ef21d40"}
+      "allow": {"plan":true,"reason":"A head that selects or hosts another is now drawn, or a relation Babel already draws is recognised under its usual name. No syntax moves.","from":"48a544b3532418352ccbe15bd0d763ac562f9f9f7f7ba2cb838dbf963ef21d40","to":"79f6a66f4c71fc11ca9fb2a8a71804c803ed1ccf056c28a6236bb1e9d6a01d50"}
     },
     {
       "id": "showcase-37-en-ambiguous-pp-a1",

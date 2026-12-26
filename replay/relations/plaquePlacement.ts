@@ -37,6 +37,7 @@ import {
   prepareCasePlaqueRows,
   preparePfPlaqueTextLayout,
   preparePlaqueTextLayout,
+  plaqueTextVariant,
   prepareThetaGridTextLayout,
   type PlaqueTextMeasure
 } from './plaqueTextLayout.ts';
@@ -952,10 +953,12 @@ export function prepareStagePlaqueRequests(items: RelationPlanItem[], nodes: Nod
   items.forEach((item, index) => {
     if (includes && !includes(index)) return;
     if (item.kind === 'node-plaque') {
+      // A head's own feature stands beside its label (selectionFeatureRects), not in a pocket.
+      if (item.plaqueStyle === 'selection') return;
       if (item.plaqueStyle === 'feature') {
         if (featurePlaqueAssignment(items, index) !== undefined) return;
       }
-      let size = preparePlaqueTextLayout(item, { variant: item.plaqueStyle === 'feature' ? 'feature' : 'generic', measureText });
+      let size = preparePlaqueTextLayout(item, { variant: plaqueTextVariant(item.plaqueStyle), measureText });
       if (item.plaqueStyle === 'realization') {
         const rows = item.rows.map((row, rowIndex) => ({ ...row, rowIndex,
           kind: item.realizationRowKinds?.[rowIndex], isFinal: rowIndex === item.rows.length - 1 }));
@@ -1542,4 +1545,30 @@ export function nativeRelationPlaqueRects(items: RelationPlanItem[],
     return Object.values(dependentCaseStatePlaques(probe, goal, item.label ?? '', item.secondaryLabel ?? '',
       item.dependentCaseStep ?? '2', probeCategory.y + probeCategory.height / 2 <= goalCategory.y + goalCategory.height / 2));
   });
+}
+
+/** The space between a head's label and its own feature, and between two features of one head. */
+const LABEL_FEATURE_GAP = 14;
+/** The side of a node's label that no branch above it crosses: away from its sister. */
+export function outerLabelSide(node: Pick<Node, 'x' | 'parent'>): 'left' | 'right' {
+  for (let parent = node.parent; parent; parent = parent.parent)
+    if (Math.abs(parent.x - node.x) > 1) return node.x > parent.x ? 'right' : 'left';
+  return 'left';
+}
+/** Each selection feature's box, by item index: level with its head's category label, on the
+ * label's outer side. A head's later features stand further out, in plan order. */
+export function selectionFeatureRects(items: RelationPlanItem[], labelFor: (id: string) => PlaqueRect | null,
+  sideFor: (id: string) => 'left' | 'right', measureText?: PlaqueTextMeasure): Map<number, PlaqueRect> {
+  const rects = new Map<number, PlaqueRect>(), taken = new Map<string, number>();
+  items.forEach((item, index) => {
+    if (item.kind !== 'node-plaque' || item.plaqueStyle !== 'selection') return;
+    const { width, height } = preparePlaqueTextLayout(item, { variant: 'selection', measureText });
+    const id = item.anchorNodeIds[0], label = labelFor(id);
+    if (!label) return;
+    const offset = LABEL_FEATURE_GAP + (taken.get(id) ?? 0);
+    taken.set(id, offset + width);
+    rects.set(index, { x: sideFor(id) === 'left' ? label.x - offset - width : label.x + label.width + offset,
+      y: label.y + (label.height - height) / 2, width, height });
+  });
+  return rects;
 }

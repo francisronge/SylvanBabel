@@ -206,6 +206,9 @@ test('a triangulated phrase is bracketed under the words painted on its triangle
 // below its two words and off the canvas.
 const ID = 'replay-regressions/bracket-lane-current-frame.json#/analysis';
 const record = fixtureRecord(ID);
+// Named as an open pair: a modifier and what it modifies are drawn as an adjunction fork.
+const [degree] = (record.analysis ?? record).derivationStages[0].relations;
+Object.assign(degree, { relation: 'degreePair', anchors: { left: degree.anchors.modifier, right: degree.anchors.modified } });
 
 test('a bracket lane hangs within one row of the words it brackets, inside the canvas', () => {
   // Structure now reads this claim as an adjunction fork; the lane is what it draws without that reading.

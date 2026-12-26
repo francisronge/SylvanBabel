@@ -296,7 +296,8 @@ export type UndirectedLinkStyle =
   | 'pair-merge'
   | 'strong-npi'
   | 'gapping-pair'
-  | 'verbal-inflection';
+  | 'verbal-inflection'
+  | 'word-building';
 
 
 export type UndirectedLinkPlanItem = PlanItemBase & {
@@ -367,6 +368,7 @@ export type DomainMarkPlanItem = PlanItemBase & {
 
 export type NodePlaqueStyle =
   | 'feature'
+  | 'selection'
   | 'realization'
   | 'correspondence'
   | 'cooper-storage'

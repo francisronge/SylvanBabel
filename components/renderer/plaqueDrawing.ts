@@ -15,7 +15,7 @@ import {
 import {
   featureCollectionPlaquePath
 } from '../../replay/relations/overlayGeometry.ts';
-import { projectPlaqueLayout } from '../../replay/relations/plaquePlacement.ts';
+import { outerLabelSide, projectPlaqueLayout, selectionFeatureRects } from '../../replay/relations/plaquePlacement.ts';
 import {
   reservePlaqueViewport
 } from '../../replay/relations/plaqueTextLayout.ts';
@@ -31,9 +31,10 @@ import { type SyntaxNode } from '../../types.ts';
 import { coalesceCollectionPaths, collectionPathAttachment } from '../collectionPaths.ts';
 import { appendPlaqueContent } from '../plaqueViewport.ts';
 import type { ClaimDrawing, DrawingLayer, RelationEmphasis, RelationLayers, TreeMeasurements } from './drawingContext.ts';
-import { drawPlaqueText } from './plaqueText.ts';
+import { drawPlaqueText, withPlaqueTextMeasure } from './plaqueText.ts';
 interface PlaqueDrawingContext extends Pick<ClaimDrawing, 'queueAcceptedRelationDraw'>, Pick<RelationLayers, 'ensureFeatureRelationLayer' | 'acceptedLayerInHost' | 'idiomChunkLayers'>, Pick<TreeMeasurements, 'measuredTerminalSubtreeRectNow' | 'measuredTreeLabelRectNow'> {
   g: DrawingLayer;
+  svg: d3.Selection<SVGSVGElement, unknown, null, undefined>;
   frameItems: RelationPlanItem[];
   drawCaseFeatureComposition: (assignmentIndex: number) => void;
   replayPlaqueLayout: ReturnType<typeof projectPlaqueLayout>;
@@ -48,6 +49,7 @@ interface PlaqueDrawingContext extends Pick<ClaimDrawing, 'queueAcceptedRelation
 }
 export function createPlaqueDrawing({
   g,
+  svg,
   queueAcceptedRelationDraw,
   frameItems,
   drawCaseFeatureComposition,
@@ -166,6 +168,25 @@ export function createPlaqueDrawing({
         .attr('data-pf-rows', JSON.stringify(primitive.rows))
         .attr('data-pf-row-kinds', JSON.stringify(planItem.kind === 'node-plaque' ? planItem.realizationRowKinds || [] : []))
         .attr('data-pf-row-refs', JSON.stringify(primitive.rowRefs || []));
+      return;
+    }
+    if (primitive.plaqueStyle === 'selection') {
+      const head = planItem.kind === 'node-plaque' ? planItem.anchorNodeIds[0] : '';
+      const origin = withPlaqueTextMeasure(svg, measureText => selectionFeatureRects(frameItems,
+        id => measuredTreeLabelRectNow(id, false), id => {
+          const anchor = resolveOverlayAnchor(id);
+          return anchor ? outerLabelSide(anchor) : 'left';
+        }, measureText)).get(primitive.itemIndex);
+      const block = primitive.textLayout.rows[0], line = block?.lines[0];
+      if (!origin || !line) return;
+      const mark = host.append('g').attr('class', 'babel-selection-feature').attr('opacity', emphasis === 'quiet' ? 0.3 : null)
+        .attr('data-selection-head', head);
+      drawPlaqueText(mark, block, 'babel-selection-text', origin);
+      // Zyman's stroke: it rises from left to right through the brackets.
+      const middle = origin.y + line.y - line.ascent * 0.36, rise = line.width * 0.07;
+      mark.append('line').attr('class', 'babel-selection-strike')
+        .attr('x1', (origin.x + line.x - 6).toFixed(1)).attr('y1', (middle + rise).toFixed(1))
+        .attr('x2', (origin.x + line.x + line.width + 6).toFixed(1)).attr('y2', (middle - rise).toFixed(1));
       return;
     }
     const origin = replayPlaqueLayout.get(primitive.itemIndex);

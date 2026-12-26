@@ -303,7 +303,9 @@ const routesCross = (a: VineRoute, b: VineRoute, convergence: Point): boolean =>
  * group's horizontal order, when that keeps it clear of every word and every
  * other vine; otherwise it keeps its accepted route. Endpoints, convergence and
  * the shared plaque never move, and vines clear of words keep their paths. */
-export const featureSharingVinePaths = (starts: Point[], convergence: Point, words: Array<Rect | null> = []): string[] => {
+export const featureSharingVinePaths = (starts: Point[], convergence: Point, words: Array<Rect | null> = []): string[] =>
+  featureSharingVineRoutes(starts, convergence, words).map(route => route.d);
+export const featureSharingVineRoutes = (starts: Point[], convergence: Point, words: Array<Rect | null> = []): VineRoute[] => {
   const bends = featureSharingVineBends(starts, convergence);
   const routes = starts.map((start, index) => vineRoute(start, bends[index], convergence));
   const others = (index: number) => words.filter((word, other): word is Rect => other !== index && Boolean(word));
@@ -318,7 +320,7 @@ export const featureSharingVinePaths = (starts: Point[], convergence: Point, wor
       || routes.some((other, otherIndex) => otherIndex !== index && routesCross(beside, other, convergence))) return;
     routes[index] = beside;
   });
-  return routes.map(route => route.d);
+  return routes;
 };
 
 /** The convergence point of a vine set: mean bearer x, below the lowest. */
@@ -326,6 +328,9 @@ export const vineConvergence = (bearerRects: Rect[]): Point => ({
   x: bearerRects.reduce((sum, rect) => sum + rect.x + rect.width / 2, 0) / bearerRects.length,
   y: Math.max(...bearerRects.map((rect) => rect.y + rect.height)) + 156
 });
+
+/** Where each bearer's vine leaves its word. */
+export const vineStarts = (bearerRects: Rect[]): Point[] => bearerRects.map(rect => ({ x: rect.x + rect.width / 2, y: rect.y + rect.height + 22 }));
 
 /** Native plaque footprints are shared by painting and the stage camera reservation. */
 /** A measure represents one immutable font state, so a label's plaque size is

@@ -3,7 +3,7 @@ import { usesBoundBadgePosition } from './geometryContext.ts';
 import { splitAntecedenceLinkPath } from './markGeometry.ts';
 import type { Point } from './overlayGeometry.ts';
 import { placeRectBelowCollisions } from './overlayGeometry.ts';
-import { preparePlaqueTextLayout } from './plaqueTextLayout.ts';
+import { plaqueTextVariant, preparePlaqueTextLayout } from './plaqueTextLayout.ts';
 
 export const annotationGeometry = {
   'coindex': (item, itemIndex, context) => {
@@ -87,7 +87,7 @@ export const annotationGeometry = {
     if (anchorPoints.length === 0) return;
     const textLayout = preparePlaqueTextLayout(item, {
       ...options.plaqueTextLayout,
-      variant: item.plaqueStyle === 'feature' ? 'feature' : 'generic'
+      variant: plaqueTextVariant(item.plaqueStyle)
     });
     const { width, height } = textLayout;
     if (item.plaqueStyle === 'feature') {

@@ -1412,13 +1412,13 @@ or trace, or search for another nearby endpoint. Lexical endpoints still require
 unique terminal resolution. Both plan binding and post-fit head-trajectory
 refinement must honor the attachment selected by the plan.
 
-The audited inventory contains 65 distinct visual primitives across 73 facet
+The audited inventory contains 67 distinct visual primitives across 75 facet
 output assignments. Every primitive below is explicitly assigned, and a recipe
 may emit several. Several recipes share one: Pair Merge draws both sibling
 branches with `Branch overlay` while Blocked Extraction draws only the adjunct
 branch, and Blocked Extraction draws its attempted path with the ordinary
 `Movement curve`, dashed and without an arrowhead.
-Fifty-two recipes are claim facets that may earn dispatch. The presentation and
+Fifty-four recipes are claim facets that may earn dispatch. The presentation and
 organization recipes own pieces for inventory purposes but cannot dispatch
 independently. The executable catalog declares every recipe's anchors, values,
 structural checks, outputs, and Replay transition evidence.
@@ -1450,6 +1450,8 @@ structural checks, outputs, and Replay transition evidence.
 | `agreement.cycle` | claim | `Cycle badge` |
 | `feature.dependency` | claim | `Feature connectors` |
 | `verbal-inflection` | claim | `Inflection curve` |
+| `selection` | claim | `Selection feature` |
+| `word-building` | claim | `Word bracket` |
 | `dependent-case` | claim | `Dependent-case elbow` |
 | `accord` | claim | `Accord connector`, `Boxed index` |
 | `phase.domain` | claim | `Phase arc` |
