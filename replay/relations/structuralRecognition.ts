@@ -23,6 +23,7 @@ import type { Tier2FacetEvidence, Tier2FacetId } from './tier2FacetTypes.ts';
 export type StructuralRuleId =
   | 'fork.two-segment'
   | 'fork.two-segment-in-context'
+  | 'fork.modifier'
   | 'plaque.single-host'
   | 'plaque.paired-entry'
   | 'plaque.annotation-owner'
@@ -38,7 +39,7 @@ export type StructuralClaim = {
   anchors: StructuralBinding[];
   values: StructuralBinding[];
   /** The drawing's family and its exact host nodes, for comparison with other tiers. */
-  picture: { family: 'fork' | 'plaque' | 'ellipsis' | 'verdict' | 'coindex'; nodes: string[] };
+  picture: { family: 'fork' | 'grid' | 'path' | 'plaque' | 'ellipsis' | 'correspondence' | 'verdict' | 'coindex'; nodes: string[] };
 };
 
 /** Why structure declined to choose a picture. Each configuration admits
@@ -80,7 +81,7 @@ export const SAFE_STRUCTURAL_RULES: readonly StructuralRuleId[] = [
   'fork.two-segment', 'identity.shared-lineage', 'plaque.single-host'
 ];
 const ALL_STRUCTURAL_RULES: readonly StructuralRuleId[] = [
-  ...SAFE_STRUCTURAL_RULES, 'fork.two-segment-in-context', 'ellipsis.silenced-site', 'plaque.paired-entry', 'plaque.annotation-owner', 'verdict.symbol-on-root'
+  ...SAFE_STRUCTURAL_RULES, 'fork.modifier', 'fork.two-segment-in-context', 'ellipsis.silenced-site', 'plaque.paired-entry', 'plaque.annotation-owner', 'verdict.symbol-on-root'
 ];
 
 /** Off-switch for structure-only recognition in every runtime: the rules that
@@ -88,7 +89,9 @@ const ALL_STRUCTURAL_RULES: readonly StructuralRuleId[] = [
  * dispatch, render plans and Replay those of worded recognition. The fork stays
  * off: an adjunct and a scope domain can be anchored the same way, and drawing
  * a scope claim as a fork drops its role labels and its scope rail. */
-const STRUCTURAL_RECOGNITION: readonly StructuralRuleId[] = ['identity.shared-lineage', 'plaque.single-host'];
+const STRUCTURAL_RECOGNITION: readonly StructuralRuleId[] = [
+  'identity.shared-lineage', 'plaque.single-host', 'fork.modifier', 'ellipsis.silenced-site'
+];
 
 /**
  * The single read point of the switch. In Node, `BABEL_STRUCTURAL_RECOGNITION`
@@ -177,6 +180,33 @@ const forkClaim = (signature: StructuralSignature, ids: string[], node: (id: str
   };
 };
 
+/** The relation's own wording names its modifier and structure supplies the host: the
+ * modifier's only sister, anchored too, whose category their parent carries. The sister
+ * may have any role name except a scope domain, which states scope instead. */
+const modifierForkClaim = (signature: StructuralSignature, evidence: Tier2FacetEvidence): StructuralClaim | undefined => {
+  const entries = evidence.authoredCurrentAnchors ?? [];
+  const modifiers = entries.filter(entry => entry.concepts.includes('pair.member'));
+  if (modifiers.length !== 1 || modifiers[0].items.length !== 1) return undefined;
+  const member = signature.nodes[modifiers[0].items[0]];
+  const hosts = entries.filter(entry => entry !== modifiers[0] && entry.items.length === 1).filter(entry => {
+    const node = signature.nodes[entry.items[0]];
+    return node?.id !== member?.id && node?.resolved && node.parentId && node.parentId === member?.parentId
+      && node.parent?.childCount === 2;
+  });
+  if (hosts.length !== 1 || hosts[0].concepts.includes('scope.domain')) return undefined;
+  const host = signature.nodes[hosts[0].items[0]];
+  if (!host.sameCategoryAsParent || [host, member].some(lineageMayGainHere)) return undefined;
+  // Every other participant belongs to this adjunction: its parent, or something inside a sister.
+  const inside = (id: string) => id === host.parentId || [host.id, member.id].some(sister => signature.pairs.some(pair =>
+    pair.a === sister && pair.b === id && pair.relation === 'contains' || pair.a === id && pair.b === sister && pair.relation === 'contained-by'));
+  if (signature.anchorIds.some(id => id !== host.id && id !== member.id && !inside(id))) return undefined;
+  return {
+    rule: 'fork.modifier', recipe: 'pair-merge',
+    anchors: [{ key: hosts[0].key, indices: [0], concept: 'host' }, { key: modifiers[0].key, indices: [0], concept: 'pair.member' }],
+    values: [], picture: { family: 'fork', nodes: [member.id, host.id] }
+  };
+};
+
 /** Values attributed to exact nodes by structure or by the contract's pairing. */
 const valueOwners = (signature: StructuralSignature, ids: string[]) => {
   const owners = new Map<string, Array<{ key: string; index: number; rule: StructuralRuleId }>>();
@@ -219,12 +249,15 @@ export const recognizeStructurally = (
   if (isAbstention(fork)) abstentions.push(fork);
   else if (fork) claims.push(fork);
 
-  // Silence that this stage introduces over a whole anchored occurrence. Material
-  // inside an occurrence whose lineage continues elsewhere is a chain copy, not a site.
+  // Silence that this stage introduces over a whole anchored constituent. A silenced copy
+  // of a chain is not a site, and neither is a phrase whose silenced words all moved out
+  // of it. A phrase silenced as one constituent is, whatever left it first: the copies
+  // its remnants leave behind are part of what is elided.
   const silenced = ids.filter(id => node(id).change?.silencedTerminals.length && node(id).whollySilent);
-  const chainCopies = silenced.filter(id => node(id).change!.silencedChainMembers.length);
+  const chainCopies = silenced.filter(id => node(id).change!.silencedChainMembers.length && (node(id).inChain
+    || !node(id).change!.silencedAsWhole || node(id).change!.silencedTerminals.every(terminal => node(id).change!.movedOutTerminals.includes(terminal))));
   if (chainCopies.length) abstentions.push({ configuration: 'silenced-chain-member' });
-  const sites = silenced.filter(id => !chainCopies.includes(id)
+  const sites = silenced.filter(id => !chainCopies.includes(id) && Boolean(node(id).parentId)
     && !silenced.some(other => other !== id && signature.pairs.some(pair => pair.a === other && pair.b === id && pair.relation === 'contains'
       || pair.a === id && pair.b === other && pair.relation === 'contained-by')));
   for (const site of sites) {
@@ -235,7 +268,6 @@ export const recognizeStructurally = (
       picture: { family: 'ellipsis', nodes: [site] }
     });
   }
-
   // The contract lineage asserts identity. Occurrences that all share one lineage,
   // none created at this stage, read one way: the same object.
   const lineages = ids.map(id => node(id).lineageId);
@@ -305,8 +337,11 @@ export const structuralClaimScopes = (
   // Structure reads no meaning into names, but it never draws a claim its
   // author denies, fails, requires or only supposes, in the title or an outcome value.
   if (!rules.size || labelLeavesClaimUnasserted(input.relation.relation) || !establishesAssignment(evidence)) return [];
-  const reading = recognizeStructurally(structuralSignature(input), input.relation);
-  return reading.claims.filter(claim => rules.has(claim.rule)).flatMap(claim => {
+  const signature = structuralSignature(input);
+  const reading = recognizeStructurally(signature, input.relation);
+  const unresolved = reading.abstentions.some(({ configuration }) => configuration === 'unresolved-or-repeated-anchor');
+  const worded = unresolved ? [] : [modifierForkClaim(signature, evidence)].flatMap(claim => claim ?? []);
+  return [...reading.claims, ...worded].filter(claim => rules.has(claim.rule)).flatMap(claim => {
     const bind = (bindings: StructuralBinding[], entries: Tier2FacetEvidence['authoredCurrentAnchors']) => bindings.map(binding => {
       const entry = entries?.find(candidate => candidate.key === binding.key);
       return entry && binding.indices.every(index => index < entry.items.length)

@@ -181,7 +181,7 @@ test('an invalid mapping cannot masquerade as a same-name property or repair a m
 const recipe = id => TIER2_FACET_RECIPES.find(recipe => recipe.id === id);
 const siblings = ['movement.path', 'movement.carrier', 'binding.dependency', 'locality.boundary',
   'feature-sharing', 'agreement.cycle', 'feature.dependency', 'transfer.access', 'landing-candidates',
-  'judgment.blocked', 'judgment.licensed', 'intervention', 'blocked-extraction', 'polarity.licensing'];
+  'judgment.blocked', 'intervention', 'blocked-extraction', 'polarity.licensing'];
 const negativeSiblings = ['locality.boundary', 'transfer.access', 'judgment.blocked', 'intervention', 'blocked-extraction'];
 const fields = ['anchors', 'priorAnchors', 'values'];
 const prefix = (fixture, prefix) => {
@@ -208,7 +208,7 @@ const combine = (left, right) => ({
   priorForest: [...left.priorForest, ...right.priorForest], activeLens: true, stageIndex: 1, relationIndex: 0
 });
 
-test('all fourteen outcome-bearing families compose with an independently authored PF rewrite', () => {
+test('all thirteen outcome-bearing families compose with an independently authored PF rewrite', () => {
   for (const id of siblings) {
     const left = prefix(buildFacetFixture(recipe(id)), 'left:');
     const right = prefix(buildFacetFixture(recipe('pf.rewrite')), 'right:');

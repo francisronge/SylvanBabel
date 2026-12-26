@@ -10,6 +10,7 @@ import { productionRelationRegistry } from '../replay/relationDispatch/productio
 import { recoverMovementGroups } from '../replay/relations/movementGroups.ts';
 import { readCategoryLabel } from '../replay/categoryLabel.ts';
 import { compileRelationRenderPlan } from '../replay/relations/renderPlanCompiler.ts';
+import { withStructuralMovement } from './helpers/structuralMovementSwitch.mjs';
 
 const saved = JSON.parse(fs.readFileSync(new URL('../fixtures/movement/holdout-transitions.json', import.meta.url)));
 const node = (id, label, children = [], extra = {}) => ({ id, label, children, ...extra });
@@ -347,7 +348,8 @@ test('a malformed movement claim drawn by no other claim keeps its diagnostic', 
   const input = describedShift({ relation: 'Object shift',
     anchors: { mover: 'object', trace: 'objectTrace', landing: 'object', source: 'verbTrace' } });
   input.derivationStages[1].relations.shift();
-  const replay = prepareReplay({ ...input, includePlayback: true });
+  // The stage difference draws this movement by itself; without that reading the claim is refused aloud.
+  const replay = withStructuralMovement('0', () => prepareReplay({ ...input, includePlayback: true }));
   assert(momentOf(replay, 1, 0).movementDiagnostics?.some(text => text.startsWith('MOVEMENT_')));
 });
 

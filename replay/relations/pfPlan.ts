@@ -7,7 +7,7 @@ import { nativeRealizationContent, scalarValue, verbatimRows } from './planValue
 import type { RegisteredPlanCompilers } from './registeredPlanContext.ts';
 import { buildTier2FacetEvidence } from './relationEvidence.ts';
 import { prepareRewriteRows } from './rewriteLiterals.ts';
-import { pairedLiterals, prepareNativeFissionContent, tier2NativePlaqueRows } from './tier2EvidenceQueries.ts';
+import { prepareNativeFissionContent, tier2NativePlaqueRows } from './tier2EvidenceQueries.ts';
 import type { Tier2VisualPrimitiveName } from './tier2FacetTypes.ts';
 
 export const pfPlan = {
@@ -350,30 +350,6 @@ export const pfFacetPlan = {
         { field: 'ghostNodeIds', rootNodeId: site, mode: 'authored-silent' },
         { field: 'siteSubtreeNodeIds', rootNodeId: site, mode: 'all' }
       ]
-    });
-    return;
-  },
-  'correspondence.alignment': (context: FacetPlanContext) => {
-    const { many, push, base, facet, evidence } = context;
-    const sources = many('correspondence.source');
-    const targets = many('correspondence.target');
-    push({
-      ...base(facet, ['Correspondence curves'], 'tier2.correspondence-alignment', 'curves'),
-      kind: 'undirected-link',
-      pairs: sources.map((fromNodeId, index) => ({
-        fromNodeId,
-        toNodeId: targets[index]
-      })),
-      linkStyle: 'gapping-pair'
-    });
-    (pairedLiterals(evidence, 'correspondence.source', 'index') ?? []).forEach((index, pairIndex) => {
-      if (!index.trim()) return;
-      push({
-        ...base(facet, ['Correspondence index'], 'tier2.correspondence-alignment', `index:${pairIndex}`),
-        kind: 'coindex',
-        nodeIds: [sources[pairIndex], targets[pairIndex]],
-        index
-      });
     });
     return;
   },

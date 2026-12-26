@@ -171,10 +171,9 @@ test('Orchard marks clear measured labels; scalar links start below subtrees, fa
 
 test('dense shared witnesses reserve distinct marks and organizational rails follow the fitted ownership', () => {
   const ids = ['a', 'b', 'c', 'd', 'e'];
-  // A wholly neutral set's rail joins its own badges from its moment; a rail
-  // beside a recognized role still joins the neutral numerals drawn there.
-  for (const [large, joins] of [[{ relation: 'Large set', anchors: { members: ids } }, 'anchor-set-badge'],
-    [{ relation: 'Current forms', anchors: { context: ids, verb: ids }, values: { verbForm: ids.map(() => 'past') } }, 'fallback-mark']]) {
+  // Every set's rail joins its own badges, wholly neutral or beside a recognized role.
+  for (const large of [{ relation: 'Large set', anchors: { members: ids } },
+    { relation: 'Current forms', anchors: { context: ids, verb: ids }, values: { verbForm: ids.map(() => 'past') } }]) {
     const relations = Array.from({ length: 8 }, (_, i) => ({ relation: `Context ${i}`, anchors: { participant: 'a' } }));
     relations.push(large);
     const p = compileRelationRenderPlan([{ ...stage(relations), workspaceForest: ids.map(node) }]);
@@ -185,7 +184,7 @@ test('dense shared witnesses reserve distinct marks and organizational rails fol
     const atA = [...updates.values()].filter(p => p.type === 'fallback-mark' && p.nodeId === 'a');
     assert.equal(new Set(atA.map(mark => `${mark.x}:${mark.y}`)).size, atA.length);
     const rail = bound.primitives.find(p => p.type === 'anchor-set-rail');
-    assert(rail.anchors.every(anchor => anchor.type === joins), `${large.relation} joins ${joins}`);
+    assert(rail.anchors.every(anchor => anchor.type === 'anchor-set-badge'), `${large.relation} joins its own badges`);
     const fittedRail = updates.get(rail);
     assert.deepEqual(fittedRail.anchors.map(a => a.nodeId), ids);
     const painted = rail.anchors.map(mark => mark.type === 'fallback-mark' ? updates.get(mark) : { ...mark, ...badgesAtFit.get(mark) });

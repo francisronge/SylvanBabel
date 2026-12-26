@@ -276,6 +276,10 @@ test('wrapping agrees with a greedy line oracle across varied widths and Unicode
           let ink = 0;
           while (ink < remaining.length && space(remaining[ink])) ink++;
           end = Math.min(remaining.length, Math.max(count, ink + 1));
+          // Without whitespace, a lowercase letter before a capital starts a new word.
+          for (let index = count; index > ink + 2; index--) {
+            if (/\p{Ll}/u.test(remaining[index - 1]) && /\p{Lu}/u.test(remaining[index])) { end = index; break; }
+          }
           for (let index = count; index > ink; index--) {
             if (space(remaining[index - 1]) || space(remaining[index])) { end = index; break; }
           }
@@ -451,6 +455,8 @@ test('plaque lines end at a space, comma, joining slash or hyphen, or before an 
   assert.deepEqual(wrap('third-person', 8), ['third-', 'person']);
   assert.deepEqual(wrap('agree[phi]', 8), ['agree', '[phi]']);
   assert.deepEqual(wrap('ab,cdefgh', 4), ['ab,', 'cdef', 'gh'], 'only a word wider than a line splits');
+  assert.deepEqual(wrap('objectDefiniteness', 12), ['object', 'Definiteness'], 'a run-together name breaks where its next word starts');
+  assert.deepEqual(wrap('lexical_verb_form', 12), ['lexical_', 'verb_form']);
   assert.deepEqual(wrap('abcd, efgh', 4), ['abcd,', 'efgh'], 'a completing mark hangs; the space after it is the break');
   assert.deepEqual(wrap('ab cd ef', 5), ['ab cd', 'ef'], 'an overflowing space is the break');
   assert.deepEqual(wrap('ab :cd', 4), ['ab :', 'cd'], 'no line starts with a colon');

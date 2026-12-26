@@ -20,7 +20,6 @@ import {
   prepareSharedFeatureTextLayout
 } from '../../replay/relations/plaqueTextLayout.ts';
 import {
-  planItemRelationRefs,
   type RelationPlanItem
 } from '../../replay/relations/renderPlan.ts';
 import {
@@ -38,7 +37,6 @@ interface ShapeDrawingContext extends Pick<ClaimDrawing, 'queueAcceptedRelationD
   | 'acceptedRootLayerAfterNodes'
   | 'predicationRelationLayers'
   | 'acceptedLayerInHost'
-  | 'blockedExtractionLayers'
   | 'idiomChunkLayers'
   | 'acceptedIslandLayer'
 >, Pick<TreeMeasurements, 'measuredTreeLabelRectNow' | 'measuredTerminalSubtreeRectNow'> {
@@ -76,7 +74,6 @@ export function createShapeDrawing({
   decorateRelationElement,
   resolveOverlayAnchor,
   acceptedLayerInHost,
-  blockedExtractionLayers,
   idiomChunkLayers,
   acceptedIslandLayer,
   appendMarker
@@ -616,50 +613,6 @@ export function createShapeDrawing({
           markPreterminalLensNode(phaseItem.phaseEdgeNodeId, 'edge');
         }
       }
-      return;
-    }
-    if (primitive.shapeStyle === 'blocked-extraction') {
-      const pathItem = planItem.kind === 'directed-path'
-        && planItem.pathStyle === 'blocked-extraction'
-        ? planItem
-        : null;
-      const refs = pathItem ? planItemRelationRefs(pathItem) : [];
-      const domainItem = frameItems.find((candidate) =>
-        candidate.kind === 'domain-mark'
-        && candidate.domainStyle === 'adjunct-domain'
-        && planItemRelationRefs(candidate).some((candidateRef) => refs.some((ref) =>
-          ref.stageIndex === candidateRef.stageIndex
-          && ref.relationIndex === candidateRef.relationIndex)));
-      const layer = acceptedLayerInHost(
-        blockedExtractionLayers,
-        planItem,
-        'babel-blocked-extraction-relation-layer',
-        host
-      );
-      const markerId = `babel-blocked-extraction-arrow-${planItem.relationRef.stageIndex}-${planItem.relationRef.relationIndex}`;
-      if (layer.select(`#${markerId}`).empty()) {
-        const marker = layer.insert('defs', ':first-child').append('marker')
-          .attr('class', 'babel-blocked-extraction-marker')
-          .attr('id', markerId)
-          .attr('viewBox', '0 0 12 12')
-          .attr('markerWidth', 13)
-          .attr('markerHeight', 13)
-          .attr('refX', 10)
-          .attr('refY', 6)
-          .attr('orient', 'auto-start-reverse')
-          .attr('markerUnits', 'userSpaceOnUse');
-        marker.append('path')
-          .attr('d', 'M 1 1 L 11 6 L 1 11 Z');
-      }
-      layer.append('path')
-        .attr('class', 'babel-blocked-extraction-path')
-        .attr('data-extraction-source', pathItem?.fromNodeId || '')
-        .attr('data-extraction-target', pathItem?.toNodeId || '')
-        // A domain without a root leaves the attribute unset.
-        .attr('data-extraction-domain', (domainItem?.kind === 'domain-mark' ? domainItem.rootNodeId : '') as string)
-        .attr('d', primitive.d)
-        .attr('marker-start', `url(#${markerId})`)
-        .attr('marker-end', `url(#${markerId})`);
       return;
     }
     if (primitive.shapeStyle === 'idiom-bracket') {

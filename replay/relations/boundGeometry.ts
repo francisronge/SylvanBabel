@@ -253,7 +253,6 @@ export type BoundTextBadge = {
   shape: 'circle' | 'square' | 'plain';
   stackIndex: number;
   /** The exact anchored occurrence already displays this notation; no extra glyph or slot is needed. */
-  reuseExistingNotation?: true;
   outcome?: 'licensed' | 'blocked';
   itemIndex: number;
 };
@@ -436,8 +435,6 @@ export type BindGeometryOptions = {
   separateFallbackMoments?: boolean;
   /** Full-frame allocation may include hidden owners; only revealed numerals can supply visible rail joins. */
   isItemRevealed?: (itemIndex: number) => boolean;
-  /** Rendering supplies exact occurrence-text matching, including its existing subscript formatting. */
-  hasExistingGapNotation?: (nodeId: string, text: string) => boolean;
   /**
    * Measured baseline Y for counter-lane fallback connectors (typically just
    * below the rendered terminal row). When absent, the binder derives it

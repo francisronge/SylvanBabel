@@ -31,8 +31,7 @@ import { bindRelationPlanFrame } from '../../replay/relations/geometryBinding.ts
 import { paintedShift } from '../../replay/cameraCarry.ts';
 import { drawnPlaque, projectPlaqueLayout } from '../../replay/relations/plaquePlacement.ts';
 import { sceneBindingDomainEllipse } from '../../replay/relations/bindingDomainGeometry.ts';
-import { caseFeatureComposition } from '../../replay/relations/featureComposition.ts';
-import { prepareCasePlaqueRows } from '../../replay/relations/plaqueTextLayout.ts';
+import { caseFeatureComposition, caseShellLayout } from '../../replay/relations/featureComposition.ts';
 import { projectVisibleAnchorSetOrganization } from '../../replay/relations/relationFrame.ts';
 import {
   isPlanItemRevealed, planItemDependencyNodeIds, planItemRelationRefs, resolveDisplayedTrajectoryAttachments
@@ -40,7 +39,7 @@ import {
 import { projectThetaGrid } from '../../replay/relations/thetaGridComposition.ts';
 import { resolveUniqueDisplayTerminal } from '../../replay/relations/trajectoryAttachment.ts';
 import {
-  isDisplayTerminalNode, isOwnNodeNotation, isWordlessCategoryLeaf, resolveLeafSurface, shouldExpandPreterminalLeaf
+  isDisplayTerminalNode, isWordlessCategoryLeaf, resolveLeafSurface, shouldExpandPreterminalLeaf
 } from '../../replay/replaySurfaceNotation.ts';
 import { categoryLabelLines, chainIndicesForStep, treeLabelRunsForStep } from '../../replay/treeLabelRuns.ts';
 import { buildMovementProtectedNodeIds, isUnderTriangulation } from '../../replay/triangulation.ts';
@@ -379,11 +378,11 @@ function relationGeometry({ visual, step, stepIndex, tree, painted, plan, schedu
   const revealed = new Set(items.flatMap((item, index) => isPlanItemRevealed(item, stage, played, active) ? [index] : []));
   const shown = index => revealed.has(index) && planItemDependencyNodeIds(items[index]).every(id => Boolean(resolveOverlayAnchor(id)));
   const visiblePlacements = [...placements].filter(([index]) => items[index] && shown(index));
-  // A Case plaque paints the rows a revealed claim owns (caseFeatureDrawing.ts).
+  // A Case plaque's shell ends at its last played row (caseFeatureDrawing.ts).
   const contentOf = index => {
-    const rows = caseFeatureComposition(items, index)?.rows.filter(row => row.ownerIndices.some(owner => revealed.has(owner)));
-    if (!rows?.length) return {};
-    const { width, height } = prepareCasePlaqueRows(rows);
+    const composition = caseFeatureComposition(items, index);
+    if (!composition?.rows.some(row => row.ownerIndices.some(owner => revealed.has(owner)))) return {};
+    const { width, height } = caseShellLayout(items, composition.rows, stage, played);
     return { content: { width, height } };
   };
   const plaques = visiblePlacements.map(([index, box]) => ({ ...plaqueRecord(items[index], box, laidOut.get(box.attachmentNodeId)),
@@ -391,15 +390,12 @@ function relationGeometry({ visual, step, stepIndex, tree, painted, plan, schedu
   const markerScale = markerScaleAtZoom(fitted.k), maxY = d3.max(all, node => node.y) ?? 0;
   const textTop = d3.min(painted.texts, text => text.cell.y) ?? TRAJECTORY_ROUTES.textTopFallbackY;
   const lanes = RELATION_LANES_BELOW_DEEPEST_NODE;
-  // hasTreeGapNotation: the painted label, or the node's own authored label or word.
-  const runText = (id, text) => isOwnNodeNotation(laidOut.get(id)?.data, text)
-    || (runs.get(id) ?? []).some(run => run.text + run.indices.map(index => index.text).join('') === text);
   // paintRelationScene's badge obstacles: painted label cells and displayed plaque shells.
   const badgeObstacles = items.some(item => item.kind === 'anchor-set')
     ? { badgeObstacles: [...painted.labelCells, ...visiblePlacements.map(([, box]) => drawnPlaque(box))] } : {};
   const bind = extra => bindRelationPlanFrame({ ...plan, frames: plan.frames.map((frame, index) => index === stage ? { ...frame, items } : frame) },
     stage, positionFor, { ...RELATION_BINDING_METRICS, markerScale, ...badgeObstacles,
-      hasExistingGapNotation: runText, plaqueTextLayout: { measureText: measurePlaqueText }, isItemRevealed: index => revealed.has(index),
+      plaqueTextLayout: { measureText: measurePlaqueText }, isItemRevealed: index => revealed.has(index),
       trajectoryCeilingY: textTop - TRAJECTORY_ROUTES.ceilingAboveTextTop, trajectoryFloorY: maxY + lanes.trajectoryFloor,
       // measuredTreeLabelRects: each painted category label and word.
       trajectoryLabelBoxes: () => painted.texts.map(text => text.cell),

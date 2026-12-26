@@ -327,7 +327,8 @@ test('independent Tier 2 judgments cannot remove the outcome used by the registe
       assert.equal(result.dispatch.primaryRelation.values[key], outcome);
       assert(result.items.some(item => item.kind === 'binding-domain' && item.outcome === (outcome === 'blocked' ? 'failed' : 'licensed')));
       const field = result.dispatch.evidenceCoverage.fields.find(f => f.key === key);
-      assert.deepEqual(field.recognizedBy.map(owner => owner.tier), [1, 2]);
+      // A positive outcome draws nothing of its own beside the binding.
+      assert.deepEqual(field.recognizedBy.map(owner => owner.tier), outcome === 'blocked' ? [1, 2] : [1]);
       assert.deepEqual(field.unrecoveredItemIndices, []);
     }
   }

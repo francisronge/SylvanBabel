@@ -20,8 +20,7 @@ for (const blank of ['', ' ']) {
   test(`blank ${JSON.stringify(blank)} slots cannot repair unequal associations`, () => {
     for (const [anchors, values, facet] of [
       [{ predicate: 'v', arguments: ['a', 'b'] }, { thetaRole: ['Theme', blank, 'Agent'] }, 'theta-grid'],
-      [{ assigner: 'v', recipient: ['a', 'b'] }, { case: ['NOM', blank, 'ACC'] }, 'feature.dependency'],
-      [{ correspondenceSource: ['a', 'b'], correspondenceTarget: ['b', 'c'] }, { correspondenceSource: ['i', blank, 'j'] }, 'correspondence.alignment']
+      [{ assigner: 'v', recipient: ['a', 'b'] }, { case: ['NOM', blank, 'ACC'] }, 'feature.dependency']
     ]) {
       const result = inspect(relation(anchors, values));
       assert(!result.facets.includes(facet));
@@ -29,7 +28,7 @@ for (const blank of ['', ' ']) {
     }
   });
 
-  test(`blank ${JSON.stringify(blank)} required labels stay neutral while optional index slots retain positions`, () => {
+  test(`blank ${JSON.stringify(blank)} required labels stay neutral`, () => {
     const theta = inspect(relation({ predicate: 'v', arguments: ['a', 'b', 'c'] }, { thetaRole: ['Theme', blank, 'Agent'] }));
     assert(!theta.facets.includes('theta-grid'));
     assert(!theta.items.some(item => item.plaqueStyle === 'theta-grid'));
@@ -38,12 +37,6 @@ for (const blank of ['', ' ']) {
     assert(!cases.facets.includes('feature.dependency'));
     assert(!cases.items.some(item => item.pathStyle === 'case-assignment'));
     assert.deepEqual(cases.dispatch.primaryRelation.values.case, ['NOM', blank, 'ACC']);
-    const indices = inspect(relation({ correspondenceSource: ['a', 'b', 'c'], correspondenceTarget: ['b', 'c', 'a'] }, { correspondenceSource: ['i', blank, 'j'] }));
-    assert.deepEqual(indices.items.filter(item => item.kind === 'coindex').map(item => [item.nodeIds, item.index]),
-      [[['a', 'b'], 'i'], [['c', 'a'], 'j']]);
-    assert.deepEqual(indices.dispatch.primaryRelation.values.correspondenceSource, [blank]);
-    const movedBlank = inspect(relation({ correspondenceSource: ['a', 'b', 'c'], correspondenceTarget: ['b', 'c', 'a'] }, { correspondenceSource: ['i', 'j', blank] }));
-    assert.notEqual(indices.dispatch.facets[0].facetIdentity, movedBlank.dispatch.facets[0].facetIdentity);
   });
 
   test(`blank ${JSON.stringify(blank)} PF slots retain links, grouping and delink position`, () => {
@@ -139,23 +132,6 @@ test('blank required role labels and anchors never earn a repaired theta assignm
   const missing = inspect(relation({ predicate: 'v', arguments: ['a', ''] }, { thetaRole: ['Agent', 'Theme'] }));
   assert(!missing.facets.includes('theta-grid'));
   assert(!inspect(relation({ probe: 'a', goal: 'b' }, { features: '[Pol:-]', index: '' })).facets.includes('accord'));
-});
-
-test('blank optional gap annotations keep the witnessed gap and do not shift later indices', () => {
-  const tree = [leaf('a', { word: 't', silent: true }), leaf('b', { word: 't', silent: true })];
-  for (const blank of ['', ' ']) {
-    // Indices pair through the same-name entry; the differently named label
-    // list is unpaired context and stays whole in the residue.
-    const record = relation({ gap: ['a', 'b'] }, { label: [blank, blank], gap: [blank, 'j'] });
-    const result = inspect(record, tree);
-    assert(result.facets.includes('gap.notation'));
-    // The gaps keep the model's own word; Babel never writes the index onto it.
-    assert.deepEqual(result.items.find(item => item.badgeStyle === 'gap-notation').badges,
-      [{ nodeId: 'a', text: 't', shape: 'plain' }, { nodeId: 'b', text: 't', shape: 'plain' }]);
-    assert.deepEqual(result.dispatch.primaryRelation.values, { label: [blank, blank], gap: [blank] });
-    const mismatch = inspect(relation({ gap: ['a', 'b'] }, { gap: ['i', blank, 'j'] }), tree);
-    assert(!mismatch.facets.includes('gap.notation'));
-  }
 });
 
 test('covert movement requires exact root identity, not a shared descendant', () => {

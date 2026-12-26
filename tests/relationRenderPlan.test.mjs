@@ -223,7 +223,7 @@ test('Task 8 coalesces identical Tier-2 outputs but keeps every authored relatio
   assert.equal(planItemOwnsRelationMoment(trajectories[0], 0, 1), true);
 });
 
-test('Task 8 renders a complete Tier-2 claim and preserves the residual participant context', () => {
+test('Task 8 renders a complete Tier-2 claim and labels only the participant it leaves out', () => {
   const plan = compileRelationRenderPlan([
     stage([{
       relation: 'UnknownMovementWithResidual',
@@ -241,7 +241,7 @@ test('Task 8 renders a complete Tier-2 claim and preserves the residual particip
   assert.equal(trajectory?.claimTier, 2);
   assert.equal(fallback?.claimTier, 3);
   assert.deepEqual(fallback?.drawing.marks.map(({ witness }) => witness),
-    ['tier2_source', 'tier2_witness', 'tier2_landing', 'tier2_landing_d']);
+    ['tier2_landing_d'], 'the arrow already shows the source, witness and landing');
   assert.deepEqual(fallback?.relationRef.anchors, { mystery: 'tier2_landing_d' });
 });
 
@@ -492,8 +492,8 @@ test('a malformed named primary stays Tier 3 while its disjoint verdict remains 
   assert.equal(fallback.claimTier, 3);
   assert.deepEqual(
     fallback.drawing.marks.map(({ witness }) => witness),
-    ['mixed_bad_target', 'mixed_bad_adjunct', 'mixed_bad_analysis'],
-    'the fallback retains current context without taking ownership of the verdict'
+    ['mixed_bad_target', 'mixed_bad_adjunct'],
+    'the verdict already marks its own analysis'
   );
   assert.deepEqual(fallback.relationRef.anchors, { target: 'mixed_bad_target', adjunctDomain: 'mixed_bad_adjunct' });
   assert.equal(verdict?.claimTier, 2);

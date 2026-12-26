@@ -24,36 +24,6 @@ const stage = (workspaceForest, relations = []) => ({ statement: '', stageRecord
 const overlaps = (a, b) => a.x < b.x + b.width && a.x + a.width > b.x
   && a.y < b.y + b.height && a.y + a.height > b.y;
 
-test('a gap label is the model\'s own category text, never one with an index Babel wrote', () => {
-  const compile = (label, index = 'i') => {
-    const low = { id: 'low', label: 'NP', lineageId: 'chain' };
-    const verb = { id: 'verb', label: 'V', word: 'wrote' };
-    const before = stage([{ id: 'vp', label: 'VP', children: [low, verb] }]);
-    const after = stage([{ id: 'cp', label: 'CP', children: [
-      { id: 'high', label: 'NP[Op]', lineageId: 'chain' },
-      { id: 'vp', label: 'VP', children: [{ ...low, label, silent: true }, verb] }
-    ] }], [{ relation: 'relative-operator movement', anchors: { landingOccurrence: 'high', trace: 'low' },
-      priorAnchors: { source: 'low' }, values: { index } }]);
-    const original = structuredClone([before, after]);
-    const plan = compileRelationRenderPlan([before, after]);
-    assert.deepEqual([before, after], original);
-    const badge = plan.frames[1].items.find(item => item.badgeStyle === 'gap-notation');
-    assert(badge, 'the supported gap claim remains in the plan');
-    return { plan, text: badge.badges[0].text };
-  };
-  for (const label of ['NP[t_i]', 'DP[tᵢ]', 'NP[t_{i}]', 't_i', 'tᵢ']) {
-    const { plan, text } = compile(label);
-    assert.equal(text, label);
-    const bound = bindRelationPlanFrame(plan, 1, () => ({ x: 0, y: 0 }), {
-      hasExistingGapNotation: (id, notation) => id === 'low' && notation === label
-    });
-    assert(bound.primitives.some(p => p.type === 'text-badge' && p.nodeId === 'low' && p.reuseExistingNotation));
-  }
-  for (const label of ['NP[t_j]', 'NP[feature_i]', 'NP[t]']) {
-    assert.equal(compile(label).text, label, 'the authored index is never appended to the model\'s label');
-  }
-});
-
 test('compound head movement attaches to its exact head, without choosing one of its terminals', () => {
   const compound = { id: 'compound', label: 'Asp⁰', children: [
     { id: 'aspect', label: 'Asp⁰', word: 'me-' },
@@ -291,13 +261,6 @@ test('same-stage mixed generic badges receive distinct slots in authored order',
     markFor(bound, 'text-badge', 1).stackIndex,
     markFor(bound, 'index-badge', 0).stackIndex
   ], [0, 1, 2]);
-});
-
-test('a gap label still consumes its real bound position', () => {
-  const gap = badge(0, 0, { familyId: 'tier2.gap-notation', badgeStyle: 'gap-notation' });
-  const bound = bind([gap, fallback(0, 1)]);
-  assert.equal(markFor(bound, 'text-badge', 0).stackIndex, 0);
-  assert.equal(markFor(bound, 'fallback-mark', 1).stackIndex, 1);
 });
 
 test('a coalesced badge retains the slot of its earliest authored contributor', () => {

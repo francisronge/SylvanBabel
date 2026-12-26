@@ -218,10 +218,11 @@ const CONNECTOR_LABEL_ROWS = 3;
 /** Where a bracketed connector's text may go, best first: under its lowest
  * line, centred under its own bracket's middle (an `end` label) or under the
  * middle of the run (the `relation` label); then that row half a label to
- * either side, the reading direction's first, and once more; for the relation, between the brackets above
- * the run; then beside its bracket's ends, at the bracket and then at the run,
- * out to two more label widths (beside the run's ends, at the run and then at
- * the brackets, for the relation); then one text row lower at a time. */
+ * either side, the reading direction's first, and once more. The relation then
+ * goes between the brackets above the run, one text row lower at a time, and
+ * only then beside the run's ends, at the run and then at the brackets. A
+ * participant goes beside its bracket's ends, at the bracket and then at the
+ * run, out to two more label widths, and then one text row lower at a time. */
 export function connectorLabelSpots(mark: Pick<BoundFallbackMark, 'connectorLabel' | 'nodeId' | 'textWidth' | 'textHeight'>,
   segment: BoundSegment, scale: number, direction: 'ltr' | 'rtl' = 'ltr'): Point[] {
   // Spots on the reading-direction side come first, so right to left reflects left to right.
@@ -242,15 +243,18 @@ export function connectorLabelSpots(mark: Pick<BoundFallbackMark, 'connectorLabe
   const bracketY = Math.min(...levels) - BRACKET_TICK * scale / 2;
   const besideY = mark.connectorLabel === 'end' ? [levels[end] - BRACKET_TICK * scale / 2, runY] : [runY, bracketY];
   const y = runY + (FALLBACK_STROKE_WIDTHS['counter-lane'].shadow / 2) * scale + gap + height / 2;
+  const beside = besideY.flatMap(at => [0, 1, 2].flatMap(step => {
+    const after = { x: x2 + gap * 2 + (1 + 2 * step) * half, y: at }, before = { x: x1 - gap * 2 - (1 + 2 * step) * half, y: at };
+    return reading > 0 ? [after, before] : [before, after];
+  }));
+  const rows = Array.from({ length: CONNECTOR_LABEL_ROWS }, (_, row) => ({ x, y: y + (row + 1) * height }));
   return [
     { x, y }, { x: x + reading * half, y }, { x: x - reading * half, y },
     { x: x + reading * 2 * half, y }, { x: x - reading * 2 * half, y },
     ...mark.connectorLabel === 'relation' ? [{ x, y: bracketY }] : [],
-    ...besideY.flatMap(at => [0, 1, 2].flatMap(step => {
-      const after = { x: x2 + gap * 2 + (1 + 2 * step) * half, y: at }, before = { x: x1 - gap * 2 - (1 + 2 * step) * half, y: at };
-      return reading > 0 ? [after, before] : [before, after];
-    })),
-    ...Array.from({ length: CONNECTOR_LABEL_ROWS }, (_, row) => ({ x, y: y + (row + 1) * height }))
+    // The relation names the whole run, so it stays centred under it, a row
+    // below the participants, before it moves out beside an end.
+    ...mark.connectorLabel === 'relation' ? [...rows, ...beside] : [...beside, ...rows]
   ];
 }
 

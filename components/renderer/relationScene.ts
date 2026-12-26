@@ -50,7 +50,7 @@ import { createSharingDrawing } from './sharingDrawing.ts';
 import { createThetaDrawing } from './thetaDrawing.ts';
 import { createTrajectoryDrawing } from './trajectoryDrawing.ts';
 import { createTreeMeasurements, labelBelongsToNode, measurePaintedTreeLabelCells } from './treeMeasurements.ts';
-import { appendOverlayMarker, hasTreeGapNotation } from './treeNotation.ts';
+import { appendOverlayMarker } from './treeNotation.ts';
 
 interface RelationSceneContext {
   relationRenderPlan: RelationRenderPlan | null;
@@ -245,7 +245,6 @@ export function paintRelationScene({
     const badgeGap = RELATION_BINDING_METRICS.badgeGap;
     const frameMaxNodeY = d3.max([...frameLayoutById.values()], (frameNode) => frameNode.y) ?? 0;
     // Share the exact displayed-notation decision between slot allocation and painting.
-    const hasExistingGapNotation = (nodeId: string, text: string) => hasTreeGapNotation(g, nodeId, text);
     // Anchor-set badges clear the labels as this step paints them and the displayed plaque shells.
     const labelRuns = frameItems.some(item => item.kind === 'anchor-set') ? stepLabelRuns?.() ?? null : undefined;
     const badgeObstacles = labelRuns === undefined ? undefined : [
@@ -255,7 +254,6 @@ export function paintRelationScene({
     const bindOptions: BindGeometryOptions = {
       ...RELATION_BINDING_METRICS,
       markerScale,
-      hasExistingGapNotation,
       fallbackMeasurements,
       separateFallbackMoments: animated && usesDerivationFrames,
       isItemRevealed: itemIndex => revealedItemIndices.has(itemIndex),
@@ -587,7 +585,6 @@ export function paintRelationScene({
       decorateRelationElement,
       resolveOverlayAnchor,
       acceptedLayerInHost,
-      blockedExtractionLayers,
       idiomChunkLayers,
       acceptedIslandLayer,
       appendMarker

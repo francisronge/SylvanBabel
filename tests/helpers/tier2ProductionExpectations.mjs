@@ -15,7 +15,6 @@ const badge = (piece, style, extras = {}) => check('plaqueDrawing', piece, `.vr-
 const manual = (piece, reason) => ({ piece, selector: null, manual: reason });
 const maps = {
   'movement.carrier': [check('trajectoryDrawing', 'Carrier arrow', '.babel-trajectory-path-smuggling', 'babel-trajectory-path-${primitive.trajectoryKind}', { attribute: { name: 'marker-end', includes: 'babel-carrier-arrow-' } })],
-  'gap.notation': [badge('Gap label', 'gap-notation', { textIncludes: 'label' })],
   'identity.occurrences': [check('identityLighting', 'Forest light', '.babel-forest-light-canvas', 'babel-forest-light-canvas', { kind: 'canvas', note: 'Canvas existence does not prove lit pixels; capture/read visible output.' })],
   'presentation.lens': [check('relationAnchors', 'Lens emphasis', '.terminal-label.babel-lens-node', "classed('babel-lens-node'", { minCount: 2, note: 'This atlas explicitly compiles activeLens:true. Check rendered emphasis as well as the class.' })],
   'control.dependency': [check('phraseDrawing', 'Rectangular domain', '.babel-control-domain'), check('shapeDrawing', 'Control connector', '.babel-control-dependency'), check('bindingDrawing', 'Coindex', '.babel-control-index', 'babel-control-index', { exactCount: 2 })],
@@ -25,7 +24,6 @@ const maps = {
   'parasitic-gap.copy': [check('copyDrawing', 'Copy fork', '.babel-pg-copy-branch')],
   'locality.boundary': [check('plaqueDrawing', 'Barrier cut', '.babel-island-barrier-cut')],
   'ellipsis.site': [check('copyDrawing', 'Ghosting', '.babel-ellipsis-ghost-label', 'babel-ellipsis-ghost-label', { note: 'Inspect computed opacity and authored silence; the class alone does not establish correct dimming.' })],
-  'correspondence.alignment': [genericPath('Correspondence curves', 'gapping-pair'), check('bindingDrawing', 'Correspondence index', '.vr-index-badge', 'vr-index-badge', { minCount: 2 })],
   'deletion.site': [check('copyDrawing', 'Strike', '.babel-partial-copy-deletion-strike')],
   'constituent.occurrence': [check('copyDrawing', 'Constituent enclosure', '.babel-constituent-enclosure')],
   'constituent.region': [check('copyDrawing', 'Gradient enclosure', '.babel-constituent-enclosure', 'babel-constituent-enclosure', { note: 'Inspect gradient fill; geometry existence alone does not verify gradient.' })],
@@ -47,9 +45,8 @@ const maps = {
   'judgment.verdict': [check('plaqueDrawing', 'Verdict glyph', '.babel-analysis-judgment'), check('plaqueDrawing', 'Verdict label', '.babel-analysis-verdict-label')],
   'landing-candidates': [check('localityDrawing', 'Candidate rail', '.babel-improper-candidate-rail')],
   'judgment.blocked': [check('plaqueDrawing', 'Blocking cross', '.babel-local-judgment[data-judgment-anchor][data-judgment-outcome="blocked"] .babel-domain-locality-x', 'babel-local-judgment', { minCount: 2, note: 'Both visible native cross strokes are required; a font glyph is not the Orchard primitive.' })],
-  'judgment.licensed': [check('plaqueDrawing', 'Licensed check', '.babel-local-judgment[data-judgment-anchor][data-judgment-outcome="licensed"] .babel-domain-locality-check', 'babel-local-judgment', { attribute: { name: 'd', includes: 'M -13.0 0.0 L -3.6 9.4 L 13.0 -13.0' }, note: 'Requires the native stroked check path rather than a font glyph.' })],
   'intervention': [check('interventionDrawing', 'Intervention path', '.babel-intervention-search-path')],
-  'blocked-extraction': [check('trajectoryDrawing', 'Branch overlay', '.babel-blocked-extraction-adjunct-branch'), check('shapeDrawing', 'Blocked extraction curve', '.babel-blocked-extraction-path')],
+  'blocked-extraction': [check('trajectoryDrawing', 'Branch overlay', '.babel-blocked-extraction-adjunct-branch'), check('trajectoryDrawing', 'Movement curve', '.babel-trajectory-path-phrasal', 'babel-trajectory-path-${primitive.trajectoryKind}')],
   'focus.prominence': [check('scopeDrawing', 'Prominence branches', '.babel-focus-branch-strong'), check('scopeDrawing', 'Prominence branches', '.babel-focus-branch-weak')],
   'focus.projection': [check('scopeDrawing', 'Projection hop', '.babel-f-projection-path'), check('scopeDrawing', 'Feature annotation', '.babel-f-projection-feature'), check('scopeDrawing', 'Accent annotation', '.babel-f-projection-accent')],
   'focus.association': [genericPath('Nested association curves', 'strong-npi')],

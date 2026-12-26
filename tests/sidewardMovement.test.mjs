@@ -52,7 +52,7 @@ for (const [name, relation] of relations) test(`a head copied sideward into anot
   const path = replay.relationRenderPlan.frames[1].items.find(item => item.kind === 'trajectory');
   assert.deepEqual([path?.sourceNodeId, path?.targetNodeId, path?.trajectoryKind], ['T2', 'T1', 'sideward']);
   // A source that stays pronounced is no gap, so Babel adds no trace label to it.
-  assert.deepEqual(replay.relationRenderPlan.frames[1].items.filter(item => item.badgeStyle === 'gap-notation'), []);
+  assert.deepEqual(replay.relationRenderPlan.frames[1].items.filter(item => item.kind === 'node-badges'), []);
   assert.deepEqual(input, original);
 });
 
@@ -60,7 +60,7 @@ test('a curated sideward movement from a silent source adds no trace label: the 
   const input = shape({ relation: 'sidewardMovement', anchors: { source: 'T2', copy: 'T1' } });
   find(input.currentForest, 'T2').silent = true;
   const replay = prepare(input);
-  const badges = replay.relationRenderPlan.frames[1].items.filter(item => item.badgeStyle === 'gap-notation');
+  const badges = replay.relationRenderPlan.frames[1].items.filter(item => item.kind === 'node-badges');
   assert.deepEqual(badges.flatMap(item => item.badges.map(badge => `${badge.nodeId}:${badge.text}`)), []);
   const last = replay.playbackSteps.length - 1;
   const text = options => treeLabelRunsForStep(replay, last, undefined, options).get('T2')?.find(run => run.kind === 'terminal')?.text;
@@ -86,20 +86,6 @@ test('a sideward head reading keeps the refusals for malformed or unrelated clai
     const input = shape(); mutate(input);
     assert.notEqual(recover(input).movement?.trajectoryKind, 'head', name);
   }
-});
-
-test('the no-generated-gap-label invariant reports any gap label that is not the model\'s own text', async () => {
-  const { checkNoGeneratedGapLabel } = await import('./helpers/replayInvariants.mjs');
-  const input = shape({ relation: 'sidewardMovement', anchors: { source: 'T2', copy: 'T1' } });
-  find(input.currentForest, 'T2').silent = true;
-  const relation = { ...input.relation, values: { label: 'T-copy' } };
-  const record = { derivationStages: [input.priorForest, input.currentForest].map((workspaceForest, i) => ({ workspaceForest, relations: i ? [relation] : [] })) };
-  const planted = text => ({ relationRenderPlan: { frames: [{ items: [] }, { items: [{ kind: 'node-badges', badgeStyle: 'gap-notation',
-    relationRef: { stageIndex: 1, relationIndex: 0 }, badges: [{ nodeId: 'T2', text }] }] }] } });
-  for (const text of ['t₁', 'did_1', 'pgᵢ'])
-    assert.deepEqual(checkNoGeneratedGapLabel(planted(text), record).map(v => v.rule), ['no-generated-gap-label'], text);
-  for (const text of ['did', 'T[past]', 'T-copy'])
-    assert.deepEqual(checkNoGeneratedGapLabel(planted(text), record), [], `${text} is the model's own text`);
 });
 
 describe('Phrasal movement', () => {

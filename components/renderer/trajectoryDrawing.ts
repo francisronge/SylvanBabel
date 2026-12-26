@@ -84,6 +84,11 @@ export function createTrajectoryDrawing({
      */
     const acceptedTrajectoryClass = `babel-trajectory-path-${primitive.trajectoryKind}`;
     const trajectoryPlanItem = planItem.kind === 'trajectory' ? planItem : null;
+    // A blocked extraction names its two ends without asserting a movement.
+    const blockedPlanItem = planItem.kind === 'directed-path' ? planItem : null;
+    const ends = trajectoryPlanItem ? { from: trajectoryPlanItem.sourceNodeId, to: trajectoryPlanItem.targetNodeId }
+      : { from: blockedPlanItem?.fromNodeId ?? '', to: blockedPlanItem?.toNodeId ?? '' };
+    const outcome = (trajectoryPlanItem ?? blockedPlanItem)?.outcome;
     if (primitive.trajectoryKind === 'head' && trajectoryPlanItem) {
       clearMovedCopyClassForAnchors([
         trajectoryPlanItem.sourceNodeId,
@@ -104,17 +109,17 @@ export function createTrajectoryDrawing({
       'parasitic-gap'
     ].includes(primitive.trajectoryKind);
     const canonicalAttributes = (path: d3.Selection<SVGPathElement, unknown, null, undefined>) => path
-      .classed('babel-locality-path-failed', trajectoryPlanItem?.outcome === 'blocked')
-      .attr('data-trajectory-relation', trajectoryPlanItem?.relationRef.relation || '')
+      .classed('babel-locality-path-failed', outcome === 'blocked')
+      .attr('data-trajectory-relation', (trajectoryPlanItem ?? blockedPlanItem)?.relationRef.relation || '')
       .attr('data-trajectory-kind', primitive.trajectoryKind)
-      .attr('data-trajectory-from', trajectoryPlanItem?.sourceNodeId || '')
+      .attr('data-trajectory-from', ends.from)
       .attr('data-trajectory-from-witness', trajectoryPlanItem?.witnessNodeId || null)
       .attr('data-trajectory-source-anchor', trajectoryPlanItem ? trajectorySourceNodeId(trajectoryPlanItem) : null)
       .attr(
         'data-trajectory-orthogonal-departures',
         trajectoryPlanItem?.orthogonalDepartureNodeIds?.join(' ') || null
       )
-      .attr('data-trajectory-to', trajectoryPlanItem?.targetNodeId || '')
+      .attr('data-trajectory-to', ends.to)
       .attr('data-trajectory-geometry', usesBabelMovementCurve ? 'babel' : 'source-specific');
     canonicalAttributes(host.append('path')
       .attr('class', `${acceptedTrajectoryClass} babel-trajectory-path-shadow`)
@@ -131,7 +136,7 @@ export function createTrajectoryDrawing({
       .attr('data-trajectory-bow', primitive.bowSide ? String(primitive.bowSide) : null)
       .attr(
         'marker-end',
-        trajectoryPlanItem?.outcome === 'blocked' ? null : `url(#${primitive.trajectoryKind === 'smuggling'
+        outcome === 'blocked' ? null : `url(#${primitive.trajectoryKind === 'smuggling'
           ? trajectoryMarkerIds.carrier
           : (usesBabelMovementCurve ? trajectoryMarkerIds.movement : trajectoryMarkerIds.open)})`
       )

@@ -455,7 +455,7 @@ test('ATB with three paired gaps compiles one trajectory per pair, all preserved
   assert.ok(trajectories.every((item) => item.sourceAttachment === 'terminal'));
   assert.ok(trajectories.every((item) => item.targetAttachment === 'shell'));
   const traceBadges = plan.frames[0].items
-    .filter((item) => item.kind === 'node-badges' && item.badgeStyle === 'gap-notation')
+    .filter((item) => item.kind === 'node-badges')
     .flatMap((item) => item.badges);
   assert.deepEqual(traceBadges, [], 'Babel adds no trace label of its own; the model wrote its lower copies as t');
   assert.equal(
@@ -491,7 +491,7 @@ test('sideward movement compiles the accepted cross-workspace arch and source-co
   assert.equal(trajectory.trajectoryKind, 'sideward');
   assert.equal(trajectory.sourceAttachment, 'shell-top');
   assert.equal(trajectory.targetAttachment, 'shell-top');
-  assert.deepEqual(plan.frames[0].items.filter((item) => item.kind === 'node-badges' && item.badgeStyle === 'gap-notation'), [],
+  assert.deepEqual(plan.frames[0].items.filter((item) => item.kind === 'node-badges'), [],
     'Babel adds no trace label of its own to the silent source');
 
   const bound = bindRelationPlanFrame(
@@ -652,7 +652,7 @@ test('Phillips parasitic-gap topology binds its terminal departure to the author
     'the parasitic gap is never requested as the movement departure'
   );
   const gapBadges = plan.frames[0].items
-    .filter((item) => item.kind === 'node-badges' && item.badgeStyle === 'gap-notation')
+    .filter((item) => item.kind === 'node-badges')
     .flatMap((item) => item.badges);
   assert.deepEqual(gapBadges, [], 'Babel adds no pg label of its own; the parasitic gap keeps the model\'s word "gap"');
   assert.deepEqual(bound.primitives.filter(mark => mark.type === 'text-badge'), []);
@@ -783,7 +783,7 @@ test('Blocked Extraction compiles only its adjunct and path claims without manuf
   ]);
   const bound = bindRelationPlanFrame(plan, 0, (nodeId) => positions.get(nodeId) || null);
   const diagnostic = bound.primitives.find((primitive) =>
-    primitive.type === 'shape-path' && primitive.shapeStyle === 'blocked-extraction');
+    primitive.type === 'trajectory-path');
   const branchOverlay = bound.primitives.find((primitive) =>
     primitive.type === 'native-branch-overlay');
   assert.deepEqual(branchOverlay, {
@@ -793,9 +793,7 @@ test('Blocked Extraction compiles only its adjunct and path claims without manuf
     variant: 'adjunct-domain',
     itemIndex: 0
   });
-  assert.equal(diagnostic?.arrowhead, true);
-  assert.equal(diagnostic?.arrowheadBoth, true);
-  assert.equal(diagnostic?.label, undefined);
+  assert.equal(diagnostic?.trajectoryKind, 'phrasal', 'the refused extraction is drawn as the movement curve it would have been');
   assert.equal(
     boundOverlayBounds(bound),
     null,

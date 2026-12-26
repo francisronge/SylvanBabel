@@ -11,7 +11,7 @@ import { createPlaqueRefinements } from '../components/renderer/plaqueRefinement
 import { withPlaqueTextMeasure } from '../components/renderer/plaqueText.ts';
 import { createRelationOwnership, decorateRelationElement } from '../components/renderer/relationOwnership.ts';
 import { createShapeDrawing } from '../components/renderer/shapeDrawing.ts';
-import { alignReplayUnaryTerminalLeaves, appendOverlayMarker, hasTreeGapNotation } from '../components/renderer/treeNotation.ts';
+import { alignReplayUnaryTerminalLeaves, appendOverlayMarker } from '../components/renderer/treeNotation.ts';
 import { applyVizIds } from '../replay/displayIdentity.ts';
 import { caseFeatureComposition, featureRowKey, pathFeatureRow } from '../replay/relations/featureComposition.ts';
 import { bindRelationPlanFrame } from '../replay/relations/geometryBinding.ts';
@@ -576,77 +576,6 @@ test('PF column spacing and line height contain indivisible glyphs and unusually
   assert.ok(layout.rows[0].ruleY + 2 < input.y - 60, 'final-row rule must stay above the text ink');
 });
 
-const gapPredicate = labels => {
-  const root = new Element('g');
-  for (const { text, kind = 'category', id = 'lower', original, index, replayOrigin } of labels) {
-    const label = new Element('text', { class: `${kind}-label`,
-      [kind === 'category' ? 'data-category-node-id' : 'data-node-id']: id,
-      ...(original ? { 'data-default-label': original } : {}), ...(index ? { 'data-trace-index': index } : {}) });
-    label.text = text;
-    label.datum = { data: { id, replayOrigin } };
-    root.children.push(label);
-  }
-  const predicate = (nodeId, text) => hasTreeGapNotation(select(root), nodeId, text);
-  return { root, predicate };
-};
-const badgeOwner = (relationIndex = 0) => ({
-  appearsAtStage: 0, persistence: 'persistent', backward: false, priorWitnessNodeIds: [],
-  relationRef: { stageIndex: 0, relationIndex, relation: 'Authored gap', anchors: {} }
-});
-const gapItem = (notation, nodeId = 'lower', familyId = 'tier2.gap-notation') => ({
-  ...badgeOwner(), kind: 'node-badges', familyId, badgeStyle: 'gap-notation',
-  badges: [{ nodeId, text: notation, shape: 'plain' }]
-});
-const bindGapItems = (items, hasExistingGapNotation) => bindRelationPlanFrame(
-  { frames: [{ stageIndex: 0, items }] }, 0, () => ({ x: 100, y: 100 }), { hasExistingGapNotation }
-);
-const gapLabels = (labels, notation, nodeId = 'lower', familyId = 'tier2.gap-notation') => {
-  const { root, predicate } = gapPredicate(labels);
-  const before = root.textContent;
-  const bound = bindGapItems([gapItem(notation, nodeId, familyId)], predicate);
-  assert.deepEqual(bound.failed, []);
-  const host = new Element('g');
-  const primitive = bound.primitives[0];
-  const { drawTextBadge } = createPlaqueDrawing({ appendMarker: () => select(host).append('g') });
-  drawTextBadge(primitive, gapItem(notation, nodeId, familyId), select(host), null);
-  const result = host.children.length ? 'draw-extra-label' : undefined;
-  assert.equal(root.textContent, before, 'reuse must never replace authored occurrence notation');
-  return { result, host };
-};
-
-test('Tier2 category-labelled trace reuses the exact existing I instead of drawing a floating I', () => {
-  const { result, host } = gapLabels([{ text: 'I' }], 'I');
-  assert.equal(result, undefined);
-  assert.equal(host.attrs['data-gap-notation-reuses'], 'lower');
-});
-
-test('Tier2 trace notation remains authored and silent-copy words retain their occurrence index', () => {
-  for (const [text, original, notation] of [['t', 't', 't'], ['t_i', 't_i', 't_i'], ['t_V', 't_V', 't_V'], ['John\u2081', 'John', 'John']]) {
-    const { result, host } = gapLabels([{ text, original, kind: 'terminal', index: text === 't' ? undefined : '1' }], notation);
-    assert.equal(result, undefined);
-    assert.equal(host.attrs['data-gap-notation-reuses'], 'lower');
-  }
-});
-
-test('matching text on a different occurrence cannot absorb a gap label', () => {
-  const { result, host } = gapLabels([{ text: 'I', id: 'upper' }], 'I');
-  assert.equal(result, 'draw-extra-label');
-  assert.equal(host.attrs['data-gap-notation-reuses'], undefined);
-});
-
-test('gap notation reuses its owned display word even when its allocated ID collides with authored IDs', () => {
-  for (const id of ['lower::__leaf', 'lower::__leaf::2', 'arbitrary-display-id']) {
-    const { result } = gapLabels([{ text: 'I' }, { text: 'did', kind: 'terminal', id,
-      replayOrigin: { kind: 'word', ownerId: 'lower' } }], 'did');
-    assert.equal(result, undefined);
-  }
-  for (const replayOrigin of [undefined, { kind: 'word', ownerId: 'another-occurrence' }]) {
-    const { result } = gapLabels([{ text: 'I' }, { text: 'did', kind: 'terminal',
-      id: 'lower::__leaf', replayOrigin }], 'did');
-    assert.equal(result, 'draw-extra-label', 'authored ID spelling cannot establish display ownership');
-  }
-});
-
 const fittedCamera = (root, { data, manualCameraRef, fitFallbackOverlays }) => {
   const harness = createCameraHarness(Element, {
     width: 1600, height: 1100, data, manual: manualCameraRef, signature: 'stage'
@@ -764,67 +693,6 @@ test('fallback role and authored array position share one tree coordinate group'
   assert.deepEqual(fitScales, [0.5, 0.5], 'the allocation uses automatic Fit even under a retained manual camera');
   assert.deepEqual(fitViewports, Array(2).fill({ x: 80, y: 200, width: 3040, height: 1200 }),
     'placement limits stay in fitted tree coordinates, independent of manual zoom');
-});
-
-test('a changed terminal cannot absorb its old label just because data-default-label still contains it', () => {
-  const { result } = gapLabels([{ text: 'did', original: 'T', kind: 'terminal' }], 'T');
-  assert.equal(result, 'draw-extra-label');
-});
-
-test('a genuinely different authored gap annotation stays available; no automatic t or null is introduced', () => {
-  for (const notation of ['t_j', 'authored gap label', '\u2205']) {
-    const { result } = gapLabels([{ text: 'I' }], notation);
-    assert.equal(result, 'draw-extra-label');
-  }
-});
-
-const laterFallback = () => ({
-  ...badgeOwner(1), kind: 'fallback', drawing: {
-    row: 1, instance: 1,
-    marks: [{ witness: 'lower', role: 'participant', frame: 'circle', position: null, instance: 1, backward: false }]
-  }
-});
-
-test('a reused exact gap consumes no badge slot before a later fallback on the same node', () => {
-  const { predicate } = gapPredicate([{ text: 'I' }]);
-  const input = [gapItem('I'), laterFallback()];
-  const before = structuredClone(input);
-  const bound = bindGapItems(input, predicate);
-  assert.deepEqual(bound.failed, []);
-  const gap = bound.primitives.find(item => item.type === 'text-badge');
-  const fallback = bound.primitives.find(item => item.type === 'fallback-mark');
-  assert.equal(gap.reuseExistingNotation, true);
-  assert.equal(fallback.stackIndex, 0);
-  const clean = bindGapItems([laterFallback()], predicate).primitives.find(item => item.type === 'fallback-mark');
-  assert.equal(fallback.y, clean.y);
-  assert.deepEqual(input, before, 'reuse is derived on the bound badge, never written into the authored plan');
-});
-
-test('a changed gap annotation still consumes a real slot; callback checks each exact badge only once', () => {
-  const { predicate } = gapPredicate([{ text: 'I' }]);
-  const queries = [];
-  const item = gapItem('I');
-  item.badges.push({ nodeId: 'lower', text: 't_j', shape: 'plain' });
-  const bound = bindGapItems([item, laterFallback()], (nodeId, text) => {
-    queries.push([nodeId, text]);
-    return predicate(nodeId, text);
-  });
-  assert.deepEqual(bound.failed, []);
-  const badges = bound.primitives.filter(item => item.type === 'text-badge');
-  assert.deepEqual(queries, [['lower', 'I'], ['lower', 't_j']]);
-  assert.equal(badges[0].reuseExistingNotation, true);
-  assert.equal(badges[1].reuseExistingNotation, undefined);
-  assert.equal(badges[1].stackIndex, 0);
-  assert.equal(bound.primitives.find(item => item.type === 'fallback-mark').stackIndex, 1);
-});
-
-test('the optional reuse callback cannot suppress other badge styles and omission preserves ordinary allocation', () => {
-  const ordinary = { ...gapItem('I'), badgeStyle: 'local-judgment' };
-  const bound = bindGapItems([ordinary, laterFallback()], () => { throw Error('only gap notation may query reuse'); });
-  assert.equal(bound.primitives.find(item => item.type === 'fallback-mark').stackIndex, 1);
-  const noCallback = bindGapItems([gapItem('I'), laterFallback()]);
-  assert.equal(noCallback.primitives.find(item => item.type === 'fallback-mark').stackIndex, 1);
-  assert.equal(noCallback.primitives.find(item => item.type === 'text-badge').reuseExistingNotation, undefined);
 });
 
 test('temporary SVG text measurement is cleaned up even when layout throws', () => {

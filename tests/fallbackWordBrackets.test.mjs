@@ -14,6 +14,7 @@ import { compileRelationRenderPlan } from '../replay/relations/renderPlanCompile
 import { pathPolylines, layoutVisualFrames, prepareVisualRecord, VIEWPORTS } from './helpers/visualFrames.mjs';
 import { isUnderTriangulation } from '../replay/triangulation.ts';
 import { fixtureRecord } from './helpers/replayInvariantCorpus.mjs';
+import { withStructuralRecognition } from './helpers/structuralRecognitionSwitch.mjs';
 import { TREE_ROW_HEIGHT } from '../replay/treeSpacing.ts';
 import { coveredWordSpan } from '../replay/relations/fallbackSpans.ts';
 
@@ -207,7 +208,8 @@ const ID = 'replay-regressions/bracket-lane-current-frame.json#/analysis';
 const record = fixtureRecord(ID);
 
 test('a bracket lane hangs within one row of the words it brackets, inside the canvas', () => {
-  const frames = layoutVisualFrames(prepareVisualRecord(record), VIEWPORTS, { steps: [6] });
+  // Structure now reads this claim as an adjunction fork; the lane is what it draws without that reading.
+  const frames = withStructuralRecognition('0', () => layoutVisualFrames(prepareVisualRecord(record), VIEWPORTS, { steps: [6] }));
   assert.equal(frames.length, VIEWPORTS.length);
   for (const frame of frames) {
     const line = frame.lines.find(candidate => candidate.kind === 'connector');

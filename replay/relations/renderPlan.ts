@@ -422,7 +422,6 @@ export type PlanRealization = {
 
 export type NodeBadgeStyle =
   | 'agreement-goal'
-  | 'gap-notation'
   | 'path-status'
   | 'shared-object'
   | 'idiom-chunk'

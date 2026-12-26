@@ -246,8 +246,6 @@ export const evaluateTier2FacetRecipe = (
         ? (evidence.movement?.context || []).map(({ key }) => ({ field: 'anchors' as const, key })) : []),
       ...(['movement.path', 'movement.carrier'].includes(recipeEntry.id)
         ? (evidence.movement?.priorContextKeys || []).map(key => ({ field: 'priorAnchors' as const, key })) : []),
-      ...(recipeEntry.id === 'correspondence.alignment' ? (evidence.correspondenceRoleWitnesses ?? [])
-        .map(entry => ({ field: 'values' as const, key: entry.key, itemIndices: [0] })) : []),
       ...recipeEntry.anchors.flatMap((requirement) => {
         const entries = requirement.source === 'current'
           ? [

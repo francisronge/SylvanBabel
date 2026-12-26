@@ -393,7 +393,7 @@ export const compileDispatchedRelationRenderPlan = (
         // The badge number is the relation's authored position in its stage,
         // so it matches the panel's relation list. Names play no part.
         const instanceNumber = relationIndex + 1;
-        const drawing = fallbackDrawing(
+        const participants = fallbackDrawing(
           {
             relation: relation.relation,
             anchors: resolvedAnchors,
@@ -403,6 +403,20 @@ export const compileDispatchedRelationRenderPlan = (
           },
           instanceNumber
         );
+        /*
+         * A drawn relation already shows the participants its marks account
+         * for: an arrow has its source and landing. Only what they leave out
+         * gets a role label, and nothing links it to a drawn participant.
+         */
+        const unrecovered = anchorContext && fallbackClaim
+          ? new Map(fallbackClaim.consumedEvidence.filter(entry => entry.field === 'anchors').map(entry => [entry.key, entry.itemIndices]))
+          : undefined;
+        const drawing = unrecovered ? {
+          ...participants,
+          marks: participants.marks.filter(mark => unrecovered.has(mark.role)
+            && (unrecovered.get(mark.role)?.includes((mark.position ?? 1) - 1) ?? true)),
+          fan: null, link: null
+        } : participants;
         items.push({
           kind: 'fallback',
           relationRef: fallbackRelation,

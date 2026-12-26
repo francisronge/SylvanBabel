@@ -310,11 +310,7 @@ export function createPlaqueDrawing({
       markPreterminalLensNode(primitive.nodeId, 'idiom-chunk');
       return;
     }
-    if (primitive.badgeStyle === 'gap-notation' && primitive.reuseExistingNotation) {
-      host.attr('data-gap-notation-reuses', primitive.nodeId);
-      return;
-    }
-    const marker = appendMarker(primitive.x, primitive.y, primitive.badgeStyle === 'gap-notation', primitive.stackIndex);
+    const marker = appendMarker(primitive.x, primitive.y, false, primitive.stackIndex);
     if (primitive.shape === 'circle') {
       marker.append('circle')
         .attr('r', 9)

@@ -13,74 +13,25 @@ const forest = [
 const relation = (changes = {}) => ({ relation: 'VP-ellipsis licensing',
   anchors: { antecedentVP: 'antecedent', elidedVP: 'site', licensor: 'licensor' }, ...changes });
 const dispatch = (r, currentForest = forest) => dispatchRelationClaims({ relation: r, currentForest, stageIndex: 0, relationIndex: 0 });
-const alignments = result => result.facets.filter(facet => facet.recipe.id === 'correspondence.alignment');
 const items = r => compileRelationRenderPlan([{ statement: 'Ellipsis', stageRecord: 'Authored state',
   workspaceForest: forest, relations: [r] }]).frames[0].items;
 
-test('qualified antecedent and elided domain share the existing correspondence curve and exact ownership', () => {
-  const r = relation(), original = structuredClone(r), result = dispatch(r);
-  assert.equal(alignments(result).length, 1);
-  assert.deepEqual(alignments(result)[0].evaluation.consumedEvidence, [
-    { field: 'anchors', key: 'antecedentVP', itemIndices: [0] },
-    { field: 'anchors', key: 'elidedVP', itemIndices: [0] }
-  ]);
-  const marks = items(r), curve = marks.filter(item => item.tier2FacetId === 'correspondence.alignment');
-  assert.equal(curve.length, 1);
-  assert.deepEqual(curve[0].pairs, [{ fromNodeId: 'antecedent', toNodeId: 'site' }]);
+test('a qualified ellipsis claim fades its silent domain and leaves its other participants as context', () => {
+  const r = relation(), original = structuredClone(r), marks = items(r);
   assert(marks.some(item => item.tier2FacetId === 'ellipsis.site'));
-  assert.deepEqual(marks.find(item => item.kind === 'fallback').relationRef.anchors, { licensor: 'licensor' });
-  assert(!marks.some(item => item.kind === 'directed-path' || item.tier2FacetId === 'deletion.site'));
+  assert(!marks.some(item => ['directed-path', 'undirected-link'].includes(item.kind) || item.tier2FacetId === 'deletion.site'));
+  assert.deepEqual(marks.find(item => item.kind === 'fallback').relationRef.anchors, { antecedentVP: 'antecedent', licensor: 'licensor' });
   assert.deepEqual(r, original);
 });
 
-test('an overt identity source and explicit deleted domain retain source direction and contextual fields', () => {
-  const r = relation({ relation: 'Right-node-raising PF deletion', anchors: {
-    deletedDomain: 'site', licensingCoordination: 'licensor', overtIdentitySource: 'antecedent'
-  }, priorAnchors: { domainBeforeDeletion: 'site' }, values: { direction: 'backward deletion' } });
-  const marks = items(r), curve = marks.find(item => item.tier2FacetId === 'correspondence.alignment');
-  assert.deepEqual(curve.pairs, [{ fromNodeId: 'antecedent', toNodeId: 'site' }]);
-  assert.deepEqual(marks.find(item => item.kind === 'fallback').relationRef.values, { direction: 'backward deletion' });
-  assert.deepEqual(marks.find(item => item.kind === 'fallback').relationRef.priorAnchors, { domainBeforeDeletion: 'site' });
-});
-
-test('the correspondence does not invent silence or borrow an arbitrary relation title', () => {
+test('an ellipsis claim does not invent silence', () => {
   const overt = structuredClone(forest);
   delete overt[1].silent; delete overt[1].children[0].silent;
-  const result = dispatch(relation(), overt);
-  assert.equal(alignments(result).length, 1);
-  assert(!result.facets.some(facet => facet.recipe.id === 'ellipsis.site'));
-  for (const label of ['An authored relation', 'antecedent government', 'discussion of VP ellipsis',
-    'possible VP ellipsis licensing', 'No VP ellipsis licensing', 'VP ellipsis licensing is pending',
-    'whether VP ellipsis licensing', 'failed VP ellipsis licensing; VP ellipsis licensing'])
-    assert.equal(alignments(dispatch(relation({ relation: label }))).length, 0, label);
-  assert.equal(alignments(dispatch(relation({ relation: 'failed agreement; VP ellipsis licensing' }))).length, 1);
-  for (const outcome of ['failed', 'pending', 'unknown', 'blocked'])
-    assert.equal(alignments(dispatch(relation({ values: { outcome } }))).length, 0, outcome);
-});
-
-test('missing, repeated, competing, or list endpoints cannot manufacture an alignment', () => {
-  for (const anchors of [
-    { antecedentVP: 'antecedent', elidedVP: 'missing' },
-    { antecedentVP: 'site', elidedVP: 'site' },
-    { antecedentVP: ['antecedent', 'licensor'], elidedVP: ['site', 'secondV'] },
-    { antecedentVP: 'antecedent', elidedVP: 'site', antecedentNP: 'licensor' },
-    { antecedentVP: 'antecedent', elidedVP: 'site', deletedDomain: 'secondV' },
-    { possibleAntecedentVP: 'antecedent', elidedVP: 'site' },
-    { antecedentVP: 'antecedent', possibleElidedVP: 'site' },
-    { participant: 'antecedent', elidedVP: 'site' }
-  ]) assert.equal(alignments(dispatch(relation({ anchors }))).length, 0, JSON.stringify(anchors));
-  assert.equal(alignments(dispatch(relation(), [...forest, leaf('antecedent', 'read')])).length, 0);
-});
-
-test('already recovered exact endpoints are drawn once', () => {
-  const result = dispatch(relation({ anchors: { antecedentDomain: 'antecedent', ellipsisDomain: 'site' } }));
-  assert.equal(alignments(result).length, 1);
+  assert(!dispatch(relation(), overt).facets.some(facet => facet.recipe.id === 'ellipsis.site'));
 });
 
 test('malformed exact Tier 1 gapping is not repaired through qualified ellipsis anchors', () => {
-  const result = dispatch(relation({ relation: 'Gapping' }));
-  assert.equal(result.primaryClaim.tier, 3);
-  assert.equal(alignments(result).length, 0);
+  assert.equal(dispatch(relation({ relation: 'Gapping' })).primaryClaim.tier, 3);
 });
 
 describe('Qualified quantifier binding', () => {
@@ -202,44 +153,9 @@ describe('Relation qualified correspondence', () => {
     assert(!has({ relation: 'Quantifier-variable binding', anchors: { left: 'n2', right: 'q7' } }, 'operator-binding'));
   });
 
-  test('an antecedent and an explicitly deleted domain earn correspondence without prescribing deletion', () => {
-    for (const antecedent of ['antecedentDomain', 'antecedent']) for (const target of ['ellipsisDomain', 'deletedDomain']) {
-      const r = { relation: 'Unfamiliar', anchors: { [target]: 'q7', [antecedent]: 'n2' } };
-      assert(has(r, 'correspondence.alignment'));
-      assert(has(r, 'ellipsis.site'));
-      assert(!has({ ...r, anchors: { [target]: ['q7', 'w4'], [antecedent]: ['n2', 'w4'] } }, 'correspondence.alignment'));
-      assert(!has({ ...r, anchors: { domain: 'q7', [antecedent]: 'n2' } }, 'correspondence.alignment'));
-    }
-  });
-
-  test('pronounced and interpreted occurrence lists pair by root lineage, never array position', () => {
-    const currentForest = [{ id: 'r', label: 'CP', children: [
-      { id: 'h7', label: 'DP', lineageId: 'first' }, { id: 'h2', label: 'DP', lineageId: 'second' },
-      { id: 'k9', label: 'DP', lineageId: 'first' }, { id: 'k1', label: 'DP', lineageId: 'second' }
-    ] }];
-    const r = { relation: 'An unfamiliar name', anchors: { interpretedArguments: ['k1', 'k9'], pronouncedArguments: ['h7', 'h2'], pronunciationBranch: 'r' },
-      values: { architecture: 'Authored interpretation context.' } };
-    const input = { relation: r, currentForest, stageIndex: 0, relationIndex: 0 };
-    const d = dispatchRelationClaims(input);
-    assert.equal(d.facets.filter(f => f.recipe.id === 'correspondence.alignment').length, 2);
-    for (const key of ['interpretedArguments', 'pronouncedArguments']) {
-      assert.deepEqual(d.evidenceCoverage.fields.find(field => field.key === key).unrecoveredItemIndices, []);
-    }
-    const items = compileRelationRenderPlan([{ statement: 'State', stageRecord: 'Context', workspaceForest: currentForest, relations: [r] }]).frames[0].items;
-    assert.deepEqual(items.filter(item => item.kind === 'undirected-link').flatMap(item => item.pairs), [
-      { fromNodeId: 'h7', toNodeId: 'k9' }, { fromNodeId: 'h2', toNodeId: 'k1' }
-    ]);
-    assert(!d.facets.some(f => f.recipe.id === 'movement.path'));
-    for (const mutate of [
-      x => { delete x.currentForest[0].children[2].lineageId; },
-      x => { x.currentForest[0].children[3].lineageId = 'first'; },
-      x => { x.relation.anchors.interpretedArguments = ['k1']; },
-      x => { x.relation.anchors.interpretedArguments = ['k1', 'missing']; },
-      x => { x.relation.anchors.lfArguments = ['k9', 'k1']; }
-    ]) {
-      const copy = structuredClone(input); mutate(copy);
-      assert(!dispatchRelationClaims(copy).facets.some(f => f.recipe.id === 'correspondence.alignment'));
-    }
+  test('an antecedent and an explicitly deleted domain earn the faded site without prescribing deletion', () => {
+    for (const antecedent of ['antecedentDomain', 'antecedent']) for (const target of ['ellipsisDomain', 'deletedDomain'])
+      assert(has({ relation: 'Unfamiliar', anchors: { [target]: 'q7', [antecedent]: 'n2' } }, 'ellipsis.site'));
   });
 
   test('a named intervening participant and negative judgment earn the blocked path', () => {

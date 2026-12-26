@@ -59,9 +59,8 @@ const appendIdentityItems = (
 const positionalRoles = (recipeEntry: Tier2FacetRecipe): Set<string> | 'all' => {
   if (recipeEntry.checks.some(({ kind }) => ['native-linearization', 'native-rewrite', 'rebracketing-configuration'].includes(kind))) return 'all';
   return new Set(recipeEntry.checks.flatMap(check => check.kind === 'paired-values' ? [check.role]
-    : check.kind === 'paired-cardinality' ? [...check.roles]
-      : check.kind === 'feature-dependency' ? ['feature.target']
-        : check.kind === 'large-array' ? [check.role] : []));
+    : check.kind === 'feature-dependency' ? ['feature.target']
+      : check.kind === 'large-array' ? [check.role] : []));
 };
 
 const identityRoleBlock = (

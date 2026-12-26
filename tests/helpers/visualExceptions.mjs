@@ -78,18 +78,10 @@ export const EXCEPTIONS = [
     'plaque(3:1 clauseType: declarative personal infinitive)@infinitivalC', { desktop: { '27-42': 1.2 }, 'desktop-large': { '27-42': 1.2 } }),
   x(PLAQUE_CROWDED, 'replay-regressions/reviewed-construction.json#/cases/2', 'mark-distance', 'plaque',
     'plaque(0:1 theta theme)@vRestored', { desktop: { '10-13': 1.12 }, 'desktop-large': { '10-13': 1.12 } }),
-  x(PLAQUE_CROWDED + ' ' + LANDING_ROOM, 'replay-regressions/shared-landing-source.json#', 'mark-distance', 'plaque',
-    'plaque(0:0 theta Agent/Theme)@buyV', { desktop: { '26-33': 1.22, '34-46': 1.19 }, 'desktop-large': { '26-33': 1.22, '34-46': 1.19 } },
-    LANDING_ROOM_APPROVAL('Frames 26-33 are main\'s entry, unchanged and listed for the reason given; this answer covers only frames 34-46, '
-      + 'though an approval names the whole entry. ' + LANDING_ROOM_NOTE,
-      { desktop: { '26-33': 1.22, '34-46': 1.19 }, 'desktop-large': { '26-33': 1.22, '34-46': 1.19 } })),
   x(PLAQUE_CROWDED + ' ' + WIDER_THETA_LABEL + ' ' + LANDING_ROOM, 'replay-regressions/shared-landing-source.json#', 'mark-distance', 'plaque',
     'plaque(0:3 theta Agent/propositional Content)@sayV', { desktop: { '29-46': 1.77 }, 'desktop-large': { '29-46': 1.77 } },
     LANDING_ROOM_APPROVAL('Accepted 29 Oct at 1.67 (frames 29-33) and 1.65 (frames 34-46): ' + WIDER_THETA_NOTE + '. Then at 1.77 (frames 29-46): '
       + LANDING_ROOM_NOTE, { desktop: { '29-46': 1.77 }, 'desktop-large': { '29-46': 1.77 } })),
-  x(PLAQUE_CROWDED + ' ' + LANDING_ROOM, 'replay-regressions/shared-landing-source.json#', 'mark-distance', 'plaque',
-    'plaque(0:6 tense: past)@buyV', { desktop: { '32-46': 1.22 }, 'desktop-large': { '32-46': 1.22 } },
-    LANDING_ROOM_APPROVAL(LANDING_ROOM_NOTE, { desktop: { '32-46': 1.22 }, 'desktop-large': { '32-46': 1.22 } })),
   x(PLAQUE_CROWDED, 'replay-regressions/sol-spanish-qr.json#/analyses/0', 'mark-distance', 'plaque',
     'plaque(0:0 theta Agent/Theme)@v', { desktop: { '31-33': 1.19 }, 'desktop-large': { '31-33': 1.19 } }),
   // Head movement first (3 Nov) keeps this plaque far for one more frame.
@@ -118,10 +110,6 @@ export const EXCEPTIONS = [
       accepts: { desktop: { '43-57': 1.21 }, 'desktop-large': { '43-57': 1.21 } } }),
   x(PLAQUE_CROWDED, 'replay-regressions/workspace-source-continuity.json#/cases/2', 'mark-distance', 'plaque',
     'plaque(1:1 theta Agent)@v', { desktop: { '33-39': 1.27, '40-43': 1.28 }, 'desktop-large': { '33-39': 1.27, '40-43': 1.28 } }),
-  x(PLAQUE_CROWDED, 'replay-regressions/visual-human-catalog.json#/cases/6/analyses/0', 'mark-distance', 'plaque',
-    'plaque(0:1 theta experiencer)@relativeLightVerb', { desktop: { '11-34': 1.23 }, 'desktop-large': { '11-34': 1.23 } }),
-  x(PLAQUE_CROWDED, 'replay-regressions/waiting-root-continuity.json#', 'mark-distance', 'plaque',
-    'plaque(0:1 theta experiencer)@relativeLightVerb', { desktop: { '11-34': 1.23 }, 'desktop-large': { '11-34': 1.23 } }),
   // The same finding, with the same measure, occurs on origin/main for the saved
   // analysis this fixture case copies (night3 33-grc-article.r2); only its frame numbers moved.
   x(PLAQUE_CROWDED, 'replay-regressions/compound-movement-roles.json#/cases/1', 'mark-distance', 'plaque',

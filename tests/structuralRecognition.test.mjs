@@ -27,9 +27,10 @@ const adjoined = [node('vp2', 'VP', [host(), adverb()])];
 const beforeAdjunction = [host(), adverb()];
 
 test('the safe rules apply unless switched off, and the switch is read in one place', () => {
-  // The fork is measured safe but stays off: structure cannot tell an adjunct from a scope domain.
-  const defaults = ['identity.shared-lineage', 'plaque.single-host'];
-  assert.ok(defaults.every(rule => SAFE_STRUCTURAL_RULES.includes(rule)));
+  // The name-free fork is measured safe but stays off: structure cannot tell an adjunct from a scope domain.
+  // `fork.modifier` needs the claim to name its modifier.
+  const defaults = ['identity.shared-lineage', 'plaque.single-host', 'fork.modifier', 'ellipsis.silenced-site'];
+  assert.ok(!defaults.includes('fork.two-segment') && SAFE_STRUCTURAL_RULES.includes('fork.two-segment'));
   assert.deepEqual(withStructuralRecognition(undefined, () => [...structuralRecognitionRules()]), defaults);
   assert.equal(withStructuralRecognition('0', () => structuralRecognitionRules().size), 0);
   assert.deepEqual(withStructuralRecognition('1', () => [...structuralRecognitionRules()]), defaults);

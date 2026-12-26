@@ -2,7 +2,6 @@ import type { DerivationStageRelation } from '../../types.ts';
 import { recoverAssignmentContinuity, type AssignmentContext } from './assignmentContinuity.ts';
 import { recoverCompoundAssignments } from './compoundAssignments.ts';
 import {
-  recoverEllipsisCorrespondence,
   recoverNamedEllipsisSite
 } from './correspondenceEvidence.ts';
 import {
@@ -15,7 +14,6 @@ import { recoverExplicitCoreference, recoverNamedBinding } from './explicitCoref
 import { recoverNamedFeatureLicensing } from './featureLicensingEvidence.ts';
 import { recoverFocusAssociation } from './focusAssociationEvidence.ts';
 import { recoverInterpretedOperatorBinding } from './interpretedBindingEvidence.ts';
-import { recoverInterpretiveCorrespondence } from './interpretiveCorrespondence.ts';
 import { recoverModifierAttachment } from './modifierEvidence.ts';
 import { completeOccurrenceGroups, recoverOccurrenceGroups } from './occurrenceGroups.ts';
 import { recoverPFRewrite } from './pfRewrite.ts';
@@ -63,8 +61,6 @@ export function recoverRelationScopes(
   return [
     ...movements,
     ...occurrences,
-    ...recoverInterpretiveCorrespondence(evidence),
-    ...recoverEllipsisCorrespondence(evidence),
     ...recoverNamedEllipsisSite(evidence),
     ...recoverPredication(evidence),
     ...recoverPhaseEdge(evidence),

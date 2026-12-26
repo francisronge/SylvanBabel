@@ -104,8 +104,6 @@ export const evaluateStructuralCheck = (
       return nodeContainsAny(currentIndex, ids(check.containerRole), ids(check.memberRole));
     case 'contains-authored-silent':
       return hasAuthoredSilent(currentIndex, ids(check.role));
-    case 'authored-trace-or-gap':
-      return isAuthoredTraceOrGap(currentIndex, ids(check.role));
     case 'gap-or-silent-copy':
       return ids(check.role).every(id => isAuthoredTraceOrGap(currentIndex, [id])
         || currentIndex.nodes.get(id)?.length === 1 && currentIndex.nodes.get(id)![0].silent === true
@@ -134,8 +132,6 @@ export const evaluateStructuralCheck = (
     }
     case 'prior-source-consistency':
       return anchorIds(evidence, check.role, 'prior').every(id => ids(check.role).includes(id));
-    case 'paired-cardinality':
-      return ids(check.roles[0]).length === ids(check.roles[1]).length;
     case 'paired-values': {
       const detail = pairedLiteralsDetail(evidence, check.role, check.value);
       if (detail.status === 'unequal' || detail.status === 'ambiguous') return unpairedReason(check.role, check.value, detail.status);

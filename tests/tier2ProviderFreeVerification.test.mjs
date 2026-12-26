@@ -455,7 +455,7 @@ test('cross-family combinations preserve claims or expose a specific ambiguity w
   // six with an unqualified negative outcome that cannot assert coreference.
   // Control's optional index and Phase's optional edge now share fields with
   // eight other fixtures; those pairs are excluded by the field-disjoint rule.
-  assert.deepEqual(counts, { complete: 1177, competingRoles: 38, competingStages: 1, unownedOutcome: 6, includedByLargerDrawing: 1 });
+  assert.deepEqual(counts, { complete: 1055, competingRoles: 37, competingStages: 1, unownedOutcome: 6, includedByLargerDrawing: 1 });
 });
 
 test('repeated occurrence IDs remain invalid even when a relation explicitly claims sharing', () => {

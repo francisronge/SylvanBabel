@@ -1,3 +1,4 @@
+import { CASE_PLAQUE_FOOT, prepareCasePlaqueRows } from './plaqueTextLayout.ts';
 import {
   planItemRelationRefs,
   planItemsShareAuthoredStage,
@@ -164,6 +165,20 @@ export function presentCaseRows<Row extends { ownerIndices: number[] }>(items: r
   };
   const present = rows.filter(row => !row.ownerIndices.every(index => superseded(items[index])));
   return present.length ? present : [...rows];
+}
+
+/** The size and rows of a Case plaque's shell at one step. It ends at the last row whose
+ * relation has played: rows still to come keep their pocket, but never show as an empty
+ * half. Its width is the present rows' own, so the Case arrow stays put as rows arrive. */
+export function caseShellLayout<Row extends { label: string; value: string; ownerIndices: number[] }>(items: readonly RelationPlanItem[], rows: readonly Row[],
+  stageIndex: number, played: ReadonlySet<number> | null) {
+  const present = presentCaseRows(items, rows, stageIndex, played);
+  const layout = prepareCasePlaqueRows(present);
+  const reached = (row: Row) => !played || row.ownerIndices.some(index => planItemRelationRefs(items[index])
+    .some(ref => ref.stageIndex < stageIndex || ref.stageIndex === stageIndex && played.has(ref.relationIndex)));
+  const last = present.reduce((found, row, index) => reached(row) ? index : found, -1);
+  return last < 0 || last === present.length - 1 ? { ...layout, present }
+    : { width: layout.width, height: layout.rows[last].bottom + CASE_PLAQUE_FOOT, rows: layout.rows.slice(0, last + 1), present: present.slice(0, last + 1) };
 }
 
 export function featurePlaqueAssignment(items: RelationPlanItem[], plaqueIndex: number): number | undefined {

@@ -198,10 +198,6 @@ for (const [name, mutate] of [
 });
 
 for (const [name, mutate] of [
-  ['unrelated clause source', input => {
-    input.currentForest.push({ id: 'competitor', label: 'CP', lineageId: 'other-clause' });
-    input.relation.anchors.sourceClause = 'competitor';
-  }],
   ['another source occurrence in the moving lineage', input => {
     input.currentForest.push({ id: 'competitor', label: 'CP', lineageId: 'subject-chain' });
     input.relation.anchors.sourceClause = 'competitor';
@@ -210,8 +206,6 @@ for (const [name, mutate] of [
     for (const forest of [input.priorForest, input.currentForest]) find(forest, 'embedded').lineageId = 'subject-chain';
     input.relation.priorAnchors.source = 'subject';
   }],
-  ['contradictory source occurrence role on the containing clause', input => { input.relation.anchors.sourceOccurrence = 'embedded'; }],
-  ['contradictory prior source occurrence role on the clause', input => { input.relation.priorAnchors.sourceOccurrence = 'embedded'; }],
   ['unproved prior source slot', input => { find(input.currentForest, 'embedded').children.reverse(); }],
   ['ambiguous prior source ID', input => { input.priorForest.push(structuredClone(find(input.priorForest, 'subject'))); }],
   ['ambiguous current trace ID', input => { input.currentForest.push(structuredClone(find(input.currentForest, 'trace'))); }]
@@ -219,6 +213,21 @@ for (const [name, mutate] of [
   const input = raisingExample(); mutate(input);
   assert.equal(recover(input).movement, undefined);
   assert.equal(hasTrajectory(input), false);
+});
+
+// The words name a contradictory source, so they prove nothing; the two stages still do.
+for (const [name, mutate] of [
+  ['unrelated clause source', input => {
+    input.currentForest.push({ id: 'competitor', label: 'CP', lineageId: 'other-clause' });
+    input.relation.anchors.sourceClause = 'competitor';
+  }],
+  ['contradictory source occurrence role on the containing clause', input => { input.relation.anchors.sourceOccurrence = 'embedded'; }],
+  ['contradictory prior source occurrence role on the clause', input => { input.relation.priorAnchors.sourceOccurrence = 'embedded'; }]
+]) test(`the stage difference proves the movement whose words contradict each other: ${name}`, () => {
+  const input = raisingExample(); mutate(input);
+  assert.equal(recover(input).movement, undefined);
+  assert.deepEqual(prepare(input).relationRenderPlan.frames.at(-1).items.filter(item => item.kind === 'trajectory')
+    .map(item => [item.sourceNodeId, item.targetNodeId]), [['trace', 'subject']]);
 });
 
 test('containing source and target clauses alone do not assert movement or a movement failure', () => {
@@ -283,44 +292,6 @@ test('the island verdict follows the completed attempted movement without owning
     && link.sourceNodeId === 'cpTrace' && link.targetNodeId === 'whNP').length, 1);
   assert.ok(verdict.replayRelationLinks.some(link => link.authoredRelationKey === '1:1'
     && link.sourceNodeId === 'cpTrace' && link.targetNodeId === 'whNP'));
-});
-
-const saved = JSON.parse(fs.readFileSync(new URL('../fixtures/movement/clause-context.json', import.meta.url)))
-  .cases.find(record => record.name === 'archive-english-raising-xbar-astra-0');
-const isMiaGap = item => item.badgeStyle === 'gap-notation'
-  && item.badges.some(badge => badge.nodeId === 'miaTrace');
-const gapItems = plan => plan.frames[1].items.filter(isMiaGap);
-const gapFacet = dispatch => dispatch.facets.find(facet => facet.recipe.id === 'gap.notation');
-
-test('unproved prior clause context cannot split an identical current gap drawing', () => {
-  const stages = structuredClone(saved.derivationStages), original = structuredClone(stages);
-  const dispatches = dispatchStageRelations(stages), movement = dispatches[1][0];
-  assert.deepEqual(movement.evidence.priorAnchors['movement.landing'], []);
-  assert(movement.claims.some(claim => claim.tier === 3 && claim.consumedEvidence.some(ref =>
-    ref.field === 'priorAnchors' && ref.key === 'targetClause')));
-  assert.deepEqual(gapFacet(movement).outputIdentities, gapFacet(dispatches[1][3]).outputIdentities);
-
-  const plan = compileRelationRenderPlan(stages), gaps = gapItems(plan);
-  assert.equal(gaps.length, 1);
-  assert.deepEqual(planItemRelationRefs(gaps[0]).map(ref => ref.relationIndex), [0, 3]);
-  for (const relationIndex of [0, 1, 2, 3]) {
-    const played = new Set(Array.from({ length: relationIndex + 1 }, (_, index) => index));
-    assert.equal(visiblePlanFrameItems(plan, 1, played, relationIndex).filter(isMiaGap).length, 1);
-  }
-  assert.deepEqual(stages, original);
-});
-
-test('an exact proved prior landing keeps its temporal ownership and distinct output identity', () => {
-  const stages = structuredClone(saved.derivationStages);
-  delete stages[1].relations[0].priorAnchors.targetClause;
-  stages[1].relations[0].priorAnchors.landing = 'miaNP';
-  const original = structuredClone(stages), dispatches = dispatchStageRelations(stages), movement = dispatches[1][0];
-  assert.deepEqual(movement.evidence.priorAnchors['movement.landing'], ['miaNP']);
-  assert(movement.facets.find(facet => facet.recipe.id === 'movement.path').evaluation.consumedEvidence.some(ref =>
-    ref.field === 'priorAnchors' && ref.key === 'landing'));
-  assert.notDeepEqual(gapFacet(movement).outputIdentities, gapFacet(dispatches[1][3]).outputIdentities);
-  assert.equal(gapItems(compileRelationRenderPlan(stages)).length, 2);
-  assert.deepEqual(stages, original);
 });
 
 test('a proved prior moved occurrence retains ownership when it names the preceding source', () => {

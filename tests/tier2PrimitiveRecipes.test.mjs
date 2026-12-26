@@ -158,31 +158,6 @@ test('movement geometry is selected from structure, not a relation name', () => 
   assert.deepEqual(crossWorkspace.outputs, ['Cross-workspace crest']);
 });
 
-test('gap notation requires an authored trace or gap', () => {
-  const trace = evaluateTier2FacetRecipe(facet('gap.notation'), evidence({
-    currentAnchors: { gap: ['trace'] },
-    currentForest: [node('dp', 'DP', [{ id: 'trace', label: 't2', silent: true }])]
-  }));
-  assert.equal(trace.complete, true);
-  assert.deepEqual(trace.outputs, ['Gap label']);
-
-  const overt = evaluateTier2FacetRecipe(facet('gap.notation'), evidence({
-    currentAnchors: { gap: ['overt'] },
-    currentForest: [node('dp', 'DP', [leaf('overt', 'book')])]
-  }));
-  assert.equal(overt.complete, false);
-  assert.deepEqual(overt.outputs, []);
-});
-
-test('contract-conformant silent traces need no word field', () => {
-  const result = evaluateTier2FacetRecipe(facet('gap.notation'), evidence({
-    currentAnchors: { gap: ['trace'] },
-    currentForest: [{ id: 'trace', label: 'gap', silent: true }]
-  }));
-  assert.equal(result.complete, true);
-  assert.deepEqual(result.outputs, ['Gap label']);
-});
-
 test('ghosting requires authored silence and deletion timing requires a real stage change', () => {
   const currentSite = node('site', 'VP', [
     { id: 'verb', label: 'read', silent: true, lineageId: 'verb-lineage', children: [] }

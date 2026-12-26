@@ -114,7 +114,6 @@ export function refineRelationGeometry({
     const {
       refineAcrossTheBoardPaths,
       refinePhaseArc,
-      refineBlockedExtractionPath,
       refineParasiticGapPath,
       refinePhillipsPathNode,
       refinePhillipsBlockedEdge,
@@ -127,7 +126,6 @@ export function refineRelationGeometry({
     } = createTrajectoryRefinements({
       measuredShellRect,
       measuredTerminalSubtreesRect,
-      measuredSubtreeRect,
       measuredTrajectoryShellRect,
       measuredTrajectoryTerminalRect,
       g,
@@ -157,7 +155,6 @@ export function refineRelationGeometry({
     g.selectAll<SVGGElement, unknown>('.vr-item[data-qr-pronounced]').each(refineQuantifierRaising);
     g.selectAll<SVGGElement, unknown>('.babel-gapping-alignment-layer').each(refineGappingAlignment);
     g.selectAll<SVGGElement, unknown>('.babel-pf-relation-layer').each(renderPfRealizationPlate);
-    g.selectAll<SVGPathElement, unknown>('.babel-blocked-extraction-path').each(refineBlockedExtractionPath);
 
     const fittedSvgNode = svg.node();
     if (fittedSvgNode) {

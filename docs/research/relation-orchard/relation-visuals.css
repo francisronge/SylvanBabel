@@ -253,17 +253,6 @@
   stroke-linejoin: round;
   filter: drop-shadow(0 0 4px rgba(16, 185, 129, 0.3));
 }
-.babel-blocked-extraction-path {
-  fill: none;
-  stroke: rgba(110, 231, 183, 0.92);
-  stroke-width: 4.2px;
-  stroke-linecap: round;
-  filter: drop-shadow(0 0 4px rgba(52, 211, 153, 0.3));
-}
-.babel-blocked-extraction-marker path {
-  fill: rgba(110, 231, 183, 0.96);
-  stroke: none;
-}
 .babel-analysis-verdict-label,
 .babel-analysis-judgment {
   fill: var(--babel-relation-ink);
@@ -1125,7 +1114,6 @@ svg :is(
   .babel-pg-copy-ring,
   .babel-pg-blocked-edge,
   .babel-native-branch-overlay,
-  .babel-blocked-extraction-path,
   .babel-idiom-chunk-underline,
   .babel-idiom-domain-bracket,
   .babel-lf-domain,
@@ -1152,7 +1140,6 @@ svg :is(
 }
 svg :is(
   .babel-carrier-arrowhead,
-  .babel-blocked-extraction-marker path,
   .babel-transfer-access-origin,
   .babel-accord-arrowhead,
   .babel-f-projection-arrowhead

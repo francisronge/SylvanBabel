@@ -44,8 +44,8 @@ import {
 } from './relations/plaquePlacement.ts';
 import { foreseenPocketBlocker, newPocketBlocker, ownOccupant, ownRoutesChanged, returnsWithinReach, type AheadStep, type HeldPocket,
   type PocketOccupant } from './relations/pocketHold.ts';
-import { prepareCasePlaqueRows, type PlaqueTextMeasure } from './relations/plaqueTextLayout.ts';
-import { caseFeatureComposition, presentCaseRows } from './relations/featureComposition.ts';
+import type { PlaqueTextMeasure } from './relations/plaqueTextLayout.ts';
+import { caseFeatureComposition, caseShellLayout } from './relations/featureComposition.ts';
 import {
   isPlanItemRevealed,
   planItemDependencyNodeIds,
@@ -57,7 +57,6 @@ import {
 import { cloneSyntaxTree } from './syntaxForest.ts';
 import { indexHierarchyNodesByIdAndAliases, isSyntheticWorkspaceRootNode } from './replayCanvas.ts';
 import { isUnderTriangulation, markTriangulatedNodes } from './triangulation.ts';
-import { isOwnNodeNotation } from './replaySurfaceNotation.ts';
 import {
   LEAF_INK_EXTENT_Y, PLAQUE_FIT_MARGIN, RELATION_BINDING_METRICS, RELATION_LANES_BELOW_DEEPEST_NODE, TRAJECTORY_ROUTES
 } from './rendererMetrics.ts';
@@ -850,15 +849,15 @@ export function buildReplayPlaqueSchedule(input: StageLayoutInput, coordinates?:
   });
   const collectionSpaces = new WeakMap<object, ReturnType<typeof prepareCollectionPlaqueSpace>>();
   /** `placement` of the Case plaque `index` once its stage has played `played`: when
-   * rows leave it, its shell, Case row and collector rows fit the rows that remain, in
-   * its pocket, as the painter draws them (caseFeatureDrawing.ts); allocation still
+   * rows leave it or have yet to come, its shell, Case row and collector rows fit the rows
+   * it shows, in its pocket, as the painter draws them (caseFeatureDrawing.ts); allocation still
    * reserves the stage's largest shell. Any other plaque's placement is unchanged. */
   const presentShell = (phaseIndex: number, index: number, placement: PlaquePlacement, played: ReadonlySet<number>): PlaquePlacement => {
     const items = phases[phaseIndex].items, composition = requestsByIndex(phaseIndex).get(index)?.caseAssignment && caseFeatureComposition(items, index);
     if (!composition) return placement;
-    const present = presentCaseRows(items, composition.rows, phases[phaseIndex].stageIndex, played);
+    const drawn = caseShellLayout(items, composition.rows, phases[phaseIndex].stageIndex, played), { present } = drawn;
     if (present.length === composition.rows.length) return placement;
-    const drawn = prepareCasePlaqueRows(present), rowY = (owner: number | undefined) => {
+    const rowY = (owner: number | undefined) => {
       const row = owner === undefined ? -1 : present.findIndex(candidate => candidate.ownerIndices.includes(owner));
       return row < 0 ? undefined : drawn.rows[row].y;
     };
@@ -1199,7 +1198,7 @@ export function buildReplayPlaqueSchedule(input: StageLayoutInput, coordinates?:
       if (kept) { layout.set(index, kept); held.add(index); chosen.add(index); current = undefined; }
     }
     if (chosen.size) keepAgain?.();
-    // When rows leave a Case plaque, its shell fits the rows that remain at that step,
+    // When rows leave a Case plaque or have yet to come, its shell fits the rows it shows,
     // in its pocket (presentShell).
     for (const [index, placement] of layout) {
       const shell = presentShell(phaseIndex, index, placement, playedNow);
@@ -1716,7 +1715,7 @@ export type StageCameraFit = { bounds: OverlayBounds | null; containment: Overla
 /** The marks whose painted extent is known before they are drawn. Every other mark
  * is measured from the drawn tree, so a stage that has one keeps its ordinary fit. */
 const MEASURED_MARKS: ReadonlySet<string> = new Set(['trajectory', 'fallback', 'coindex',
-  'node-plaque/theta-grid', 'node-plaque/feature', 'node-plaque/realization', 'node-badges/theta-role', 'node-badges/gap-notation',
+  'node-plaque/theta-grid', 'node-plaque/feature', 'node-plaque/realization', 'node-badges/theta-role',
   'directed-path/case-assignment', 'directed-path/case-agree',
   'undirected-link/pair-merge', 'undirected-link/predication', 'undirected-link/feature-sharing']);
 const isMeasuredMark = (item: RelationPlanItem) => MEASURED_MARKS.has(item.kind === 'node-plaque' ? `${item.kind}/${item.plaqueStyle}`
@@ -1839,8 +1838,7 @@ function measureStageCameraBounds({ steps, stageIndex, completedCanvas, plan, wi
       trajectoryCeilingY: (d3.min(fitNodes, node => node.y) ?? 0) - TRAJECTORY_ROUTES.ceilingAboveTopNode,
       trajectoryFloorY: maxY + RELATION_LANES_BELOW_DEEPEST_NODE.trajectoryFloor,
       connectorBaselineY: maxY + RELATION_LANES_BELOW_DEEPEST_NODE.connectorBaseline,
-      railBaseY: maxY + RELATION_LANES_BELOW_DEEPEST_NODE.railBase, direction,
-      hasExistingGapNotation: (id, text) => isOwnNodeNotation(byId.get(id)?.data, text)
+      railBaseY: maxY + RELATION_LANES_BELOW_DEEPEST_NODE.railBase, direction
     });
     if (picture) {
       for (const primitive of bound.primitives) {

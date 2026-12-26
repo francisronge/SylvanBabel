@@ -67,7 +67,7 @@ test('ParasiticGap owns exactly one ordinary movement path from real gap to fill
   });
   assert.equal(items.some((item) => item.kind === 'coindex'), false);
   assert.equal(
-    items.some((item) => item.kind === 'node-badges' && item.badgeStyle === 'gap-notation'),
+    items.some((item) => item.kind === 'node-badges'),
     false,
     'the reusable copy fork, not a pg subscript, is the generic relation mark'
   );
@@ -82,7 +82,7 @@ test('ParasiticGap gap-only authorship adds no pg label of its own and falls bac
   ]);
   const items = plan.frames[0].items;
   const gapBadges = items
-    .filter((item) => item.kind === 'node-badges' && item.badgeStyle === 'gap-notation')
+    .filter((item) => item.kind === 'node-badges')
     .flatMap((item) => item.badges);
 
   assert.deepEqual(plan.unregistered, []);
@@ -123,7 +123,7 @@ test('ParasiticGap paths-only authorship compiles path status without movement o
   });
   assert.equal(items.some((item) => item.kind === 'trajectory'), false);
   assert.equal(
-    items.some((item) => item.kind === 'node-badges' && item.badgeStyle === 'gap-notation'),
+    items.some((item) => item.kind === 'node-badges'),
     false
   );
   assert.equal(items.some((item) => item.kind === 'fallback'), false);
@@ -182,7 +182,7 @@ test('AbarMove plus gap-only ParasiticGap keeps the movement and adds no pg labe
   const items = plan.frames[0].items;
   const trajectories = items.filter((item) => item.kind === 'trajectory');
   const gapBadges = items
-    .filter((item) => item.kind === 'node-badges' && item.badgeStyle === 'gap-notation')
+    .filter((item) => item.kind === 'node-badges')
     .flatMap((item) => item.badges);
 
   assert.deepEqual(plan.unregistered, []);
@@ -223,7 +223,7 @@ test('a failed ParasiticGap movement facet does not abort valid gap and path fac
   assert.equal(items.some((item) => item.kind === 'trajectory'), false);
   assert.equal(items.some((item) => item.kind === 'path-status'), true);
   assert.equal(
-    items.some((item) => item.kind === 'node-badges' && item.badgeStyle === 'gap-notation'),
+    items.some((item) => item.kind === 'node-badges'),
     false,
     'Babel adds no pg label of its own'
   );
