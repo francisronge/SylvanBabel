@@ -1120,9 +1120,11 @@ recenter the tree's internal coordinates.
 The Replay panel stands in the lower left, where a right-branching tree leaves
 its own space empty, so that finished drawing also uses the corner beside the
 panel when this draws it at least a tenth larger, up to words about 20 px tall,
-or when the ordinary fit leaves a mark behind the panel. No painted mark may
-stand behind the panel, and the drawing moves off centre only as far as the
-panel requires. Playback before it, phones and stages with a mark measured only
+or when the ordinary fit leaves a mark behind the panel. It stays centred between
+the canvas's sides: a tree that would have to move sideways to clear the panel
+keeps its ordinary fit above it (Francis, 27 Dec 2026: "WE AGREED THAT WE CAN USE
+THE CORNERS, BUT NOT THAT IT SHOULD NOT BE CENTERED"). No painted mark may stand
+behind the panel. Playback before it, phones and stages with a mark measured only
 from the drawn tree (any outside `MEASURED_MARKS`) keep the space above the
 Replay panel (`besidePanelFit`).
 Forward playback also retains an already fitting view when a new stage could
