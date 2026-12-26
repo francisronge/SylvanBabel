@@ -529,8 +529,7 @@ export function createShapeDrawing({
           const heads = group.flatMap(({ nodeId, wordAt }) => head(wordAt) ?? head(nodeId) ?? []);
           if (heads.length !== group.length) return;
           layer.append('path').attr('class', `babel-head-link babel-${linkStyle === 'verbal-inflection' ? 'inflection-path' : linkStyle}`)
-            .attr('d', headLinkShape(linkStyle, heads, measuredTreeLabelRects()).d).attr('opacity', opacity)
-            .attr('marker-end', primitive.arrowhead ? `url(#babel-agree-arrow-${activeDerivationFrameIndex})` : null);
+            .attr('d', headLinkShape(linkStyle, heads, measuredTreeLabelRects()).d).attr('opacity', opacity);
         });
       });
       return;

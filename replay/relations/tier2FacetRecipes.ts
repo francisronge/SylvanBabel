@@ -317,18 +317,6 @@ export const TIER2_FACET_RECIPES: readonly Tier2FacetRecipe[] = [
     checks: [{ kind: 'distinct', roles: ['selection.head', 'selection.selected'] }],
     outputs: [output('Selection feature')]
   }),
-  recipe('government', {
-    anchors: [current('government.source', 1, 1), current('government.target', 1, 1)],
-    values: [],
-    checks: [{ kind: 'distinct', roles: ['government.source', 'government.target'] }],
-    outputs: [output('Government arrow')]
-  }),
-  recipe('conditioned-form', {
-    anchors: [current('conditioned.form', 1, 1), current('conditioned.context', 1, 1)],
-    values: [],
-    checks: [{ kind: 'distinct', roles: ['conditioned.form', 'conditioned.context'] }],
-    outputs: [output('Conditioning arrow')]
-  }),
   recipe('word-building', {
     anchors: [current('word.host', 1, 1), current('word.dependents', 1)],
     values: [],

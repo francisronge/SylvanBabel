@@ -1,11 +1,9 @@
 import type { Point, Rect } from './overlayGeometry.ts';
-import { cubicIntersectsRect, type Cubic } from './curveClearance.ts';
-import { sampleCubic } from './markGeometry.ts';
 import type { RelationPlanItem, UndirectedLinkPlanItem, UndirectedLinkStyle } from './renderPlan.ts';
 import { verbalInflectionCurve, type InflectedHead, type InflectionCurve } from './verbalInflectionGeometry.ts';
 
 /** The links drawn from one head's word to another's, routed clear of the tree's words. */
-export const HEAD_LINKS = ['verbal-inflection', 'government', 'conditioned-form', 'word-building'] as const satisfies readonly UndirectedLinkStyle[];
+export const HEAD_LINKS = ['verbal-inflection', 'word-building'] as const satisfies readonly UndirectedLinkStyle[];
 export type HeadLinkStyle = typeof HEAD_LINKS[number];
 export const isHeadLinkStyle = (style: string): style is HeadLinkStyle => (HEAD_LINKS as readonly string[]).includes(style);
 export const isHeadLink = (item: RelationPlanItem): item is UndirectedLinkPlanItem & { linkStyle: HeadLinkStyle } =>
@@ -24,20 +22,6 @@ const centre = (rect: Rect) => rect.x + rect.width / 2;
 const bottom = (rect: Rect) => rect.y + rect.height;
 const at = ({ x, y }: Point) => `${x.toFixed(1)},${y.toFixed(1)}`;
 const same = (a: Rect, b: Rect) => Math.abs(centre(a) - centre(b)) < 2 && Math.abs(bottom(a) - bottom(b)) < 12;
-
-/** A form and its conditioner: an arrow under the words (Toosarvandani 2016: (16)). */
-function conditioningArc(form: Rect, context: Rect, labels: readonly Rect[]): InflectionCurve {
-  const obstacles = labels.filter(label => !same(label, form) && !same(label, context));
-  const start = { x: centre(form), y: bottom(form) + GAP }, end = { x: centre(context), y: bottom(context) + GAP };
-  const floor = Math.max(start.y, end.y);
-  const curves = [70, 110, 170, 250, 350, 480].map((depth): Cubic => ({ source: start, control1: { x: start.x, y: floor + depth },
-    control2: { x: end.x, y: floor + depth }, target: end }));
-  const crossed = (curve: Cubic) => obstacles.filter(label => cubicIntersectsRect(curve, label, 8)).length;
-  const curve = curves.map((candidate, order) => ({ candidate, order, crossed: crossed(candidate) }))
-    .sort((a, b) => a.crossed - b.crossed || a.order - b.order)[0].candidate;
-  return { d: `M ${at(curve.source)} C ${at(curve.control1)} ${at(curve.control2)} ${at(curve.target)}`,
-    points: sampleCubic(curve.source, curve.control1, curve.control2, curve.target, 40) };
-}
 
 /** Words that join into one: a square bracket with a drop from each (Yuan 2018: (8)). Where another
  * word stands straight below one, its drop leaves from the word's side and runs down clear of both. */
@@ -74,7 +58,5 @@ function wordBracket(words: readonly Rect[], labels: readonly Rect[]): Inflectio
 
 export function headLinkShape(style: HeadLinkStyle, heads: readonly InflectedHead[], labels: readonly Rect[]): InflectionCurve {
   const words = heads.map(head => head.word ?? head.label);
-  return style === 'word-building' ? wordBracket(words, labels)
-    : style === 'conditioned-form' ? conditioningArc(words[0], words[1], labels)
-      : verbalInflectionCurve(heads[0], heads[1], labels);
+  return style === 'word-building' ? wordBracket(words, labels) : verbalInflectionCurve(heads[0], heads[1], labels);
 }

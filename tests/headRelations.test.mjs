@@ -59,22 +59,22 @@ describe('A head and the sister it selects', () => {
   });
 });
 
-test('government, a conditioned form and joined words are each drawn from exactly the heads the claim names', () => {
-  for (const [relation, style, pairs] of [
-    [claim('Head government', { governor: 'read', trace: 'copy' }), 'government', [['read', 'copy']]],
-    [claim('Contextual allomorphy', { target: 'it', trigger: 'read' }), 'conditioned-form', [['it', 'read']]],
-    [claim('Encliticization', { host: 'she', clitic: 't' }), 'word-building', [['she', 't']]]
-  ]) {
-    const [link, ...rest] = items(relation);
-    assert.deepEqual(rest, [], relation.relation);
-    assert.equal(link.linkStyle, style);
-    assert.equal(link.label, undefined, 'no words are written on the tree');
-    assert.deepEqual(link.pairs.map(pair => [pair.fromNodeId, pair.toNodeId]), pairs);
-    for (const name of [`No ${relation.relation}`, `Possible ${relation.relation}`])
-      assert.deepEqual(facets({ ...relation, relation: name }), [], name);
-  }
+test('joined words are drawn from exactly the heads the claim names', () => {
+  const relation = claim('Encliticization', { host: 'she', clitic: 't' });
+  const [link, ...rest] = items(relation);
+  assert.deepEqual(rest, []);
+  assert.equal(link.linkStyle, 'word-building');
+  assert.equal(link.label, undefined, 'no words are written on the tree');
+  assert.deepEqual(link.pairs.map(pair => [pair.fromNodeId, pair.toNodeId]), [['she', 't']]);
+  for (const name of ['No encliticization', 'Possible encliticization'])
+    assert.deepEqual(facets({ ...relation, relation: name }), [], name);
   assert(!facets(claim('Encliticization', { host: 'copy', clitic: 't' })).includes('word-building'), 'a silent host joins no word');
-  assert(!facets(claim('Head government', { governor: 'read', trace: 'copy', goal: 'she' })).includes('government'));
+});
+
+test('government and a conditioned form keep their labels: a plain arrow would repeat another relation', () => {
+  for (const relation of [claim('Head government', { governor: 'read', trace: 'copy' }),
+    claim('Contextual allomorphy', { target: 'it', trigger: 'read' })])
+    assert(items(relation).every(item => item.kind === 'fallback'), relation.relation);
 });
 
 test('modification, clitic doubling and clause typing under their usual names draw what Babel already draws', () => {
@@ -88,12 +88,6 @@ describe('Links between words', () => {
   const box = (x, y, width = 100, height = 50) => ({ x, y, width, height });
   const inside = (point, rect) => point.x > rect.x && point.x < rect.x + rect.width && point.y > rect.y && point.y < rect.y + rect.height;
   const a = box(0, 0), b = box(300, 40), c = box(600, 0), between = box(300, 60);
-
-  test('the conditioning arrow runs under the words and clear of one between them', () => {
-    const { points } = headLinkShape('conditioned-form', [{ label: a, word: a }, { label: c, word: c }], [a, between, c]);
-    assert(points[0].y > a.y + a.height && points.at(-1).y > c.y + c.height);
-    assert(!points.some(point => inside(point, between)));
-  });
 
   test('the word bracket is square, below every word it holds, with one drop from each', () => {
     const { d, points } = headLinkShape('word-building', [a, b, c].map(rect => ({ label: rect, word: rect })), [a, b, c]);

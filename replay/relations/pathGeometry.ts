@@ -492,7 +492,7 @@ export const pathGeometry = {
           shapeStyle: linkStyle,
           d,
           stroke: linkStyle === 'verbal-inflection' ? 'dashed' : 'solid',
-          arrowhead: linkStyle === 'government' || linkStyle === 'conditioned-form',
+          arrowhead: false,
           extent: points.map(({ x, y }) => ({ x: x - 5, y: y - 5, width: 10, height: 10 })),
           itemIndex
         });

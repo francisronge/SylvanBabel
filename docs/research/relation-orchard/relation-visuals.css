@@ -244,18 +244,15 @@
   stroke-linecap: round;
   filter: drop-shadow(0 0 3px rgba(52, 211, 153, 0.32));
 }
-/* A governor and what it governs (Benz: (4)); a form and what conditions it
- * (Toosarvandani 2016: (16)); words that join into one (Yuan: (8)). */
-.babel-government,
-.babel-conditioned-form,
+/* Words that join into one (Yuan: (8)). */
 .babel-word-building {
   fill: none;
   stroke: rgba(110, 231, 183, 0.94);
   stroke-width: 4px;
-  stroke-linecap: round;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
   filter: drop-shadow(0 0 3px rgba(52, 211, 153, 0.32));
 }
-.babel-word-building { stroke-linecap: square; stroke-linejoin: miter; }
 /* A selecting head's feature, satisfied (Zyman 2021: (58)). */
 .babel-selection-text {
   fill: #a7f3d0;
@@ -1150,8 +1147,6 @@ svg :is(
   .babel-control-dependency-marker path,
   .babel-predication-path,
   .babel-inflection-path,
-  .babel-government,
-  .babel-conditioned-form,
   .babel-word-building,
   .babel-selection-strike,
   .babel-binding-domain,

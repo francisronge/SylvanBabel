@@ -297,8 +297,6 @@ export type UndirectedLinkStyle =
   | 'strong-npi'
   | 'gapping-pair'
   | 'verbal-inflection'
-  | 'government'
-  | 'conditioned-form'
   | 'word-building';
 
 

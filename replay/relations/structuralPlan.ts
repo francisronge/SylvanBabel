@@ -514,8 +514,6 @@ export const structuralFacetPlan = {
     plaqueStyle: 'selection',
     rows: [{ label: `[\u2022${singleValue(evidence, 'selection.feature')}\u2022]`, value: '' }]
   }),
-  'government': (context: FacetPlanContext) => headLink(context, 'Government arrow', 'government', 'government.source', 'government.target'),
-  'conditioned-form': (context: FacetPlanContext) => headLink(context, 'Conditioning arrow', 'conditioned-form', 'conditioned.form', 'conditioned.context'),
   'word-building': (context: FacetPlanContext) => headLink(context, 'Word bracket', 'word-building', 'word.host', 'word.dependents'),
   'polarity.licensing': polarityLicensingFacet,
   'strong-npi': polarityLicensingFacet,

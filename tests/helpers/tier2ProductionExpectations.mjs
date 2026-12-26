@@ -37,8 +37,6 @@ const maps = {
   'feature.dependency': [check('caseFeatureDrawing', 'Feature connectors', '.babel-case-assignment-path'), check('caseFeatureDrawing', 'Feature connectors', '.babel-case-collection-path')],
   'verbal-inflection': [check('shapeDrawing', 'Inflection curve', '.babel-inflection-path', 'inflection-path')],
   'selection': [check('plaqueDrawing', 'Selection feature', '.babel-selection-feature')],
-  'government': [check('shapeDrawing', 'Government arrow', '.babel-government', 'babel-head-link')],
-  'conditioned-form': [check('shapeDrawing', 'Conditioning arrow', '.babel-conditioned-form', 'babel-head-link')],
   'word-building': [check('shapeDrawing', 'Word bracket', '.babel-word-building', 'babel-head-link')],
   'scope.region': [check('phraseDrawing', 'Scope domain', '.babel-scope-box')],
   'dependent-case': [check('shapeDrawing', 'Dependent-case elbow', '.babel-dependent-case-elbow')],

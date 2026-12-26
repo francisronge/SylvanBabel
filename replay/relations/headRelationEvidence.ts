@@ -7,21 +7,17 @@ import { claimDeniesOrWithholds, normalizeTier2Synonym, titleWithholds } from '.
 import { headWordNodeId } from './verbalInflectionEvidence.ts';
 
 /**
- * Four relations syntax papers draw and Babel did not: a head and what it
- * selects, a governor and what it governs, a form and what conditions it, and
- * the words that join into one. Read only for a claim nothing else recognised.
- * Approved by Francis on 26 Dec 2026: "More drawings do not hurt".
+ * Two relations syntax papers draw and Babel did not: a head and what it
+ * selects, and the words that join into one. Read only for a claim nothing else
+ * recognised. Approved by Francis on 26 Dec 2026: "4th one works, and 1st".
+ * Government and conditioned forms stay neutral: papers draw them as plain
+ * arrows, which Babel already uses ("i dont want duplicates").
  */
 const SELECTORS = new Set(['selector', 'selecting head', 'selecting predicate', 'linker', 'classifier']);
 const SELECTED = new Set(['selected', 'selected head', 'selected complement', 'selected clause', 'complement', 'nominal complement',
   'clause', 'content', 'event complement', 'directional complement', 'clausal complement']);
 const REQUIRING_HEADS = new Set(['head', 'requiring head', 'attractor', 'attracting head', 'finite head']);
 const SATISFIERS = new Set(['specifier', 'expletive', 'satisfier', 'goal', 'subject']);
-const GOVERNORS = new Set(['governor', 'lexical governor', 'local governor', 'governing head']);
-const GOVERNED = new Set(['governed', 'governee', 'trace', 'governed trace', 'participle']);
-const ANTECEDENTS = new Set(['antecedent', 'binder', 'raised lexical head']);
-const CONDITIONERS = new Set(['trigger', 'conditioner', 'conditioning context', 'context']);
-const CONDITIONED = new Set(['target', 'conditioned', 'conditioned form', 'realized', 'mutated', 'dative clitic']);
 const HOSTS = new Set(['host', 'finite host', 'nominal host', 'prosodic host', 'stem', 'root']);
 const DEPENDENTS = new Set(['clitic', 'clitics', 'enclitic', 'enclitics', 'proclitic', 'affix', 'affixes', 'suffix', 'suffixes', 'prefix',
   'affixal heads', 'dependent', 'inflection']);
@@ -46,12 +42,6 @@ export function recoverHeadRelations(evidence: Tier2FacetEvidence): EvidenceScop
   const pair = (source?: Tier2AuthoredEvidenceEntry, target?: Tier2AuthoredEvidenceEntry, context: ReadonlySet<string> = new Set()) =>
     source && target && source !== target && uniqueCurrentOwners(evidence, [source.items[0], target.items[0]])
     && anchors.every(entry => entry === source || entry === target || context.has(normalizeTier2Synonym(entry.key))) ? { source, target } : undefined;
-
-  // Only a conditioned form has an earlier shape to name.
-  const conditioning = pair(one(CONDITIONED), one(CONDITIONERS), SILENT_BETWEEN);
-  if (conditioning && (normalizeTier2Synonym(conditioning.target.key) !== 'context' || titled(/liaison|sandhi|allomorph|mutation/iu)))
-    return [scopeEvidence(evidence, 'conditioned-form',
-      [{ entry: conditioning.source, concept: 'conditioned.form' }, { entry: conditioning.target, concept: 'conditioned.context' }])];
   if (evidence.authoredPriorAnchors?.length) return [];
 
   // The feature a head carries for its sister, struck once the two merge.
@@ -69,12 +59,6 @@ export function recoverHeadRelations(evidence: Tier2FacetEvidence): EvidenceScop
   if (edge && shape(edge.source.items[0])?.kind === 'head') return [scopeEvidence(evidence, 'selection',
     [{ entry: edge.source, concept: 'selection.head' }, { entry: edge.target, concept: 'selection.selected' }], [],
     { 'selection.feature': ['EPP'] })];
-
-  const governor = one(GOVERNORS), governed = one(GOVERNED);
-  const government = governor ? pair(governor, governed, ANTECEDENTS)
-    : titled(/govern|\bECP\b/iu) ? pair(one(ANTECEDENTS), governed) : undefined;
-  if (government) return [scopeEvidence(evidence, 'government',
-    [{ entry: government.source, concept: 'government.source' }, { entry: government.target, concept: 'government.target' }])];
 
   const host = one(HOSTS), dependents = named(DEPENDENTS);
   if (host && dependents.length === 1 && anchors.every(entry => entry === host || entry === dependents[0]
