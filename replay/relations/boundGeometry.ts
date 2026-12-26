@@ -186,6 +186,8 @@ export type BoundShapePath = {
   stroke: 'solid' | 'dashed' | 'dotted';
   arrowhead: boolean;
   arrowheadBoth?: boolean;
+  /** The boxes a curve and its text paint, when its control points would overstate them. */
+  extent?: Rect[];
   /** Filled circular endpoints (dependent-Case / checking elbows). */
   endpointDots?: Point[];
   /** Accepted terminal decoration: bar cap, licensed check, or blocking ✗. */

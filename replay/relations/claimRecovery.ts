@@ -44,6 +44,7 @@ import {
   typedThematicAssignment
 } from './thematicAssignment.ts';
 import type { Tier2FacetEvidence } from './tier2FacetTypes.ts';
+import { recoverVerbalInflection } from './verbalInflectionEvidence.ts';
 
 /** Association recovery produces evidence scopes, never geometry or a tier
  * decision. Every scope must pass the same recipe checks as an ordinary claim. */
@@ -91,6 +92,7 @@ export function recoverRelationScopes(
     ...recoverDeclarativeLicensing(evidence),
     ...recoverNamedFormLicensing(evidence),
     ...recoverSpecifiedMoodLicensing(evidence),
+    ...recoverVerbalInflection(evidence),
     ...recoverPFRewrite(evidence),
     ...(history ? recoverAssignmentContinuity(evidence, history) : [])
   ];

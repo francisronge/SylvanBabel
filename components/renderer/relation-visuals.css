@@ -235,6 +235,16 @@
   stroke-linecap: square;
   stroke-linejoin: round;
 }
+/* One verbal head giving another its form (Bjorkman 2012). */
+.babel-inflection-path {
+  fill: none;
+  stroke: rgba(110, 231, 183, 0.94);
+  stroke-width: 5.2px;
+  stroke-dasharray: 20 15;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 3px rgba(52, 211, 153, 0.32));
+}
+
 .babel-predication-path {
   fill: none;
   stroke: rgba(110, 231, 183, 0.94);
@@ -629,6 +639,12 @@
   stroke-width: 2.4px;
   stroke-dasharray: 16 12;
   filter: drop-shadow(0 0 4px rgba(16, 185, 129, 0.12));
+}
+.babel-scope-box {
+  fill: none;
+  stroke: rgba(167, 243, 208, 0.78);
+  stroke-width: 3px;
+  stroke-linejoin: miter;
 }
 .babel-lf-domain[data-lf-domain-kind="polarity"] {
   fill: none;
@@ -1107,6 +1123,7 @@ svg :is(
   .babel-control-dependency,
   .babel-control-dependency-marker path,
   .babel-predication-path,
+  .babel-inflection-path,
   .babel-binding-domain,
   .babel-trajectory-path:not(.babel-trajectory-path-shadow),
   .babel-pg-path-node,
@@ -1117,6 +1134,7 @@ svg :is(
   .babel-idiom-chunk-underline,
   .babel-idiom-domain-bracket,
   .babel-lf-domain,
+  .babel-scope-box,
   .babel-lf-path,
   .babel-lf-arrowhead,
   .babel-enclosure-carrier-chunk,

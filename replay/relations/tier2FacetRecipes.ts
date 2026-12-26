@@ -304,6 +304,12 @@ export const TIER2_FACET_RECIPES: readonly Tier2FacetRecipe[] = [
     acceptedOutcomeConcepts: [...POSITIVE_OUTCOMES, ...NEGATIVE_PATH_OUTCOMES],
     outputs: [output('Feature connectors')]
   }),
+  recipe('verbal-inflection', {
+    anchors: [current('inflection.source', 1, 1), current('inflection.target', 1, 1)],
+    values: [optionalValue('inflection.form')],
+    checks: [{ kind: 'distinct', roles: ['inflection.source', 'inflection.target'] }],
+    outputs: [output('Inflection curve')]
+  }),
   recipe('dependent-case', {
     anchors: [current('probe', 1, 1), current('goal', 1, 1)],
     values: [value('feature.rows', 1), optionalValue('step', 1, 1)],
@@ -449,6 +455,12 @@ export const TIER2_FACET_RECIPES: readonly Tier2FacetRecipe[] = [
     ],
     outputs: [output('Covert path'), output('Scope domain', { kind: 'anchor-present', role: 'scope.domain' })],
     transitionRules: [{ kind: 'movement', evidence: 'covert-movement-stage-difference' }]
+  }),
+  // The scope box on its own: a scope claim with no covert movement or bound variable.
+  recipe('scope.region', {
+    anchors: [current('scope.region', 1, 1)],
+    values: [],
+    outputs: [output('Scope domain')]
   }),
   recipe('operator-binding', {
     anchors: [current('operator', 1, 1), current('variable', 1, 1), optionalCurrent('scope.domain', 1, 1)],

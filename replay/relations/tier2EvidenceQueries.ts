@@ -32,7 +32,7 @@ export const independentIdiomMemberFields = (evidence: Pick<Tier2FacetEvidence, 
 
 // These are rows of content, not competing alternative bindings of one slot.
 // Their owning recipe must still establish participants and any dependency.
-export const INDEPENDENT_TIER2_VALUE_ROLES: ReadonlySet<string> = new Set(['plaque.rows', 'pf.rows']);
+export const INDEPENDENT_TIER2_VALUE_ROLES: ReadonlySet<string> = new Set(['plaque.rows', 'pf.rows', 'inflection.form']);
 
 /** Distinct scalar dimensions form one bundle; alternative bundles do not. */
 export const independentFeatureDimensions = (entries: readonly Pick<Tier2AuthoredEvidenceEntry, 'key' | 'items'>[]) =>

@@ -179,6 +179,10 @@ export const boundOverlayBounds = (
           || primitive.shapeStyle === 'phase-arc'
           || primitive.shapeStyle === 'idiom-bracket'
           || primitive.shapeStyle === 'blocked-edge-slash') return;
+        if (primitive.extent) {
+          primitive.extent.forEach(rect => { point(rect.x, rect.y); point(rect.x + rect.width, rect.y + rect.height); });
+          return;
+        }
         pathPoints(primitive.d, 10);
         if (primitive.labelAt) {
           point(

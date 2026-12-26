@@ -11,6 +11,7 @@ import {
 import type { RegisteredPlanCompilers } from './registeredPlanContext.ts';
 import { tier2NativePlaqueRows } from './tier2EvidenceQueries.ts';
 import { singleValue } from './tier2PlanValues.ts';
+import { headWordNodeId } from './verbalInflectionEvidence.ts';
 
 export const structuralPlan = {
   'predication': (context) => {
@@ -486,6 +487,20 @@ export const structuralFacetPlan = {
       kind: 'undirected-link',
       pairs: [{ fromNodeId: one('association.particle'), toNodeId: one('association.associate') }],
       linkStyle: 'strong-npi'
+    });
+    return;
+  },
+  'verbal-inflection': (context: FacetPlanContext) => {
+    const { push, base, facet, one, nodes } = context;
+    const pair = { fromNodeId: one('inflection.source'), toNodeId: one('inflection.target') };
+    const ends = [pair.fromNodeId, pair.toNodeId], words = ends.map(nodeId => headWordNodeId(nodeId, nodes));
+    // Two heads spelled by one word keep their own places.
+    const elsewhere = words[0] !== words[1] && words.some((nodeId, index) => nodeId !== ends[index]);
+    push({
+      ...base(facet, ['Inflection curve'], 'verbal-inflection.path'),
+      kind: 'undirected-link',
+      pairs: [{ ...pair, ...(elsewhere ? { positionNodeIds: words } : {}) }],
+      linkStyle: 'verbal-inflection'
     });
     return;
   },

@@ -49,6 +49,10 @@ export const trajectoryPoints = (path: BoundTrajectory) => path.route === 'cubic
     { x: path.end.x, y: path.control.y }, path.end]
     : sampleQuadratic(path.start, path.control, path.end, 32);
 
+/** The marks whose painted path the binder decides, so labels and plaques clear it. */
+export const isRoutedPath = (item: RelationPlanItem) => item.kind === 'trajectory'
+  || item.kind === 'undirected-link' && item.linkStyle === 'verbal-inflection';
+
 /** The plaque obstacles of a stage's trajectory items over one scene's syntax
  * (`byId`): the trajectory binder's actual paths, sampled into boxes.
  * `labelBoxes`, the scene's treeLabelBoxes, lets a bowed route choose its side. */
@@ -64,6 +68,7 @@ export function trajectoryPlaqueObstacles(plan: RelationRenderPlan, stageIndex: 
     trajectoryFloorY: (d3.max([...byId.values()], node => node.y) ?? 0) + RELATION_LANES_BELOW_DEEPEST_NODE.trajectoryFloor
   });
   for (const path of bound.primitives) {
+    if (path.type === 'shape-path' && path.extent) obstacles.push(...path.extent);
     if (path.type !== 'trajectory-path') continue;
     const points = trajectoryPoints(path);
     points.slice(1).forEach((point, i) => obstacles.push({

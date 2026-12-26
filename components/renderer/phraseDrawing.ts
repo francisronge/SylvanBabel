@@ -7,15 +7,17 @@ import {
 import {
   type RelationPlanItem
 } from '../../replay/relations/renderPlan.ts';
+import { nestedScopes, scopeOutline } from '../../replay/relations/scopeOutline.ts';
 import { type HierNode } from '../../replay/types.ts';
 import { type SyntaxNode } from '../../types.ts';
 import type { ClaimDrawing, DrawingLayer, RelationEmphasis, RelationLayers, TreeMeasurements } from './drawingContext.ts';
-interface PhraseDrawingContext extends Pick<ClaimDrawing, 'queueAcceptedRelationDraw'>, Pick<RelationLayers, 'ensureControlRelationLayer'>, Pick<TreeMeasurements, 'measuredTreeLabelRectNow'> {
+interface PhraseDrawingContext extends Pick<ClaimDrawing, 'queueAcceptedRelationDraw'>, Pick<RelationLayers, 'ensureControlRelationLayer'>, Pick<TreeMeasurements, 'measuredTreeLabelRectNow' | 'measuredSubtreeLabelRects'> {
   resolveOverlayAnchor: (nodeId: string) => d3.HierarchyPointNode<SyntaxNode> | undefined;
   resolveMaterializedTerminal: (anchor: d3.HierarchyPointNode<SyntaxNode> | undefined, anchorNodeId: string) => d3.HierarchyPointNode<SyntaxNode> | undefined;
   g: DrawingLayer;
   ensureDomainLocalityLayers: () => { background: DrawingLayer; foreground: DrawingLayer; markerId: string; };
   markPreterminalLensNode: (nodeId: string, role: string) => void;
+  shownScopeRoots: () => string[];
   appendMarker: (markX: number, markY: number, treeNotation?: boolean, stackIndex?: number) => DrawingLayer;
 }
 export function createPhraseDrawing({
@@ -25,8 +27,10 @@ export function createPhraseDrawing({
   queueAcceptedRelationDraw,
   ensureDomainLocalityLayers,
   measuredTreeLabelRectNow,
+  measuredSubtreeLabelRects,
   markPreterminalLensNode,
   ensureControlRelationLayer,
+  shownScopeRoots,
   appendMarker
 }: PhraseDrawingContext) {
 
@@ -147,6 +151,21 @@ export function createPhraseDrawing({
             .text(edgeItem.label || 'Phase edge');
           markPreterminalLensNode(edgeNodeId, 'edge');
         });
+      });
+      return;
+    }
+    if (primitive.domainStyle === 'scope') {
+      // The plain frame of Diesing's mapping trees (Sneed 2007: 28), for a scope stated on its own.
+      queueAcceptedRelationDraw(planItem, emphasis, () => {
+        const root = planItem.kind === 'domain-mark' ? planItem.rootNodeId || '' : '';
+        const { inside, outside } = measuredSubtreeLabelRects(root);
+        if (!inside.length) return;
+        const box = scopeOutline(inside, outside, nestedScopes(resolveOverlayAnchor(root), shownScopeRoots()));
+        ensureDomainLocalityLayers().background.append('rect')
+          .attr('class', 'babel-scope-box')
+          .attr('x', box.x.toFixed(1)).attr('y', box.y.toFixed(1))
+          .attr('width', box.width.toFixed(1)).attr('height', box.height.toFixed(1))
+          .attr('opacity', emphasis === 'quiet' ? 0.3 : null);
       });
       return;
     }

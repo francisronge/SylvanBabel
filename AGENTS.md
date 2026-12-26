@@ -310,7 +310,7 @@ Each rule here was broken at least twice. Drop a row once its mistake can no lon
 
 | Rule | Enforced by |
 |---|---|
-| Recognition never keys on relation names, role names or wording. | `tests/recognitionVocabularyFrozen.test.mjs` fails when the vocabulary grows; the name checks it still lists are retained, not enforced away |
+| Recognition never keys on relation names, role names or wording, except the standard participant names in `standardWording.ts` and `verbalInflectionEvidence.ts` (approved by Francis on 26 Dec 2026). | `tests/recognitionVocabularyFrozen.test.mjs` fails when the vocabulary grows; the name checks it still lists are retained, not enforced away |
 | A fault becomes an exception only with Francis's approval, quoting where he gave it. Growth within 5% of a bound needs none. | `npm run verify:exceptions` (CI); `BOUND_TOLERANCE` in `tests/helpers/findings.mjs` |
 | A step moves only the syntax it owns; nothing jumps noticeably (20 tree units, or an existing jump growing by at least the larger of 20 units and 10%). | CI job `corpus-motion`; approved faults in `tests/helpers/motionExceptions.mjs` |
 | Babel never adds its own gap or trace label; the model's notation stays as written. | The renderer has no gap label to draw; `tests/sidewardMovement.test.mjs` |

@@ -14,10 +14,11 @@ import type { PlaqueAnchor, PlaqueRoom } from './plaqueRoom.ts';
 import { reserveMovementSlotClearance } from './movementSlotClearance.ts';
 import { fallbackPlaqueTextMeasure, type PlaqueTextMeasure } from './relations/plaqueTextLayout.ts';
 import { proximityPlaqueRequests, type PlaquePlacement } from './relations/plaquePlacement.ts';
-import { trajectoryPlaqueObstacles, treeLabelBoxes } from './relations/trajectoryObstacles.ts';
+import { isRoutedPath, trajectoryPlaqueObstacles, treeLabelBoxes } from './relations/trajectoryObstacles.ts';
 import { resolveDisplayedTrajectoryAttachments, type RelationRenderPlan } from './relations/renderPlan.ts';
 import { indexHierarchyNodesByIdAndAliases, isSyntheticWorkspaceRootNode } from './replayCanvas.ts';
 import { lessMotion, offersOutwardSources, retainMovementSourceSlots } from './movementSourceContinuity.ts';
+import { scopeCuts, withScopeRoom } from './scopeRoom.ts';
 import { siblingContoursOrdered } from './siblingContours.ts';
 import { stageVerticalGeometry } from './stageVerticalGeometry.ts';
 import type { TreeInkTextMeasure } from './treeInkGeometry.ts';
@@ -50,6 +51,7 @@ const cache = new WeakMap<readonly PlaybackStep[], Map<string, StageReservation>
 export type ContourPlanStatus = 'established' | 'repaired' | 'unresolved';
 const contourPlans = new WeakMap<readonly PlaybackStep[], Map<ReadonlyMap<SyntaxNode, TreeCoordinateReservation>, ContourPlanStatus>>();
 const orderedPlans = new WeakMap<ReadonlyMap<SyntaxNode, TreeCoordinateReservation>, boolean>();
+const scopeRooms = new WeakMap<ReadonlyMap<SyntaxNode, TreeCoordinateReservation>, ReturnType<typeof scopeCuts>>();
 const textCollisionPlans = new WeakMap<ReadonlyMap<SyntaxNode, TreeCoordinateReservation>, ReadonlySet<string>>();
 /** Which coordinate plan each layout of these steps used: the established one,
  * the plan repaired for ordered sister contours, or neither ordered. */
@@ -521,7 +523,7 @@ export function buildStageCoordinateReservations(steps: readonly PlaybackStep[],
   direction: TreeDirection = 'ltr', measureCategoryText?: CategoryTextMeasure, measureTreeInk?: TreeInkTextMeasure,
   treeLabelRuns?: PreparedTreeLabelRuns, measureTreeLabel?: TreeLabelMeasure, plaques?: StagePlaques): ReadonlyMap<SyntaxNode, TreeCoordinateReservation> {
   const planned = closedStageCoordinates(steps, stageIndex, size, sizeForStage, measureCategoryText, measureTreeInk, treeLabelRuns, measureTreeLabel, plaques)
-    ?? planStageCoordinates(steps, stageIndex, size, sizeForStage, measureCategoryText, measureTreeInk, treeLabelRuns, measureTreeLabel);
+    ?? planStageCoordinates(steps, stageIndex, size, sizeForStage, measureCategoryText, measureTreeInk, treeLabelRuns, measureTreeLabel, false, false, plaques?.plan);
   // The row plan starts from the finished tree's own rows, so the last stage
   // is planned first.
   const lastStage = Math.max(...steps.map(step => step.replayCanvasData ? step.replayFrameIndex ?? -1 : -1));
@@ -609,7 +611,7 @@ function measuredPlaqueRoom(steps: readonly PlaybackStep[], plan: RelationRender
   // A step's trajectories, as the plaque layout reserves them in its scene.
   const marks = (step: PlaybackStep, frame: ReadonlyMap<string, d3.HierarchyPointNode<SyntaxNode>>) => {
     const stageIndex = step.replayFrameIndex!, items = plan.frames[stageIndex]?.items ?? [];
-    const trajectories = items.filter(item => item.kind === 'trajectory');
+    const trajectories = items.filter(isRoutedPath);
     if (!trajectories.length) return [];
     const byId = indexHierarchyNodesByIdAndAliases([...frame.values()]);
     const played = new Set((step.replayRelationLinks ?? []).flatMap(link => {
@@ -800,7 +802,7 @@ function closedStageCoordinates(steps: readonly PlaybackStep[], stageIndex: numb
   if (!closed) {
     const schedule = plaques?.schedule, stageCount = plaques?.plan?.frames.length ?? 0;
     const planned = (branchedSources: boolean, outwardSources = false) => new Map([...sizes].map(([stage, stageSize]) => [stage, planStageCoordinates(steps,
-      stage, stageSize, sizeForStage, measureCategoryText, measureTreeInk, treeLabelRuns, measureTreeLabel, branchedSources, outwardSources)] as const));
+      stage, stageSize, sizeForStage, measureCategoryText, measureTreeInk, treeLabelRuns, measureTreeLabel, branchedSources, outwardSources, plaques?.plan)] as const));
     const close = (stages: ReturnType<typeof planned>) => closeMovementGaps({ steps, sizes, planned: stages, measureCategoryText, plaques: room,
       plaqueDistances: schedule && ((stages, closings) => plaqueDistancesOver(schedule, stageCount, stages, closings)),
       ink: { measureTreeInk, treeLabelRuns, measureTreeLabel } });
@@ -883,7 +885,8 @@ export function leftToRightReservations(steps: readonly PlaybackStep[], reflecte
 function planStageCoordinates(steps: readonly PlaybackStep[], stageIndex: number, size: [number, number],
   sizeForStage?: (stageIndex: number) => [number, number] | null,
   measureCategoryText?: CategoryTextMeasure, measureTreeInk?: TreeInkTextMeasure,
-  treeLabelRuns?: PreparedTreeLabelRuns, measureTreeLabel?: TreeLabelMeasure, branchedSources = false, outwardSources = false): ReadonlyMap<SyntaxNode, TreeCoordinateReservation> {
+  treeLabelRuns?: PreparedTreeLabelRuns, measureTreeLabel?: TreeLabelMeasure, branchedSources = false, outwardSources = false,
+  relations?: RelationRenderPlan | null): ReadonlyMap<SyntaxNode, TreeCoordinateReservation> {
   const sizes = new Map<number, [number, number]>();
   if (sizeForStage) for (const step of steps) {
     if (step.replayFrameIndex === undefined || sizes.has(step.replayFrameIndex)) continue;
@@ -961,13 +964,28 @@ function planStageCoordinates(steps: readonly PlaybackStep[], stageIndex: number
     return after && after.size < before.size && [...after].every(pair => before.has(pair))
       ? { chosen: clear, clearText: true } : { chosen, clearText: false };
   };
+  // Last, any phrase standing over a boxed scope moves outward (scopeRoom.ts).
+  const withRoom = ({ key: planKey, frames, painted }: ReturnType<typeof plan>, shift?: StageOffset) => {
+    let cuts = scopeRooms.get(planKey);
+    if (!cuts) scopeRooms.set(planKey, cuts = scopeCuts(steps, painted, relations, treeLabelRuns, measureTreeLabel, measureCategoryText));
+    if (!shift && !cuts.length) return frames;
+    const { x, y } = shift ?? { x: 0, y: 0 }, key = JSON.stringify([x, y, cuts.map(cut => [cut.phrase, cut.by])]);
+    return new Map([...frames].map(([canvas, coordinates]) => {
+      let shifted = shiftedReservations.get(coordinates);
+      if (!shifted) shiftedReservations.set(coordinates, shifted = new Map());
+      let result = shifted.get(key);
+      if (!result) shifted.set(key, result = new Map([...withScopeRoom(canvas, coordinates, cuts!)]
+        .map(([id, point]) => [id, { x: point.x + x, y: point.y + y }])));
+      return [canvas, result] as const;
+    }));
+  };
   // A plan with motion is replaced by the aligned plan when that removes motion
   // under `alignmentImprovesMotion`, otherwise by its slotted form when no painted
   // node moves farther in any frame. A replacement whose final tree is the
   // established one translated is moved back as a whole, every stage alike, so
   // the final tree keeps its coordinates and the camera sees no difference.
   const settle = (established: ReturnType<typeof plan>, orderedContours: boolean) => {
-    if (!sizeForStage) return established.frames;
+    if (!sizeForStage) return withRoom(established);
     const { chosen, clearText } = textClear(established, orderedContours);
     let choice = alignedChoices.get(chosen.key);
     if (choice === undefined) {
@@ -984,16 +1002,9 @@ function planStageCoordinates(steps: readonly PlaybackStep[], stageIndex: number
         accept('slotted', plan(orderedContours, 'slotted', clearText), slotsReduceMotion);
       alignedChoices.set(chosen.key, choice);
     }
-    if (choice.mode === 'stage') return chosen.frames;
-    const frames = plan(orderedContours, choice.mode, clearText).frames, { x, y } = choice.shift, key = `${x},${y}`;
-    if (Math.abs(x) <= 1e-9 && Math.abs(y) <= 1e-9) return frames;
-    return new Map([...frames].map(([canvas, coordinates]) => {
-      let shifted = shiftedReservations.get(coordinates);
-      if (!shifted) shiftedReservations.set(coordinates, shifted = new Map());
-      let result = shifted.get(key);
-      if (!result) shifted.set(key, result = new Map([...coordinates].map(([id, point]) => [id, { x: point.x + x, y: point.y + y }])));
-      return [canvas, result] as const;
-    }));
+    if (choice.mode === 'stage') return withRoom(chosen);
+    const settled = plan(orderedContours, choice.mode, clearText), { x, y } = choice.shift;
+    return withRoom(settled, Math.abs(x) <= 1e-9 && Math.abs(y) <= 1e-9 ? undefined : { x, y });
   };
   const established = plan(false);
   const record = (status: ContourPlanStatus) => {
@@ -1005,5 +1016,5 @@ function planStageCoordinates(steps: readonly PlaybackStep[], stageIndex: number
   const repaired = plan(true);
   if (ordered(repaired)) { record('repaired'); return settle(repaired, true); }
   record('unresolved');
-  return established.frames;
+  return withRoom(established);
 }

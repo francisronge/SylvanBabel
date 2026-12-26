@@ -7,6 +7,17 @@ import { paintedTreeText, TREE_TEXT_DEPTH } from './treeTextClearance.ts';
 
 type Node = d3.HierarchyPointNode<SyntaxNode>;
 
+/** Every painted text box of the nodes, in tree space. */
+export function paintedTextBoxes(nodes: Iterable<Node>, labels: ReadonlyMap<string, readonly TreeLabelRuns[]>,
+  measureTreeLabel: TreeLabelMeasure, measureCategoryText?: CategoryTextMeasure) {
+  return [...nodes].flatMap(node => {
+    const measured = new Set(measureCategoryText ? categoryTextLayout(node.data.label || '', measureCategoryText).lines : []);
+    return paintedTreeText(labels.get(getNodeId(node)), measureTreeLabel,
+      line => measured.has(line) ? measureCategoryText!(line) : undefined)
+      .map(box => ({ ...box, node, id: getNodeId(node), x: node.x + box.x, y: node.y + box.y }));
+  });
+}
+
 /** The pairs of painted nodes whose labels or words overlap in one laid-out
  * frame, as `"a b"` with the two IDs sorted. Text is measured as it is painted,
  * index and theta runs included (paintedTreeText), and one box is grown by the
@@ -15,12 +26,7 @@ type Node = d3.HierarchyPointNode<SyntaxNode>;
  * of adjacent rows that graze by less than an outline's width do not overlap. */
 export function paintedTextCollisions(nodes: Iterable<Node>, labels: ReadonlyMap<string, readonly TreeLabelRuns[]>,
   measureTreeLabel: TreeLabelMeasure, measureCategoryText?: CategoryTextMeasure): Set<string> {
-  const boxes = [...nodes].flatMap(node => {
-    const measured = new Set(measureCategoryText ? categoryTextLayout(node.data.label || '', measureCategoryText).lines : []);
-    return paintedTreeText(labels.get(getNodeId(node)), measureTreeLabel,
-      line => measured.has(line) ? measureCategoryText!(line) : undefined)
-      .map(box => ({ ...box, id: getNodeId(node), x: node.x + box.x, y: node.y + box.y }));
-  }).sort((a, b) => a.x - b.x);
+  const boxes = paintedTextBoxes(nodes, labels, measureTreeLabel, measureCategoryText).sort((a, b) => a.x - b.x);
   const widest = Math.max(0, ...boxes.map(box => box.halo)), result = new Set<string>();
   for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
     const a = boxes[i], b = boxes[j];

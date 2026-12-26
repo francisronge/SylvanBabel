@@ -50,6 +50,7 @@ import { indexMovementOccurrences, sameMovementSourceSlot } from './movementSour
 import { readStructuralMovementForStages } from './structuralMovement.ts';
 import { PRODUCTION_RENDER_FAMILIES } from './renderFamilies.ts';
 import { typedInterpretiveRoles, typedThematicAssignment } from './thematicAssignment.ts';
+import { recoverStandardWording } from './standardWording.ts';
 import { structuralClaimScopes, structuralRecognitionRules, type StructuralRuleId } from './structuralRecognition.ts';
 import { indexTier2Forests, type Tier2ForestIndexes } from './tier2EvidenceQueries.ts';
 import { evaluateTier2FacetRecipe } from './tier2FacetEvaluation.ts';
@@ -667,6 +668,20 @@ export const dispatchRelationClaims = (
       }));
     if (covered) selected.splice(index, 1);
   }
+  // One verbal head giving another its form has one drawing. A realization plate
+  // already shows the form on its word; a generic connector is the weaker view.
+  const inflection = continued.findIndex(facet => facet.recipe.id === 'verbal-inflection');
+  if (inflection >= 0) {
+    if ([...selected, ...continued].some(facet => facet.recipe.id === 'pf.structured')) continued.splice(inflection, 1);
+    else {
+      const shown = new Set(continued[inflection].evaluation.consumedEvidence.filter(ref => ref.field === 'values').map(ref => ref.key));
+      // A property the curve does not state, such as the auxiliary's own tense, keeps its box.
+      const restated = (facet: typeof continued[number]) => facet.recipe.id === 'feature.dependency' || facet.recipe.id === 'plaque.structured'
+        && facet.evaluation.consumedEvidence.every(ref => ref.field !== 'values' || shown.has(ref.key));
+      for (const facets of [selected, continued]) for (let index = facets.length - 1; index >= 0; index -= 1)
+        if (restated(facets[index])) facets.splice(index, 1);
+    }
+  }
   const properties = !registryEntry ? [...recoverParticipantProperties(evidence), ...recoverNamedArgumentProperties(evidence)]
     : authoredTier1Dispatch.outcome !== 'resolved' ? recoverPairedCaseProperties(evidence)
       .filter(scope => !Object.keys(scope.origins.anchors).some(fillsDeclaredPrimaryRole)) : [];
@@ -703,6 +718,12 @@ export const dispatchRelationClaims = (
   }
   let completedClaims = registryEntry ? [...selected, ...continued]
     : ownFiniteTenseContext([...selected, ...continued], evidence, indexes);
+  if (!registryEntry && !completedClaims.length && !relation.relationContractFailure)
+    completedClaims = recoverStandardWording(evidence).flatMap(scope => {
+      const recipe = TIER2_FACET_RECIPES.find(entry => entry.id === scope.kind)!;
+      const evaluation = evaluateTier2FacetRecipe(recipe, scope.evidence, indexes);
+      return evaluation.complete ? [{ recipe, evaluation, evidence: scope.evidence, origins: scope.origins }] : [];
+    });
   // An unregistered envelope that earned no claim may still earn one from its
   // structure alone; see structuralRecognitionRules.
   const structuralRulesUsed: StructuralRuleId[] = [];
@@ -956,7 +977,8 @@ export function dispatchStageRelations(stages: readonly { workspaceForest: Synta
   // stage's drawing withdraws it only by putting a plaque on that node; a later
   // line, arrow or connector ending there leaves the plaque in place.
   const drawings = dispatches.flatMap((stage, stageIndex) => stage.flatMap((dispatch, relationIndex) =>
-    dispatch.claims.some(claim => claim.tier !== 3) ? [{
+    // An inflection curve puts nothing on its heads, so it crowds no plaque.
+    dispatch.claims.some(claim => claim.tier !== 3 && !(claim.tier === 2 && claim.facet.recipe.id === 'verbal-inflection')) ? [{
       stageIndex, key: `${stageIndex}:${relationIndex}`,
       hosts: new Set(Object.values(stages[stageIndex].relations[relationIndex].anchors ?? {}).flat().map(String)),
       structureOnly: Boolean(dispatch.structuralRules?.includes('plaque.single-host'))

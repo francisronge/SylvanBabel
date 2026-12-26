@@ -1,3 +1,4 @@
+import { boxedScopes } from '../../replay/relations/scopeOutline.ts';
 import * as d3 from 'd3';
 import { type BindGeometryOptions, type PlanPositionProvider } from '../../replay/relations/boundGeometry.ts';
 import { bindAnchorSetBadges, bindRelationPlanFrame } from '../../replay/relations/geometryBinding.ts';
@@ -157,6 +158,7 @@ export function paintRelationScene({
       measuredTerminalBottom,
       measuredTreeTextTopY,
       measuredTreeLabelRects,
+      measuredSubtreeLabelRects,
       measuredTerminalSubtreeRectNow,
       measuredTreeLabelRectNow,
       exactScreenTreeLabelRectNow,
@@ -567,6 +569,7 @@ export function paintRelationScene({
     const { drawShapePath, drawPathNodeRing } = createShapeDrawing({
       measuredTreeLabelRectNow,
       measuredTerminalSubtreeRectNow,
+      measuredTreeLabelRects,
       queueAcceptedRelationDraw,
       ensureDomainLocalityLayers,
       ensureAgreementCaseRelationLayer,
@@ -656,6 +659,8 @@ export function paintRelationScene({
       queueAcceptedRelationDraw,
       ensureDomainLocalityLayers,
       measuredTreeLabelRectNow,
+      measuredSubtreeLabelRects,
+      shownScopeRoots: () => boxedScopes(frameItems.filter((_item, index) => revealedItemIndices.has(index))),
       markPreterminalLensNode,
       ensureControlRelationLayer,
       appendMarker

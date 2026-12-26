@@ -54,6 +54,10 @@ export const isNotationFeatureLabel = (value: unknown): boolean => typeof value 
  * `none` or `failed`. Neither a role name nor a feature value. */
 const DENIED_OR_UNSET = /^(?:no|not|none|absent|without|possible|potential|hypothetical|pending|unresolved|unestablished|failed|blocked|unsuccessful|rejected|unlicensed|unassigned|mismatch|mismatches|mismatched|violation|violations|violated|violates|never|lack|lacks|lacking|unchecked)$/u;
 
+const TITLE_WITHHOLDS = /\b(?:no|not|never|without|denied|rejected|failed|blocked|unlicensed|pending|unresolved|unestablished|required|requested|expected|possible|potential|hypothetical|whether|if|unless)\b/u;
+/** A title that denies its claim or only asks for it: "No", "Required" or "Possible form licensing". */
+export const titleWithholds = (name: string | undefined): boolean => relationLabelClauses(name).some(clause => TITLE_WITHHOLDS.test(clause));
+
 /** Whether any word of a claim's relation name or of any authored value is a
  * denying or withholding word (`DENIED_OR_UNSET`), such as `no theta
  * assignment` or `status: failed`. The readings added for structural misses
@@ -211,12 +215,14 @@ export const TIER2_ROLE_SYNONYMS: readonly Tier2SynonymGroup[] = [
   group('role', 'feature.bearers', ['feature bearers', 'bearers', 'participants', 'feature holders', 'sharing members']),
   group('role', 'probe', ['probe', 'searcher', 'agree probe', 'feature source'], licensingSources),
   group('role', 'goal', ['goal', 'goals', 'agree goal', 'agreement goal', 'goal at agreement', 'feature target'], ['target', ...licensingTargets]),
-  group('role', 'feature.source', ['feature source', 'source', 'probe', 'assigner', 'collector', ...licensingSources]),
-  group('role', 'feature.target', ['feature target', 'target', 'goal', 'bearer', 'recipient', 'valued node', ...licensingTargets]),
+  group('role', 'feature.source', ['feature source', 'source', 'probe', 'assigner', 'collector', 'valuer', ...licensingSources]),
+  group('role', 'feature.target', ['feature target', 'target', 'goal', 'bearer', 'recipient', 'valued node', 'valued', 'valued head', 'valued phrase', 'valued dp', ...licensingTargets]),
   group('role', 'feature.hierarchy', ['feature hierarchy', 'hierarchy', 'feature tree', 'feature sequence', 'feature links']),
 
   group('role', 'phase', ['phase', 'phase domain', 'phase phrase']),
   group('role', 'phase.head', ['phase head']),
+  group('role', 'inflection.source', ['inflection source']),
+  group('role', 'inflection.target', ['inflection target']),
   group('role', 'phase.edge', ['phase edge', 'escape hatch', 'phase periphery'], ['accessible DPs', 'accessible subject', 'accessible wh occurrence']),
   group('role', 'transfer.domain', ['transfer domain', 'spell out domain', 'spellout domain', 'transferred domain', 'transferred complement'], ['complement', 'complement domain']),
   group('role', 'access.source', ['access source', 'source', 'probe', 'search source', 'higher probe']),
@@ -244,6 +250,7 @@ export const TIER2_ROLE_SYNONYMS: readonly Tier2SynonymGroup[] = [
   group('role', 'scope', ['scope', 'scope anchor', 'sentence', 'clause', 'storage host']),
   group('role', 'scope.source', ['covert source', 'covert movement source'], ['scope source', 'pronounced qp', 'source', 'lower qp', 'surface quantifier']),
   group('role', 'scope.landing', ['covert landing', 'covert movement landing'], ['scope landing', 'lf qp', 'target', 'higher qp']),
+  group('role', 'scope.region', ['scope region']),
   group('role', 'scope.domain', ['scope domain', 'scope host', 'domain', 'interpreted scope', 'semantic domain', 'adjunction domain']),
   group('role', 'operator', ['operator', 'quantifier', 'scope taker'], ['binder']),
   group('role', 'variable', ['variable', 'bound variable'], ['pronoun', 'trace', 'dependent']),
@@ -268,6 +275,7 @@ export const TIER2_VALUE_SYNONYMS: readonly Tier2SynonymGroup[] = [
   group('value', 'label', ['label', 'annotation', 'caption', 'literal label']),
   group('value', 'role.label', ['role label', 'roles', 'argument role', 'theta role', 'function label']),
   group('value', 'case.literal', ['case', 'case value', 'case label', 'case valuation', 'valued case', 'abstract case', 'structural case', 'inherent case']),
+  group('value', 'inflection.form', ['inflection form']),
   group('value', 'feature.label', ['feature label', 'feature', 'feature notation', 'feature mark']),
   group('value', 'accent.label', ['accent label', 'accent', 'pitch accent', 'tone mark']),
   group('value', 'cycle', ['cycle', 'round', 'pass', 'iteration', 'search cycle', 'derivational cycle']),
@@ -498,7 +506,7 @@ export const isPredicationDescription = (name: string): boolean => {
 export const isUnestablishedCovertMovementDescription = (name: string): boolean => relationLabelClauses(name)
   .some(clause => (/\b(?:covert|lf|logical form)\b/u.test(clause) && /\b(?:movement|raising|internal merge)\b/u.test(clause)
       || /\bquantifier raising\b/u.test(clause))
-    && /\b(?:no|not|never|without|denied|rejected|failed|blocked|unlicensed|pending|unresolved|unestablished|required|requested|expected|possible|potential|hypothetical|whether|if|unless)\b/u.test(clause));
+    && TITLE_WITHHOLDS.test(clause));
 
 export const isCovertMovementDescription = (name: string): boolean => {
   const clauses = relationLabelClauses(name);
@@ -630,6 +638,9 @@ export const relationRoleConcepts = (
   // Searching and valuing are the more specific roles of a feature dependency.
   if (concepts.has('probe')) concepts.add('feature.source');
   if (concepts.has('goal')) concepts.add('feature.target');
+  // A valued head beside a goal is where the goal shows its value, not a second goal.
+  if (/^valued(?: head)?$/u.test(spelling) && currentEntries.some(([role]) => isExplicitTier2Role('goal', role)))
+    concepts.delete('feature.target');
   const nonBlankLiteral = (value: unknown) => (Array.isArray(value) ? value : [value])
     .some(item => typeof item === 'string' && item.trim());
   const hasLiteral = (concept: string) => Object.entries(context.values ?? {}).some(([key, value]) =>
@@ -908,7 +919,7 @@ export const relationRoleConcepts = (
   // feature host. This does not give those roles direction outside agreement.
   const contextualAgreementHosts = [...roles].filter(role => ['modifier', 'predicate'].includes(role));
   const contextualAgreementAsserted = !relationLabelClauses(context.relation).some(clause => /\bagreement\b/u.test(clause)
-    && /\b(?:no|not|never|without|denied|rejected|failed|blocked|unlicensed|pending|unresolved|unestablished|required|requested|expected|possible|potential|hypothetical|whether|if|unless)\b/u.test(clause));
+    && TITLE_WITHHOLDS.test(clause));
   const combinedProbeTarget = [...roles].filter(role => /^(?:probe and (?:target|host)|(?:target|host) and probe)$/u.test(role));
   const namedAgreementHost = roles.has('probe') && roles.has('target') ? 'probe'
     : combinedProbeTarget.length === 1 ? combinedProbeTarget[0]

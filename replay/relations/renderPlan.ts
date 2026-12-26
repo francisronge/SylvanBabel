@@ -295,12 +295,15 @@ export type UndirectedLinkStyle =
   | 'feature-sharing'
   | 'pair-merge'
   | 'strong-npi'
-  | 'gapping-pair';
+  | 'gapping-pair'
+  | 'verbal-inflection';
 
 
 export type UndirectedLinkPlanItem = PlanItemBase & {
   kind: 'undirected-link';
-  pairs: Array<{ fromNodeId: string; toNodeId: string; label?: string }>;
+  /** `positionNodeIds`: the two nodes the link is drawn at, when a participant's
+   * word stands elsewhere in its head complex. Never evidence for the claim. */
+  pairs: Array<{ fromNodeId: string; toNodeId: string; label?: string; positionNodeIds?: string[] }>;
   linkStyle: UndirectedLinkStyle;
   label?: string;
 };

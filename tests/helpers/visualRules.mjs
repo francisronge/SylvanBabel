@@ -543,7 +543,7 @@ const claimsOfMark = mark => /\(([^)]*)\)/.exec(mark.id ?? '')?.[1].split('/').f
  * allocation keeps it (stageCamera.ts, regionPlaqueObstacles), in tree units: out of
  * an enclosure's whole shaded box, or off the outline of a domain box or ellipse, which
  * a plaque may stand wholly inside or outside: a binding domain's as it paints it
- * (`painted`). Within an ellipse a box's nearest and farthest points are measured in the
+ * (`painted`), and a scope's box likewise. Within an ellipse a box's nearest and farthest points are measured in the
  * ellipse's own axes and scaled by its smaller one. */
 function regionDepth(region, r) {
   if (region.type === 'domain-ellipse') {
@@ -554,8 +554,8 @@ function regionDepth(region, r) {
       .map(([x, y]) => reach(x, y)));
     return nearest >= 1 || farthest <= 1 ? 0 : Math.min(1 - nearest, farthest - 1) * scale;
   }
-  const mark = region, into = Math.min(overlap1d(r.x, r.x + r.width, mark.x, mark.x + mark.width), overlap1d(r.y, r.y + r.height, mark.y, mark.y + mark.height));
-  if (into <= 0 || mark.type === 'enclosure') return Math.max(0, into);
+  const mark = region.painted ?? region, into = Math.min(overlap1d(r.x, r.x + r.width, mark.x, mark.x + mark.width), overlap1d(r.y, r.y + r.height, mark.y, mark.y + mark.height));
+  if (into <= 0 || region.type === 'enclosure') return Math.max(0, into);
   const beyond = Math.max(mark.x - r.x, r.x + r.width - mark.x - mark.width, mark.y - r.y, r.y + r.height - mark.y - mark.height);
   return Math.max(0, Math.min(into, beyond));
 }

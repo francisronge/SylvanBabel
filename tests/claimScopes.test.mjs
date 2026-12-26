@@ -15,13 +15,15 @@ const claims = (relation, currentForest) => dispatch(relation, currentForest).cl
 const by = (relation, id, currentForest) => claims(relation, currentForest).filter(claim => claim.facet.recipe.id === id);
 
 test('explicit form tuples preserve their exact pair and reject competing or unasserted licensing', () => {
+  // One head giving another its form is drawn as the inflection curve ("Build 1!", Francis, 26 Dec 2026).
+  const formClaims = (...args) => [...by(args[0], 'verbal-inflection', args[2]), ...by(...args)];
   const relation = { relation: 'participial form licensing', anchors: { licensor: 't', licensedHead: 'p' }, values: { form: 'opaque form' } };
-  assert.equal(by(relation, 'feature.dependency').length, 1);
+  assert.deepEqual(claims(relation).map(claim => claim.facet.recipe.id), ['verbal-inflection']);
   for (const extra of [{ probe: 'other' }, { goal: 'other' }])
-    assert.equal(by({ ...relation, anchors: { ...relation.anchors, ...extra } }, 'feature.dependency').length, 0);
+    assert.equal(formClaims({ ...relation, anchors: { ...relation.anchors, ...extra } }, 'feature.dependency').length, 0);
   for (const prefix of ['Denied', 'Rejected', 'Required', 'Requested', 'Expected', 'Pending'])
-    assert.equal(by({ ...relation, relation: `${prefix} ${relation.relation}` }, 'feature.dependency').length, 0);
-  assert.equal(by({ ...relation, relation: `${relation.relation} if licensed` }, 'feature.dependency').length, 0);
+    assert.equal(formClaims({ ...relation, relation: `${prefix} ${relation.relation}` }, 'feature.dependency').length, 0);
+  assert.equal(formClaims({ ...relation, relation: `${relation.relation} if licensed` }, 'feature.dependency').length, 0);
 });
 
 test('category-confirmed force properties preserve their literal and local assertion', () => {
@@ -130,16 +132,18 @@ test('selected mood licensing uses its exact functional recipient and current ma
 });
 
 test('an explicitly named participle earns only its exact asserted selected form', () => {
+  // One head giving another its form is drawn as the inflection curve ("Build 1!", Francis, 26 Dec 2026).
+  const formClaims = (...args) => [...by(args[0], 'verbal-inflection', args[2]), ...by(...args)];
   const relation = { relation: 'perfect-participle selection', anchors: { auxiliary: 't', participle: 'p' }, values: { form: 'perfect participle' } };
-  assert.equal(by(relation, 'feature.dependency').length, 1);
+  assert.deepEqual(claims(relation).map(claim => claim.facet.recipe.id), ['verbal-inflection']);
   for (const values of [{ requiredForm: 'perfect participle' }, { form: 'other form' }, { form: 'perfect participle', status: 'pending' }])
-    assert.equal(by({ ...relation, values }, 'feature.dependency').length, 0);
+    assert.equal(formClaims({ ...relation, values }, 'feature.dependency').length, 0);
   for (const label of ['Required perfect-participle selection', 'perfect-participle selection if licensed'])
-    assert.equal(by({ ...relation, relation: label }, 'feature.dependency').length, 0);
-  assert.equal(by({ ...relation, anchors: { ...relation.anchors, goal: 'other' } }, 'feature.dependency').length, 0);
-  assert.equal(by(relation, 'feature.dependency', [...forest, leaf('p', 'V')]).length, 0);
+    assert.equal(formClaims({ ...relation, relation: label }, 'feature.dependency').length, 0);
+  assert.equal(formClaims({ ...relation, anchors: { ...relation.anchors, goal: 'other' } }, 'feature.dependency').length, 0);
+  assert.equal(formClaims(relation, 'feature.dependency', [...forest, leaf('p', 'V')]).length, 0);
   const phrase = structuredClone(forest); phrase[0].children.find(node => node.id === 'p').label = 'VP';
-  assert.equal(by(relation, 'feature.dependency', phrase).length, 0);
+  assert.equal(formClaims(relation, 'feature.dependency', phrase).length, 0);
 });
 
 test('relative concord keeps its named bearers and only corroborated determiner context', () => {

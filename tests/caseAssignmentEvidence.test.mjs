@@ -111,11 +111,22 @@ test('an asserted Case assignment gives its governor the one unnamed nominal it 
   assert.deepEqual(relation, original);
 });
 
+// Francis approved on 26 Dec 2026: "And teach Babel standard wording."
+test('government naming a Case value assigns it to the nominal the head governs', () => {
+  for (const [name, anchors] of [['government and Case', { governor: 'verb', governee: 'object' }],
+    ['government and accusative Case', { governor: 'verb', complement: 'object' }]]) {
+    assert.deepEqual(paths({ relation: name, anchors, values: { case: 'accusative' } }).map(path => [path.fromNodeId, path.toNodeId, path.label]),
+      [['verb', 'object', 'accusative']], name);
+    assert.deepEqual(paths({ relation: `no ${name}`, anchors, values: { case: 'accusative' } }), []);
+    for (const governee of ['subject', 'vp', 'inflection']) assert.deepEqual(paths({ relation: name,
+      anchors: { governor: 'verb', governee }, values: { case: 'accusative' } }), [], governee);
+  }
+});
+
 test('structure does not supply a recipient the claim or its configuration leaves open', () => {
   const base = { relation: 'government and Case licensing', anchors: { governor: 'verb', governee: 'object' }, values: { case: 'accusative' } };
   for (const relation of [
     { ...base, relation: 'government' },
-    { ...base, relation: 'government and Case' },
     { ...base, values: {} },
     { ...base, anchors: { governor: 'verb', governee: 'subject' } },
     { ...base, anchors: { governor: 'verb', governee: 'vp' } },

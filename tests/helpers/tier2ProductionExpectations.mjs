@@ -35,6 +35,8 @@ const maps = {
   'feature-sharing': [check('shapeDrawing', 'Feature vine', '.babel-feature-sharing-vine', 'babel-feature-sharing-vine', { minCount: 2 })],
   'agreement.cycle': [check('shapeDrawing', 'Cycle badge', '.babel-agree-cycle-badge')],
   'feature.dependency': [check('caseFeatureDrawing', 'Feature connectors', '.babel-case-assignment-path'), check('caseFeatureDrawing', 'Feature connectors', '.babel-case-collection-path')],
+  'verbal-inflection': [check('shapeDrawing', 'Inflection curve', '.babel-inflection-path')],
+  'scope.region': [check('phraseDrawing', 'Scope domain', '.babel-scope-box')],
   'dependent-case': [check('shapeDrawing', 'Dependent-case elbow', '.babel-dependent-case-elbow')],
   'accord': [check('scopeDrawing', 'Accord connector', '.babel-accord-path'), check('scopeDrawing', 'Boxed index', '.babel-accord-index-box')],
   'phase.domain': [check('shapeDrawing', 'Phase arc', '.babel-phase-arc')],
