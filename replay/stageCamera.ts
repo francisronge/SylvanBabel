@@ -9,9 +9,10 @@ import { bindRelationPlanFrame } from './relations/geometryBinding.ts';
 import { isRoutedPath, stagePositionProvider, trajectoryPlaqueObstacles, trajectoryPoints, treeLabelBoxes } from './relations/trajectoryObstacles.ts';
 import { boundOverlayBounds, quadraticRouteBounds, TRAJECTORY_CLEARANCE, type OverlayBounds } from './relations/geometryBounds.ts';
 import { boxedScopes, sceneScopeBox } from './relations/scopeOutline.ts';
+import { HEAD_LINKS } from './relations/headLinkGeometry.ts';
 import { controlPlaqueObstacles } from './relations/controlPlaqueSpace.ts';
 import { predicationPlaqueObstacles } from './relations/predicationPlaqueSpace.ts';
-import { nativePlaqueFootprints, nativePlaqueObstacles } from './relations/nativePlaqueSpace.ts';
+import { isFixedNativePlaque, nativePlaqueFootprints, nativePlaqueObstacles } from './relations/nativePlaqueSpace.ts';
 import { prepareLifetimePlaqueSpaces, type LifetimeScene } from './relations/plaqueLifetimeSpace.ts';
 import {
   caseAssignmentSource,
@@ -1491,9 +1492,9 @@ export function measureStagePlaqueSpace(input: StageLayoutInput, geometry?: Stag
     const byId = indexHierarchyNodesByIdAndAliases(currentNodes);
     const items = authoredItems.map(item => resolveDisplayedTrajectoryAttachments(item,
       id => byId.get(id)?.data, { stageIndex: input.stageIndex, playedRelationIndices: scene.playedRelations }));
-    const labels = input.treeLabelRuns && items.some(item => item.kind === 'undirected-link'
-      && ['predication', 'feature-sharing'].includes(item.linkStyle)
-      || item.kind === 'directed-path' && ['dependent-case', 'case-assignment'].includes(item.pathStyle))
+    const labels = input.treeLabelRuns && items.some(item => isFixedNativePlaque(item)
+      || item.kind === 'undirected-link' && item.linkStyle === 'predication'
+      || item.kind === 'directed-path' && item.pathStyle === 'case-assignment')
       ? sceneLabelRuns(input, scene.stepIndices) : new Map<string, TreeLabelRuns[]>();
     /** The obstacles of these items' marks, with this syntax. */
     const obstaclesOf = (marks: typeof items, currentNodes: d3.HierarchyPointNode<SyntaxNode>[],
@@ -1730,7 +1731,7 @@ const MEASURED_MARKS: ReadonlySet<string> = new Set(['trajectory', 'fallback', '
   'node-plaque/theta-grid', 'node-plaque/feature', 'node-plaque/realization', 'node-badges/theta-role',
   'directed-path/case-assignment', 'directed-path/case-agree',
   'undirected-link/pair-merge', 'undirected-link/predication', 'undirected-link/feature-sharing',
-  'undirected-link/verbal-inflection']);
+  'node-plaque/selection', ...HEAD_LINKS.map(style => `undirected-link/${style}`)]);
 const isMeasuredMark = (item: RelationPlanItem) => MEASURED_MARKS.has(item.kind === 'node-plaque' ? `${item.kind}/${item.plaqueStyle}`
   : item.kind === 'node-badges' ? `${item.kind}/${item.badgeStyle}` : item.kind === 'directed-path' ? `${item.kind}/${item.pathStyle}`
     : item.kind === 'undirected-link' ? `${item.kind}/${item.linkStyle}` : item.kind);
@@ -1840,8 +1841,7 @@ function measureStageCameraBounds({ steps, stageIndex, completedCanvas, plan, wi
       });
     }
     const items = plan?.frames[stageIndex]?.items ?? [];
-    if (includePlaques && items.some(item => item.kind === 'undirected-link' && item.linkStyle === 'feature-sharing'
-      || item.kind === 'directed-path' && item.pathStyle === 'dependent-case')) {
+    if (includePlaques && items.some(isFixedNativePlaque)) {
       // Fixed native plaques: the measured footprint allocation reserves for them.
       nativePlaqueFootprints(items, fitNodes, { measureCategoryText, measureTreeInk,
         labels: sceneLabelRuns({ steps, completedCanvas, treeLabelRuns }, stepIndices), measureTreeLabel, measurePlaqueText }).forEach(rect => includeMark({

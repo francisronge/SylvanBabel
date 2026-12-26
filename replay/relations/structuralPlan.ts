@@ -10,6 +10,8 @@ import {
 } from './planValues.ts';
 import type { RegisteredPlanCompilers } from './registeredPlanContext.ts';
 import { tier2NativePlaqueRows } from './tier2EvidenceQueries.ts';
+import type { UndirectedLinkStyle } from './renderPlan.ts';
+import type { Tier2VisualPrimitiveName } from './tier2FacetTypes.ts';
 import { singleValue } from './tier2PlanValues.ts';
 import { headWordNodeId } from './verbalInflectionEvidence.ts';
 
@@ -317,6 +319,20 @@ const polarityLicensingFacet = (context: FacetPlanContext) => {
   return;
 };
 
+/** A mark from one head to others, drawn where their words stand. */
+const headLink = ({ push, base, facet, one, many, nodes }: FacetPlanContext, piece: Tier2VisualPrimitiveName,
+  linkStyle: UndirectedLinkStyle, source: string, target: string) => push({
+  ...base(facet, [piece], `${linkStyle}.path`),
+  kind: 'undirected-link',
+  pairs: many(target).map(toNodeId => {
+    const ends = [one(source), toNodeId], words = ends.map(nodeId => headWordNodeId(nodeId, nodes));
+    // Two heads spelled by one word keep their own places.
+    const elsewhere = words[0] !== words[1] && words.some((nodeId, index) => nodeId !== ends[index]);
+    return { fromNodeId: ends[0], toNodeId, ...(elsewhere ? { positionNodeIds: words } : {}) };
+  }),
+  linkStyle
+});
+
 export const structuralFacetPlan = {
   'binding.dependency': (context: FacetPlanContext) => {
     const { one, push, base, facet, evidence, dependencyIndexFor, dependencyKey, nodes, state } = context;
@@ -490,20 +506,17 @@ export const structuralFacetPlan = {
     });
     return;
   },
-  'verbal-inflection': (context: FacetPlanContext) => {
-    const { push, base, facet, one, nodes } = context;
-    const pair = { fromNodeId: one('inflection.source'), toNodeId: one('inflection.target') };
-    const ends = [pair.fromNodeId, pair.toNodeId], words = ends.map(nodeId => headWordNodeId(nodeId, nodes));
-    // Two heads spelled by one word keep their own places.
-    const elsewhere = words[0] !== words[1] && words.some((nodeId, index) => nodeId !== ends[index]);
-    push({
-      ...base(facet, ['Inflection curve'], 'verbal-inflection.path'),
-      kind: 'undirected-link',
-      pairs: [{ ...pair, ...(elsewhere ? { positionNodeIds: words } : {}) }],
-      linkStyle: 'verbal-inflection'
-    });
-    return;
-  },
+  'verbal-inflection': (context: FacetPlanContext) => headLink(context, 'Inflection curve', 'verbal-inflection', 'inflection.source', 'inflection.target'),
+  'selection': ({ push, base, facet, one, evidence }: FacetPlanContext) => push({
+    ...base(facet, ['Selection feature'], 'selection.feature'),
+    kind: 'node-plaque',
+    anchorNodeIds: [one('selection.head')],
+    plaqueStyle: 'selection',
+    rows: [{ label: `[\u2022${singleValue(evidence, 'selection.feature')}\u2022]`, value: '' }]
+  }),
+  'government': (context: FacetPlanContext) => headLink(context, 'Government arrow', 'government', 'government.source', 'government.target'),
+  'conditioned-form': (context: FacetPlanContext) => headLink(context, 'Conditioning arrow', 'conditioned-form', 'conditioned.form', 'conditioned.context'),
+  'word-building': (context: FacetPlanContext) => headLink(context, 'Word bracket', 'word-building', 'word.host', 'word.dependents'),
   'polarity.licensing': polarityLicensingFacet,
   'strong-npi': polarityLicensingFacet,
   'storage.ledger': (context: FacetPlanContext) => {

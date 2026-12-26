@@ -1,3 +1,4 @@
+import { isHeadLink } from './headLinkGeometry.ts';
 import * as d3 from 'd3';
 import type { SyntaxNode } from '../../types.ts';
 import { isDisplayTerminalNode } from '../replaySurfaceNotation.ts';
@@ -51,7 +52,7 @@ export const trajectoryPoints = (path: BoundTrajectory) => path.route === 'cubic
 
 /** The marks whose painted path the binder decides, so labels and plaques clear it. */
 export const isRoutedPath = (item: RelationPlanItem) => item.kind === 'trajectory'
-  || item.kind === 'undirected-link' && item.linkStyle === 'verbal-inflection';
+  || isHeadLink(item);
 
 /** The plaque obstacles of a stage's trajectory items over one scene's syntax
  * (`byId`): the trajectory binder's actual paths, sampled into boxes.

@@ -9,6 +9,7 @@ import {
   blockingCrossSegments,
   dependentCaseStatePlaques,
   featureSharingPlaqueRect,
+  vineStarts,
   featureSharingVinePaths,
   fongComponentArcPath,
   fongComponentLabelPoint,
@@ -22,7 +23,7 @@ import {
 import {
   type RelationPlanItem
 } from '../../replay/relations/renderPlan.ts';
-import { verbalInflectionCurve } from '../../replay/relations/verbalInflectionGeometry.ts';
+import { headLinkGroups, headLinkShape, isHeadLinkStyle } from '../../replay/relations/headLinkGeometry.ts';
 import {
   isNullLike,
   resolveLeafSurface
@@ -366,10 +367,8 @@ export function createShapeDrawing({
         const layer = ensureAgreementCaseRelationLayer();
         bearerIds.forEach((nodeId) => markPreterminalLensNode(nodeId, 'feature-bearer'));
         const convergence = vineConvergence(bearerRects.map(entry => entry.rect));
-        const vinePaths = featureSharingVinePaths(bearerRects.map(({ rect }) => ({
-          x: rect.x + rect.width / 2,
-          y: rect.y + rect.height + 22
-        })), convergence, bearerRects.map(({ rect }) => rect));
+        const words = bearerRects.map(({ rect }) => rect);
+        const vinePaths = featureSharingVinePaths(vineStarts(words), convergence, words);
         vinePaths.forEach(path => {
           layer.append('path')
             .attr('class', 'babel-feature-sharing-vine')
@@ -517,20 +516,21 @@ export function createShapeDrawing({
       return;
     }
 
-    if (primitive.shapeStyle === 'verbal-inflection') {
+    if (isHeadLinkStyle(primitive.shapeStyle)) {
+      const linkStyle = primitive.shapeStyle;
       queueAcceptedRelationDraw(planItem, emphasis, () => {
         const item = planItem.kind === 'undirected-link' ? planItem : null;
         const layer = ensureAgreementCaseRelationLayer();
-        item?.pairs.forEach(pair => {
+        if (item) headLinkGroups(item).forEach(group => {
           const head = (nodeId: string) => {
             const word = measuredTerminalSubtreeRectNow(nodeId), label = measuredTreeLabelRectNow(nodeId, false) ?? word;
             return label && { label, word };
           };
-          const [from, to] = [pair.fromNodeId, pair.toNodeId]
-            .map((nodeId, index) => head(pair.positionNodeIds?.[index] ?? nodeId) ?? head(nodeId));
-          if (!from || !to) return;
-          const curve = verbalInflectionCurve(from, to, measuredTreeLabelRects());
-          layer.append('path').attr('class', 'babel-inflection-path').attr('d', curve.d).attr('opacity', opacity);
+          const heads = group.flatMap(({ nodeId, wordAt }) => head(wordAt) ?? head(nodeId) ?? []);
+          if (heads.length !== group.length) return;
+          layer.append('path').attr('class', `babel-head-link babel-${linkStyle === 'verbal-inflection' ? 'inflection-path' : linkStyle}`)
+            .attr('d', headLinkShape(linkStyle, heads, measuredTreeLabelRects()).d).attr('opacity', opacity)
+            .attr('marker-end', primitive.arrowhead ? `url(#babel-agree-arrow-${activeDerivationFrameIndex})` : null);
         });
       });
       return;

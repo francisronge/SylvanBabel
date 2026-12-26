@@ -242,8 +242,10 @@ test('assignment context cannot guess a domain or choose between competing inter
 
 test('assignment interpretation cannot fill missing literals or turn government and licensing into Agree', () => {
   const forest = [leaf('source', 'read'), leaf('target', 'books')];
+  // Government has its own arrow ("More drawings do not hurt", Francis, 26 Dec 2026); it is still never Agree.
+  assert.deepEqual(facetIds(dispatch({ relation: 'Case accusative, theta Theme, successful licensing',
+    anchors: { governor: 'source', trace: 'target' }, values: { licensing: 'ECP', Case: 'accusative' } }, forest)), ['government']);
   for (const [anchors, values] of [
-    [{ governor: 'source', trace: 'target' }, { licensing: 'ECP', Case: 'accusative' }],
     [{ assigner: 'source', assignee: 'target' }, {}],
     [{ assigner: 'source', assignee: 'target' }, { role: 'Theme' }],
     [{ assigner: 'source', assignee: 'target' }, { thetaRole: 'Theme', case: 'Accusative' }],

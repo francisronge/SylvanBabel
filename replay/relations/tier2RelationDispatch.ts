@@ -50,6 +50,7 @@ import { indexMovementOccurrences, sameMovementSourceSlot } from './movementSour
 import { readStructuralMovementForStages } from './structuralMovement.ts';
 import { PRODUCTION_RENDER_FAMILIES } from './renderFamilies.ts';
 import { typedInterpretiveRoles, typedThematicAssignment } from './thematicAssignment.ts';
+import { recoverHeadRelations } from './headRelationEvidence.ts';
 import { recoverStandardWording } from './standardWording.ts';
 import { structuralClaimScopes, structuralRecognitionRules, type StructuralRuleId } from './structuralRecognition.ts';
 import { indexTier2Forests, type Tier2ForestIndexes } from './tier2EvidenceQueries.ts';
@@ -719,11 +720,11 @@ export const dispatchRelationClaims = (
   let completedClaims = registryEntry ? [...selected, ...continued]
     : ownFiniteTenseContext([...selected, ...continued], evidence, indexes);
   if (!registryEntry && !completedClaims.length && !relation.relationContractFailure)
-    completedClaims = recoverStandardWording(evidence).flatMap(scope => {
+    completedClaims = [recoverStandardWording, recoverHeadRelations].map(recover => recover(evidence)).find(scopes => scopes.length)?.flatMap(scope => {
       const recipe = TIER2_FACET_RECIPES.find(entry => entry.id === scope.kind)!;
       const evaluation = evaluateTier2FacetRecipe(recipe, scope.evidence, indexes);
       return evaluation.complete ? [{ recipe, evaluation, evidence: scope.evidence, origins: scope.origins }] : [];
-    });
+    }) ?? [];
   // An unregistered envelope that earned no claim may still earn one from its
   // structure alone; see structuralRecognitionRules.
   const structuralRulesUsed: StructuralRuleId[] = [];

@@ -111,10 +111,12 @@ describe('Shared relation participants', () => {
     return { relation, result, labelled: witnesses(result.items.find(item => item.kind === 'fallback')) };
   };
 
-  test('a government claim with no picture of its own labels both participants', () => {
-    const { labelled, result } = savedClaim('astra-xbar', 3, 1);
-    assert.deepEqual(labelled, ['complexC', 'tenseI']);
-    assert.ok(result.items.every(item => item.kind === 'fallback'));
+  test('a claim with no picture of its own labels both participants', () => {
+    const { derivationStages: stages } = saved.find(record => record.name === 'astra-xbar');
+    const { items } = inspect({ relation: 'chain visibility', anchors: { left: 'complexC', right: 'tenseI' }, values: { licensing: 'ECP' } },
+      stages[3].workspaceForest, stages[2].workspaceForest);
+    assert.deepEqual(witnesses(items.find(item => item.kind === 'fallback')), ['complexC', 'tenseI']);
+    assert.ok(items.every(item => item.kind === 'fallback'));
   });
 
   test('a drawn binding labels only the governor its path leaves out', () => {

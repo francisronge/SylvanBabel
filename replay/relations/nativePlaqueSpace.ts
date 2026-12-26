@@ -6,8 +6,9 @@ import { indexHierarchyNodesByIdAndAliases } from '../replayCanvas.ts';
 import { isDisplayTerminalNode } from '../replaySurfaceNotation.ts';
 import { treeInkObstacles, type TreeInkTextMeasure } from '../treeInkGeometry.ts';
 import type { TreeLabelBounds, TreeLabelMeasure, TreeLabelRuns } from '../treeLabelRuns.ts';
-import { dependentCaseStatePlaques } from './markGeometry.ts';
-import { nativeRelationPlaqueRects, type PlaqueRect } from './plaquePlacement.ts';
+import { dependentCaseStatePlaques, featureSharingVineRoutes, vineConvergence, vineStarts } from './markGeometry.ts';
+import type { Point } from './overlayGeometry.ts';
+import { nativeRelationPlaqueRects, outerLabelSide, selectionFeatureRects, type PlaqueRect } from './plaquePlacement.ts';
 import type { PlaqueTextMeasure } from './plaqueTextLayout.ts';
 import { boundingRect } from './rectGeometry.ts';
 import type { RelationPlanItem } from './renderPlan.ts';
@@ -22,22 +23,32 @@ type NativePlaqueMeasures = {
   measurePlaqueText?: PlaqueTextMeasure;
 };
 
+export const isFixedNativePlaque = (item: RelationPlanItem) => item.kind === 'undirected-link' && item.linkStyle === 'feature-sharing'
+  || item.kind === 'directed-path' && item.pathStyle === 'dependent-case'
+  || item.kind === 'node-plaque' && item.plaqueStyle === 'selection';
+
 /** Fixed native plaques keep their geometry. Other plaques reserve their full
  * measured footprint, including the range of retained terminal/index variants. */
 export function nativePlaqueObstacles(items: RelationPlanItem[], nodes: Node[], measures: NativePlaqueMeasures = {}): PlaqueRect[] {
-  return nativePlaqueFootprints(items, nodes, measures).map(bounds =>
-    ({ x: bounds.x - 6, y: bounds.y - 6, width: bounds.width + 12, height: bounds.height + 12, plaqueShell: true }));
+  const { footprints, vines } = nativePlaqueSpace(items, nodes, measures);
+  return [...footprints.map(bounds =>
+    ({ x: bounds.x - 6, y: bounds.y - 6, width: bounds.width + 12, height: bounds.height + 12, plaqueShell: true })),
+  ...vines.flatMap(points => points.slice(1).map((point, index) => boundingRect([points[index], point]
+    .map(({ x, y }) => ({ x: x - 5, y: y - 5, width: 10, height: 10 })))))];
 }
 
 /** Each fixed native plaque's measured footprint: the union of its boxes over the
  * retained label variants of its anchors. Allocation reserves it and the stage
  * camera fits it, so both read the same measured labels. */
-export function nativePlaqueFootprints(items: RelationPlanItem[], nodes: Node[], {
+export const nativePlaqueFootprints = (items: RelationPlanItem[], nodes: Node[], measures: NativePlaqueMeasures = {}): PlaqueRect[] =>
+  nativePlaqueSpace(items, nodes, measures).footprints;
+
+/** The footprints, and the vines that lead to a shared-feature plaque: other plaques keep clear of both. */
+function nativePlaqueSpace(items: RelationPlanItem[], nodes: Node[], {
   measureCategoryText, measureTreeInk, labels, measureTreeLabel, measurePlaqueText
-}: NativePlaqueMeasures = {}): PlaqueRect[] {
-  const fixed = items.filter(item => item.kind === 'undirected-link' && item.linkStyle === 'feature-sharing'
-    || item.kind === 'directed-path' && item.pathStyle === 'dependent-case');
-  if (!fixed.length) return [];
+}: NativePlaqueMeasures): { footprints: PlaqueRect[]; vines: Point[][] } {
+  const fixed = items.filter(isFixedNativePlaque);
+  if (!fixed.length) return { footprints: [], vines: [] };
   const visible = new Set(nodes), byId = indexHierarchyNodesByIdAndAliases(nodes);
   // A label's own boxes depend only on its node, so the conservative fallback is
   // measured only for nodes that lack complete label metrics, when first needed.
@@ -87,7 +98,19 @@ export function nativePlaqueFootprints(items: RelationPlanItem[], nodes: Node[],
     const result: [PlaqueRect, PlaqueRect] = [edge(false), edge(true)];
     anchors.set(key, result); return result;
   };
-  return fixed.flatMap(item => {
+  const selection = [0, 1].map(edge => selectionFeatureRects(fixed, id => anchor(id, false)?.[edge] ?? null,
+    id => outerLabelSide(byId.get(id)!), measurePlaqueText));
+  const vines = fixed.flatMap(item => {
+    if (item.kind !== 'undirected-link') return [];
+    const words = [...new Set(item.pairs.flatMap(pair => [pair.fromNodeId, pair.toNodeId]))]
+      .flatMap(id => anchor(id, true)?.[1] ?? []);
+    return words.length < 2 ? [] : featureSharingVineRoutes(vineStarts(words), vineConvergence(words), words).map(route => route.points);
+  });
+  const footprints = fixed.flatMap((item, index) => {
+    if (item.kind === 'node-plaque') {
+      const boxes = selection.flatMap(rects => rects.get(index) ?? []);
+      return boxes.length ? [boundingRect(boxes)] : [];
+    }
     let alternatives: PlaqueRect[][];
     if (item.kind === 'directed-path') {
       const probe = anchor(item.fromNodeId, true), goal = anchor(item.toNodeId, true);
@@ -109,4 +132,5 @@ export function nativePlaqueFootprints(items: RelationPlanItem[], nodes: Node[],
     }
     return (alternatives[0] ?? []).map((box, index) => boundingRect(alternatives.map(rects => rects[index] ?? box)));
   });
+  return { footprints, vines };
 }
