@@ -42,7 +42,7 @@ const PreparedTreeVisualizer: React.FC<AsyncTreeVisualizerProps> = (props) => {
   const current = state?.input === input && state.attempt === attempt ? state : null;
   if (current?.result) return <TreeVisualizer {...props} {...(folded?.length ? {
     derivationStages: shown.derivationStages, data: buildDerivationCanvasData(shown.derivationStages.at(-1)!.workspaceForest)! } : {})} preparedReplay={current.result} manualCameraState={manualCameraState} />;
-  if (current?.error) return <ViewFailure error={current.error} title="Could not prepare this view."
+  if (current?.error) return <ViewFailure error={current.error}
     onRetry={() => setAttempt(value => value + 1)} />;
   return <div className="w-full h-full flex flex-col items-center justify-center gap-4 text-emerald-200">
     <div role="status" aria-label="Loading">

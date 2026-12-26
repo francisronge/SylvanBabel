@@ -1,6 +1,7 @@
 import React, { Component, createContext, useContext } from 'react';
 import { describeViewError, rethrowViewError } from './viewErrorHandling.ts';
 import { ViewLoadError } from './lazyView.ts';
+import { BrokenView } from './workspace/FailureScreen';
 
 type ViewErrorBoundaryProps = {
   children: React.ReactNode;
@@ -30,18 +31,15 @@ export const ViewFailure: React.FC<{
   retryLabel?: string;
   className?: string;
 }> = ({
-  error, onRetry, title = 'Could not display this view.', message = 'Your analysis is unchanged.',
-  retryLabel = 'Retry view', className = 'w-full h-full min-h-48'
+  error, onRetry, title = 'Babel couldn’t show this tree.', message = 'Your analysis is safe. Try showing it again.',
+  retryLabel = 'Try again', className
 }) => (
-  <div className={`${className} flex flex-col items-center justify-center gap-4 p-6 text-emerald-200`}>
-    <p role="alert" className="font-semibold">{title}</p>
-    <p className="text-sm text-emerald-100/70 text-center max-w-xl">{message}</p>
-    <button type="button" className="rounded-xl border border-emerald-500/30 px-4 py-2" onClick={onRetry}>{retryLabel}</button>
-    <details className="w-full max-w-xl text-sm text-emerald-100/60">
-      <summary className="cursor-pointer">Error details</summary>
-      <pre className="mt-3 whitespace-pre-wrap break-words">{describeViewError(error)}</pre>
+  <BrokenView title={title} message={message} actionLabel={retryLabel} onAction={onRetry} className={className}>
+    <details className="text-[13px] text-emerald-100/50">
+      <summary className="cursor-pointer list-none">Error details</summary>
+      <pre className="mt-3 whitespace-pre-wrap break-words text-left">{describeViewError(error)}</pre>
     </details>
-  </div>
+  </BrokenView>
 );
 
 /** Keep this below analysis ownership so retry remounts the view, never the parse. */

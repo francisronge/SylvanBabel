@@ -36,6 +36,7 @@ import { paintTreeNotes } from './annotations/noteInk';
 import type { Annotation } from '../services/annotations.ts';
 import ReplayPanel, { type ReplayDesk, type ReplayKeep } from './ReplayPanel';
 import LoadingMark from './LoadingMark';
+import { BrokenView } from './workspace/FailureScreen';
 import { createTreeInkTextMeasure } from './treeInkTextMeasure';
 import { createTreeLabelMeasure } from './treeLabelMeasure.ts';
 import type { StepEntrance } from './stepEntrance.ts';
@@ -460,6 +461,7 @@ const TreeVisualizer: React.FC<TreeVisualizerProps> = ({
   const missingReplayCoordinates = Boolean(layoutContent && plaqueLayoutReady && canvasData && (usesDerivationFrames
     ? !replayCoordinates?.get(activeDerivationFrameIndex)?.has(canvasData) : canopyFollowsReplay && !canopyPlaces));
   const layoutReady = settledFontText === fontText && dimensions.width > 0 && plaqueLayoutReady && !missingReplayCoordinates;
+  const layoutFailed = !layoutReady && Boolean(plaqueLayoutError || missingReplayCoordinates);
   const stagePlaqueLayout = useMemo(() => selectReplayPlaqueLayout(replayPlaqueSchedule, activeDerivationFrameIndex),
     [replayPlaqueSchedule, activeDerivationFrameIndex]);
   const activePlaqueLayout = useMemo(() => selectReplayPlaqueLayout(replayPlaqueSchedule, activeDerivationFrameIndex,
@@ -923,7 +925,7 @@ const TreeVisualizer: React.FC<TreeVisualizerProps> = ({
       role={animated ? 'group' : undefined}
       aria-label={animated ? 'Syntax tree. The left and right arrow keys step through it.' : undefined}
       onKeyDown={(event) => {
-        if (!animated || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (!animated || layoutFailed || event.altKey || event.ctrlKey || event.metaKey) return;
         if (event.target instanceof HTMLElement && event.target.closest('input, button, select, textarea, [contenteditable="true"]')) return;
         if (event.key === 'ArrowLeft' && canStepBackward) {
           event.preventDefault();
@@ -980,7 +982,8 @@ const TreeVisualizer: React.FC<TreeVisualizerProps> = ({
           </dl>
         )}
       </div>
-      {animated && playbackSteps.length > 0 && (
+      {/* A tree that cannot be drawn has nothing to replay. An editor keeps the panel, which holds its undo. */}
+      {animated && playbackSteps.length > 0 && (!layoutFailed || desk) && (
         <ReplayPanel
           panelRef={replayPanelRef}
           bottom={uiBounds.bottom}
@@ -1010,9 +1013,8 @@ const TreeVisualizer: React.FC<TreeVisualizerProps> = ({
       )}
       {/* An edit to a copy leaves the tree in place until the changed one is laid out. */}
       {!layoutReady && <div className={`absolute inset-0 z-20 flex items-center justify-center ${editingCopy ? '' : 'bg-[#03130e]/90'}`}>
-        {plaqueLayoutError || missingReplayCoordinates ? <div role="alert" className="text-center text-emerald-100">
-          <p>Could not lay out this tree.</p>
-          <button type="button" onClick={retryPlaqueLayout} className="mt-3 underline">Retry</button>
+        {layoutFailed ? <div className="absolute inset-x-0" style={{ top: uiBounds.top, height: Math.max(0, Math.min(dimensions.height, uiBounds.panelTop) - uiBounds.top) }}>
+          <BrokenView title="Babel couldn’t draw this tree." message="Your analysis is safe. Try drawing it again." actionLabel="Try again" onAction={retryPlaqueLayout} />
         </div> : printTarget !== 'paper' && <div role="status" aria-label="Loading">
           {!editingCopy && <div className="babel-preparation-mark"><LoadingMark compact /></div>}
         </div>}

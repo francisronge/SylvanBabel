@@ -38,7 +38,7 @@ export const preloadTreeVisualizer = (): Promise<AsyncTreeVisualizerModule> => {
 };
 
 // Every consumer must use the module that succeeded. A static import in a
-// second view would reuse the rejected URL even after Retry view recovered.
+// second view would reuse the rejected URL even after Try again recovered.
 export function WithTreeRenderer({ children }: { children: (module: AsyncTreeVisualizerModule) => React.ReactNode }) {
   const [view, setView] = useState<{ module: AsyncTreeVisualizerModule | null; error?: unknown }>(() => ({ module: loaded }));
   const [attempt, setAttempt] = useState(0);
@@ -52,7 +52,7 @@ export function WithTreeRenderer({ children }: { children: (module: AsyncTreeVis
     return () => { current = false; };
   }, [view.module, attempt]);
   if (view.module) return children(view.module);
-  if (view.error) return <ViewFailure error={view.error} title="Could not load the tree view."
+  if (view.error) return <ViewFailure error={view.error} title="The tree view didn’t load." message="Your analysis is safe. Check your connection, then try again."
     onRetry={() => { setView({ module: null }); setAttempt(value => value + 1); }} />;
   // The status AsyncTreeVisualizer shows while it prepares, so loading the chunk
   // reads as the start of that same wait.

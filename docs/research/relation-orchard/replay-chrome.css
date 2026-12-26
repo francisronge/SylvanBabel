@@ -600,6 +600,10 @@ Constrain images and videos to the parent width and preserve their intrinsic asp
 :where(.babel-render-mount) .inset-\[-150\%\] {
   inset: -150%;
 }
+:where(.babel-render-mount) .inset-x-0 {
+  left: 0px;
+  right: 0px;
+}
 :where(.babel-render-mount) .inset-y-0 {
   top: 0px;
   bottom: 0px;
@@ -1002,6 +1006,9 @@ Constrain images and videos to the parent width and preserve their intrinsic asp
 }
 :where(.babel-render-mount) .resize {
   resize: both;
+}
+:where(.babel-render-mount) .list-none {
+  list-style-type: none;
 }
 :where(.babel-render-mount) .grid-cols-\[auto\2c 1fr\] {
   grid-template-columns: auto 1fr;
@@ -1418,9 +1425,6 @@ Constrain images and videos to the parent width and preserve their intrinsic asp
 :where(.babel-render-mount) .p-5 {
   padding: 1.25rem;
 }
-:where(.babel-render-mount) .p-6 {
-  padding: 1.5rem;
-}
 :where(.babel-render-mount) .px-1\.5 {
   padding-left: 0.375rem;
   padding-right: 0.375rem;
@@ -1682,8 +1686,8 @@ Constrain images and videos to the parent width and preserve their intrinsic asp
   --tw-text-opacity: 1;
   color: rgb(209 250 229 / var(--tw-text-opacity, 1));
 }
-:where(.babel-render-mount) .text-emerald-100\/60 {
-  color: rgb(209 250 229 / 0.6);
+:where(.babel-render-mount) .text-emerald-100\/50 {
+  color: rgb(209 250 229 / 0.5);
 }
 :where(.babel-render-mount) .text-emerald-100\/70 {
   color: rgb(209 250 229 / 0.7);
@@ -2286,6 +2290,8 @@ Constrain images and videos to the parent width and preserve their intrinsic asp
 
 /* Failure screens (components/workspace/FailureScreen.tsx): each tree plays one
    moment as the screen appears, then rests in its final state. */
+/* Nothing to see larger when the tree could not be drawn. */
+:where(.babel-render-mount) body:has([data-babel-broken-view]) .keyboard-hint { display: none; }
 :where(.babel-render-mount) .failure-arm {
   transform-box: view-box;
   transform-origin: var(--arm-x) var(--arm-y);
@@ -2727,6 +2733,71 @@ Constrain images and videos to the parent width and preserve their intrinsic asp
 
   :where(.babel-render-mount) .md\:tracking-widest {
     letter-spacing: 0.1em;
+  }
+
+  @media (min-height: 700px) {
+
+    :where(.babel-render-mount) .md\:roomy\:mt-3 {
+      margin-top: 0.75rem;
+    }
+
+    :where(.babel-render-mount) .md\:roomy\:mt-9 {
+      margin-top: 2.25rem;
+    }
+
+    :where(.babel-render-mount) .md\:roomy\:w-\[min\(440px\2c 48vh\)\] {
+      width: min(440px,48vh);
+    }
+
+    :where(.babel-render-mount) .md\:roomy\:w-\[min\(470px\2c 51vh\)\] {
+      width: min(470px,51vh);
+    }
+
+    :where(.babel-render-mount) .md\:roomy\:w-\[min\(600px\2c 66vh\)\] {
+      width: min(600px,66vh);
+    }
+
+    :where(.babel-render-mount) .md\:roomy\:max-w-3xl {
+      max-width: 48rem;
+    }
+
+    :where(.babel-render-mount) .md\:roomy\:max-w-\[28rem\] {
+      max-width: 28rem;
+    }
+
+    :where(.babel-render-mount) .md\:roomy\:max-w-\[32rem\] {
+      max-width: 32rem;
+    }
+
+    :where(.babel-render-mount) .md\:roomy\:text-balance {
+      text-wrap: balance;
+    }
+
+    :where(.babel-render-mount) .md\:roomy\:px-7 {
+      padding-left: 1.75rem;
+      padding-right: 1.75rem;
+    }
+
+    :where(.babel-render-mount) .md\:roomy\:py-3 {
+      padding-top: 0.75rem;
+      padding-bottom: 0.75rem;
+    }
+
+    :where(.babel-render-mount) .md\:roomy\:text-\[17px\] {
+      font-size: 17px;
+    }
+
+    :where(.babel-render-mount) .md\:roomy\:text-\[21px\] {
+      font-size: 21px;
+    }
+
+    :where(.babel-render-mount) .md\:roomy\:text-\[28px\] {
+      font-size: 28px;
+    }
+
+    :where(.babel-render-mount) .md\:roomy\:text-\[34px\] {
+      font-size: 34px;
+    }
   }
 }
 @media (min-width: 1280px) {

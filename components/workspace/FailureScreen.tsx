@@ -198,8 +198,8 @@ const Sundown = () => {
 // frame; the sundown is a wide horizon, cropped close so it fills the same width.
 const TALL_VIEW = `-20 -42 ${W + 40} ${H + 74}`;
 const HORIZON_VIEW = `-20 ${GROUND_Y - 146} ${W + 40} 170`;
-const TALL_SIZE = 'w-[min(280px,74vw)]';
-const WIDE_SIZE = 'w-[min(380px,86vw)]';
+const TALL_SIZE = 'w-[min(280px,74vw)] md:roomy:w-[min(440px,48vh)]';
+const WIDE_SIZE = 'w-[min(380px,86vw)] md:roomy:w-[min(600px,66vh)]';
 const ART: Record<FailureKind, { Art: React.FC; viewBox: string; size: string }> = {
   broken: { Art: BrokenTree, viewBox: TALL_VIEW, size: TALL_SIZE },
   sentence: { Art: BrokenTree, viewBox: TALL_VIEW, size: TALL_SIZE },
@@ -216,6 +216,25 @@ export interface FailureScreenProps {
   onEdit: () => void;
   onOpenTreeBank: () => void;
 }
+
+const PRIMARY_ACTION = 'rounded-full px-5 py-2.5 text-[14px] md:roomy:px-7 md:roomy:py-3 md:roomy:text-[17px] font-semibold bg-[#a7f3d0] text-[#04261b] border border-[#a7f3d0] hover:brightness-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#efe3bf] focus-visible:ring-offset-2 focus-visible:ring-offset-[#020806]';
+
+/** A finished analysis Babel could not draw or show: the failure screen's broken
+ * tree in place of the view, and one action that tries the view again. It stands
+ * alone on the whole canvas. */
+export const BrokenView: React.FC<{
+  title: string; message: string; actionLabel: string; onAction: () => void; className?: string; children?: React.ReactNode;
+}> = ({ title, message, actionLabel, onAction, className = 'w-full h-full min-h-48', children }) => (
+  <div data-babel-broken-view="true" className={`${className} flex flex-col items-center overflow-y-auto px-6 py-3 text-center`}>
+    <svg viewBox={TALL_VIEW} className={`${TALL_SIZE} h-auto min-h-16 overflow-visible mt-auto`} aria-hidden="true"><BrokenTree /></svg>
+    <div className="shrink-0 mt-6 md:mt-8 [@media(max-height:520px)]:mt-2">
+      <p role="alert" className="serif text-[22px] md:text-[24px] md:roomy:text-[34px] leading-tight text-emerald-50">{title}</p>
+      <p className="serif italic text-[16px] md:text-[17px] md:roomy:text-[21px] leading-relaxed text-emerald-300/90 max-w-[24rem] md:roomy:max-w-[32rem] md:roomy:text-balance mx-auto mt-2 md:roomy:mt-3">{message}</p>
+    </div>
+    <button type="button" onClick={onAction} className={`${PRIMARY_ACTION} shrink-0 mt-7 md:roomy:mt-9 [@media(max-height:520px)]:mt-3 ${children ? '' : 'mb-auto'}`}>{actionLabel}</button>
+    {children && <div className="w-full max-w-xl shrink-0 mt-6 mb-auto">{children}</div>}
+  </div>
+);
 
 const FailureScreen: React.FC<FailureScreenProps> = ({ error, sentence, onRetry, onEdit, onOpenTreeBank }) => {
   const copy = describeFailure(error);
@@ -236,7 +255,7 @@ const FailureScreen: React.FC<FailureScreenProps> = ({ error, sentence, onRetry,
       }}
     >
       {sentence && (
-        <p dir="auto" className="serif italic text-[20px] md:text-[22px] leading-snug text-emerald-50 max-w-xl mt-auto mb-6 md:mb-8 [@media(max-height:520px)]:mb-2 [overflow-wrap:anywhere] shrink-0 max-h-[5.5em] [@media(max-height:520px)]:max-h-[2.75em] overflow-y-auto">
+        <p dir="auto" className="serif italic text-[20px] md:text-[22px] md:roomy:text-[28px] leading-snug text-emerald-50 max-w-xl md:roomy:max-w-3xl mt-auto mb-6 md:mb-8 [@media(max-height:520px)]:mb-2 [overflow-wrap:anywhere] shrink-0 max-h-[5.5em] [@media(max-height:520px)]:max-h-[2.75em] overflow-y-auto">
           “{sentence}”
         </p>
       )}
@@ -244,8 +263,8 @@ const FailureScreen: React.FC<FailureScreenProps> = ({ error, sentence, onRetry,
         <Art />
       </svg>
       <div role="alert" className="shrink-0 mt-6 md:mt-8 [@media(max-height:520px)]:mt-2">
-        <h2 className="serif text-[22px] md:text-[24px] leading-tight text-emerald-50">{copy.headline}</h2>
-        <p className="serif italic text-[16px] md:text-[17px] leading-relaxed text-emerald-300/90 max-w-[24rem] mx-auto mt-2">{copy.explanation}</p>
+        <h2 className="serif text-[22px] md:text-[24px] md:roomy:text-[34px] leading-tight text-emerald-50">{copy.headline}</h2>
+        <p className="serif italic text-[16px] md:text-[17px] md:roomy:text-[21px] leading-relaxed text-emerald-300/90 max-w-[24rem] md:roomy:max-w-[32rem] md:roomy:text-balance mx-auto mt-2 md:roomy:mt-3">{copy.explanation}</p>
       </div>
       <div className="flex shrink-0 flex-wrap justify-center gap-3 mt-7 mb-auto [@media(max-height:520px)]:mt-3">
         {copy.actions.map((action, index) => (
@@ -255,8 +274,8 @@ const FailureScreen: React.FC<FailureScreenProps> = ({ error, sentence, onRetry,
             type="button"
             onClick={run[action]}
             className={index === 0
-              ? 'rounded-full px-5 py-2.5 text-[14px] font-semibold bg-[#a7f3d0] text-[#04261b] border border-[#a7f3d0] hover:brightness-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#efe3bf] focus-visible:ring-offset-2 focus-visible:ring-offset-[#020806]'
-              : 'rounded-full px-5 py-2.5 text-[14px] font-semibold text-[#a7f3d0] border border-[#a7f3d0]/45 hover:border-[#a7f3d0]/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#efe3bf] focus-visible:ring-offset-2 focus-visible:ring-offset-[#020806]'}
+              ? PRIMARY_ACTION
+              : 'rounded-full px-5 py-2.5 text-[14px] md:roomy:px-7 md:roomy:py-3 md:roomy:text-[17px] font-semibold text-[#a7f3d0] border border-[#a7f3d0]/45 hover:border-[#a7f3d0]/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#efe3bf] focus-visible:ring-offset-2 focus-visible:ring-offset-[#020806]'}
           >
             {FAILURE_ACTION_LABELS[action]}
           </button>

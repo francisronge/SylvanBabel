@@ -37,7 +37,7 @@ test('render, effect and owned deferred failures preserve analysis and controls,
       assert.equal(await page.locator('body').getAttribute('data-ticks'), ticks, 'failed view timers stop');
       await page.getByRole('button', { name: 'Stop simulated fault' }).click();
       assert.equal(await page.getByRole('alert').count(), 1, 'unrelated parent updates do not retry a failed view');
-      await page.getByRole('button', { name: 'Retry view', exact: true }).click();
+      await page.getByRole('button', { name: 'Try again', exact: true }).click();
       await page.getByTestId('ready').waitFor();
     }
     await page.getByRole('button', { name: 'Fail render', exact: true }).click();
@@ -51,7 +51,7 @@ test('render, effect and owned deferred failures preserve analysis and controls,
     await page.getByTestId('downloaded').waitFor();
     await page.getByRole('button', { name: 'Drop every download' }).click();
     await page.getByRole('button', { name: 'Reload page', exact: true }).waitFor();
-    assert.equal(await page.getByRole('button', { name: 'Retry view', exact: true }).count(), 0);
+    assert.equal(await page.getByRole('button', { name: 'Try again', exact: true }).count(), 0);
     assert.deepEqual(uncaught, []);
     assert(reported.some(message => message.includes('Babel view failed:')));
     assert(reported.some(message => message.includes('Babel view callback failed:')));
