@@ -164,7 +164,7 @@ describe('public launch screens', () => {
         await page.goto('https://babel.test/');
         const link = page.getByRole('link', { name: 'Privacy policy', exact: true });
         await link.waitFor();
-        assert.equal(await link.getAttribute('href'), 'https://github.com/francisronge/SylvanBabel/blob/main/PRIVACY.md');
+        assert.equal(await link.getAttribute('href'), 'https://francisronge.github.io/SylvanBabel/privacy/');
         assert.equal(await link.getAttribute('target'), '_blank');
         assert.equal(await page.locator('[data-babel-tree-controls="bottom"] .glass-dark a').count(), 0);
         assert.equal(await page.locator('[data-babel-privacy-peek]').count(), 1);

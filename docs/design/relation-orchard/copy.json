@@ -1,0 +1,23 @@
+{
+  "piece_title": "Call a relation anything",
+  "btn_invent": "Try a made-up name",
+  "btn_restore": "Restore original",
+  "known": "Babel knows this name.",
+  "recovered": "Babel does not know this name. It drew the relation from its roles and the tree.",
+  "partly": "Babel drew what it could from the roles and tree, and marked the rest.",
+  "unknown": "Babel cannot tell how to draw this. It labels the parts in place and claims nothing.",
+  "wall_title": "100 relations on 55 trees",
+  "wall_line": "Replace every name with an invented one to see what Babel still draws.",
+  "wall_btn": "Use invented names",
+  "wall_off_title": "87 of 100 still drawn",
+  "wall_off_line": "Drawn from roles and tree structure, some differently from before. The other 13 only have their parts pointed out; the six trees in white have only those.",
+  "wall_off_btn": "Restore original names",
+  "marks_title": "Drawn with 64 marks",
+  "marks_line": "These are the building blocks of Babel’s visual grammar; think of them as Lego pieces.",
+  "orchard_sub": "55 trees, 100 relations. Open any tree to replay its derivation step by step, with its source.",
+  "search": "Find a relation",
+  "none": "No trees match that.",
+  "orchard_marks_line": "These are the building blocks of Babel’s visual grammar; think of them as Lego pieces.",
+  "all_marks": "All 64 marks",
+  "mismatch": "Babel knows this name. These are not the roles it takes."
+}

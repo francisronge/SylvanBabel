@@ -22,7 +22,11 @@ const requiredPaths = [
   'docs/design/visual-relations-source-gallery.tsx',
   'docs/research/relation-orchard/index.md',
   'docs/research/relation-orchard/orchard.html',
-  'docs/research/relation-orchard/relation-orchard.bundle.js',
+  'docs/research/relation-orchard/orchard.js',
+  'docs/research/relation-orchard/research.js',
+  'docs/research/relation-orchard/orchard.css',
+  'docs/research/relation-orchard/kit.css',
+  'docs/research/relation-orchard/assets/mark.webp',
   'docs/research/relation-orchard/source-citations.css',
   'docs/research/relation-orchard/assets/source-figures/poole-dependent-case-low.png',
   'docs/research/relation-orchard/assets/source-figures/poole-keine-reconstruction-example-2.png',
@@ -87,14 +91,14 @@ const missing = [];
 const sourcePreviewPaths = new Set(Object.values(orchardResearchImages)
   .flat()
   .map((image) => `docs/research/relation-orchard/${orchardSourcePreviewPath(image.path)}`));
-const orchardBundles = await Promise.all([
-  'docs/design/visual-relations-current-lab.production-only-audit.r96.bundle.js',
-  'docs/research/relation-orchard/relation-orchard.bundle.js'
-].map(relativePath => readFile(path.join(repoRoot, relativePath))));
-if (!orchardBundles[0].equals(orchardBundles[1])) {
-  missing.push('Orchard bundles differ; rebuild both with npm run orchard:build');
+// The Orchard's scripts load the renderer from chunks whose names change with their contents.
+const orchardPath = 'docs/research/relation-orchard';
+const orchardScripts = [];
+for (const name of ['orchard.js', 'research.js']) {
+  const source = await readFile(path.join(repoRoot, orchardPath, name), 'utf8').catch(() => '');
+  orchardScripts.push(...[...source.matchAll(/["']\.\/(chunk-[\w-]+\.js|TreeVisualizer-[\w-]+\.js)["']/g)].map(match => `${orchardPath}/${match[1]}`));
 }
-for (const relativePath of [...requiredPaths, ...sourcePreviewPaths]) {
+for (const relativePath of [...requiredPaths, ...sourcePreviewPaths, ...new Set(orchardScripts)]) {
   try {
     await access(path.join(repoRoot, relativePath));
   } catch {

@@ -83,7 +83,7 @@ export const parseSentence = async (
 
   const data = (await response.json()) as ParseBundle;
   if (!data || !Array.isArray(data.analyses) || data.analyses.length === 0) {
-    throw new Error('Linguistic result malformed. Please try again.');
+    throw new ParseServiceError({ code: 'BAD_MODEL_RESPONSE', message: 'The analysis arrived without a tree. Please try again.' });
   }
 
   return data;
@@ -120,7 +120,7 @@ const postParse = (body: unknown, requestAllowance = false) => fetch('/api/parse
 const finishedBundle = (data: unknown): ParseBundle => {
   const bundle = data as ParseBundle;
   if (!bundle || !Array.isArray(bundle.analyses) || bundle.analyses.length === 0) {
-    throw new Error('Linguistic result malformed. Please try again.');
+    throw new ParseServiceError({ code: 'BAD_MODEL_RESPONSE', message: 'The analysis arrived without a tree. Please try again.' });
   }
   return bundle;
 };

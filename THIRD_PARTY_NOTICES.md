@@ -36,15 +36,15 @@ The Library uses these assets released under
 
 ## Relation Orchard Bundles
 
-`docs/research/relation-orchard/relation-orchard.bundle.js` includes React,
-React DOM, Scheduler, D3 modules, and their bundled dependencies. Exact package
+The scripts in `docs/research/relation-orchard/` (`orchard.js`, `research.js`
+and the chunks they load) include React, React DOM, Scheduler, D3 modules, and
+their bundled dependencies. Exact package
 versions, copyright notices, and license texts are preserved in
 [`LICENSES/RELATION-ORCHARD-BUNDLE.txt`](LICENSES/RELATION-ORCHARD-BUNDLE.txt).
 
 `docs/design/visual-relations-current-lab.production-only-audit.r96.bundle.js`
-is byte-identical to the current Orchard bundle and therefore embeds the same
-React and D3 software. Its notices and license texts are preserved in the same
-file.
+embeds the same React and D3 software. Its notices and license texts are
+preserved in the same file.
 
 ## Fonts
 

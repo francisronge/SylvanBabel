@@ -88,21 +88,24 @@ const STALLED_BRANCHES = 8;
 
 /** A tree that stopped growing halfway, under a small rain cloud. */
 const RainedOnTree = () => {
-  // Centred over the stalled tree, just above its top.
+  // Centred over the stalled tree, just above its top. Only the right of the
+  // tree has grown, so the picture moves over to stand in the middle.
   const cx = 200;
   const cy = 36;
   return (
     <>
       <Ground />
-      <Branches include={index => index < STALLED_BRANCHES} opacity={0.5} />
-      <Nodes include={index => index < STALLED_BRANCHES} opacity={0.55} />
-      <g className="failure-cloud">
-        <path d={`M${cx - 30} ${cy + 8} a10 10 0 0 1 4 -19 a14 14 0 0 1 26 -5 a11 11 0 0 1 19 9 a8 8 0 0 1 -2 15 z`} fill="#18392e" stroke="#2f6a55" strokeWidth={1.2} />
+      <g transform={`translate(${W / 2 - cx} 0)`}>
+        <Branches include={index => index < STALLED_BRANCHES} opacity={0.5} />
+        <Nodes include={index => index < STALLED_BRANCHES} opacity={0.55} />
+        <g className="failure-cloud">
+          <path d={`M${cx - 30} ${cy + 8} a10 10 0 0 1 4 -19 a14 14 0 0 1 26 -5 a11 11 0 0 1 19 9 a8 8 0 0 1 -2 15 z`} fill="#18392e" stroke="#2f6a55" strokeWidth={1.2} />
+        </g>
+        {RAIN_DROPS.map(([dx, dy, size], drop) => (
+          <path key={drop} className="failure-rain" style={{ animationDelay: `${0.9 + drop * 0.55}s` }}
+            d={teardrop(cx + dx, cy + 14 + dy, size)} fill="#a7f3d0" />
+        ))}
       </g>
-      {RAIN_DROPS.map(([dx, dy, size], drop) => (
-        <path key={drop} className="failure-rain" style={{ animationDelay: `${0.9 + drop * 0.55}s` }}
-          d={teardrop(cx + dx, cy + 14 + dy, size)} fill="#a7f3d0" />
-      ))}
     </>
   );
 };

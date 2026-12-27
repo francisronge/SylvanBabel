@@ -4,7 +4,8 @@
  *
  * The lab's unit tests prove the adapter derives the right lens objects. They
  * cannot tell you whether a card actually drew anything, which is how three
- * regressions reached the maintainer's screen. This harness opens the real page
+ * regressions reached the maintainer's screen. This harness opens the lab page, which
+ * draws the same cards as the published Orchard with the same renderer,
  * in Chromium and reports, per card, what is on the canvas, and whether the
  * drawing fits its card: at a laptop and a phone viewport, a card fails when a
  * drawn mark leaves its canvas or lies under its Replay panel, or when the
@@ -21,7 +22,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { loadChromium, resolveChromiumLaunchOptions } = require('../.artifacts/helpers/loadPlaywright.cjs');
 
-const ORCHARD_PAGE = path.resolve(__dirname, '../docs/research/relation-orchard/orchard.html');
+const ORCHARD_PAGE = path.resolve(__dirname, '../docs/design/babel-visual-relations-research.production-only-audit.html');
 const SETTLE_TIMEOUT_MS = 45000;
 const CARD_SELECTOR = '#babel-current-renderer-lab > .babel-render-grid:not(.babel-fbproto-lane) > .babel-render-card';
 /** The first viewport also runs every drawing check; the fit runs at both. */

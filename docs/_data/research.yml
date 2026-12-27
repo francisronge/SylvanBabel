@@ -1,0 +1,19 @@
+# Research on the front page, newest first. An entry is one body of work: a date
+# and its parts, in reading order. `figure` is optional and names a picture in
+# research.js; `link` is optional and closes the line with the words of a link.
+- date: August 2026
+  updated: December 2026
+  parts:
+    - title: Call a relation anything
+      url: /research/call-a-relation-anything/
+      line: When a relation’s name is unknown, Babel tries to draw it from its roles and the tree. Type over the name.
+      figure: rename
+      link: "Open the full piece: 100 relations and 64 marks"
+    - title: Relation Orchard
+      url: /research/relation-orchard/orchard.html
+      line: 55 example trees, each with its source and a derivation you can replay.
+      figure: trees
+    - title: Drawing an Open-Ended Syntax
+      url: /research/relation-orchard/
+      line: How Babel draws syntactic relations without a fixed list of names.
+      figure: marks

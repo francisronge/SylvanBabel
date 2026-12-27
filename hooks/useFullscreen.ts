@@ -6,8 +6,8 @@ const BLOCKED_MESSAGE = 'The browser blocked fullscreen. Select this tab and try
  * Whole-page fullscreen, following the document's state however it changes
  * (the button, Escape or a browser command). Each change scrolls the page to its
  * origin and announces a resize, at the next frame and again shortly after, so
- * the tree refits to the new viewport. A refused request leaves a message until
- * the next attempt.
+ * the tree refits to the new viewport. A refused request leaves a message for a
+ * few seconds, or until the next attempt.
  */
 export function useFullscreen() {
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -32,6 +32,12 @@ export function useFullscreen() {
       document.removeEventListener('fullscreenchange', syncFullscreenState);
     };
   }, []);
+
+  useEffect(() => {
+    if (!fullscreenError) return;
+    const timer = window.setTimeout(() => setFullscreenError(null), 8000);
+    return () => window.clearTimeout(timer);
+  }, [fullscreenError]);
 
   const toggleFullscreen = async () => {
     setFullscreenError(null);

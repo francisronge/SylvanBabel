@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { describeFailure } from '../components/workspace/failureKinds.ts';
 import { parseSentenceInBackground, PARSE_CHECKS_UNANSWERED } from '../services/parseService.ts';
 
 const bundle = { sentence: 'Mia laughed.', ambiguityDetected: false, analyses: [{ derivationStages: [] }] };
@@ -61,6 +62,11 @@ test("the parse's own failure ends it, with the server's evidence", async t => {
   ]);
   await assert.rejects(parseSentenceInBackground(...args, { wait: noWait }),
     error => error.code === 'PROVIDER_ERROR' && error.generationRecord?.provider === 'gpt');
+});
+
+test('a finished parse without a tree reads as a broken tree, not as a lost connection', async t => {
+  scriptFetch(t, [json(200, { status: 'pending', ticket: 'T' }), json(200, { ...bundle, analyses: [] })]);
+  await assert.rejects(parseSentenceInBackground(...args, { wait: noWait }), error => describeFailure(error).kind === 'broken');
 });
 
 test('a resumed parse asks the server first, however long ago it started', async t => {
