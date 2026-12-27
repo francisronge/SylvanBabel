@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { figureFile, Fonts, shareParts, slidesFile } from '../components/library/tikz.ts';
+import { stopShort } from '../components/library/paperMarks.ts';
+
+const ink = {name:'text',opacity:1};
+const words = (text,x,more={}) => ({kind:'words',at:[x,100],anchor:'middle',size:20,width:60,face:'tree',halo:4,ink,
+  runs:[{text,italic:false,ink}],boxes:[[x-30,85,x+30,105]],...more});
+const line = (from,to) => ({kind:'shape',d:[['M',from],['L',to]],stroke:{name:'bark',opacity:1,width:2}});
+const balanced = tex => {
+  const open=[];
+  for(const [,kind,name] of tex.matchAll(/\\(begin|end)\{(\w+)\}/g)){
+    if(kind==='begin')open.push(name);
+    // The figure closes its own document through a macro.
+    else if(name!=='document')assert.equal(open.pop(),name);
+  }
+  const depth=tex.replace(/\\[\\{}%]/g,'').replace(/%.*$/gm,'');
+  assert.equal(depth.split('{').length,depth.split('}').length,'every brace closes');
+};
+
+test('a label prints as it was written, whatever TeX makes of its characters',()=>{
+  const set = value => new Fonts(value).text(value);
+  assert.equal(set('50% of A_B & #1 {x}'),'50\\% of A\\_B \\& \\#1 \\{x\\}');
+  assert.equal(set('[CASE 2: --]'),'[CASE 2: -{}-]','two hyphens are not a dash');
+  assert.equal(set('"a" and \'b\', John\'s v\''),'“a” and ‘b’, John\'s v\'');
+  assert.equal(set('t₁ → vP'),'t\\textsubscript{1} \\ensuremath{\\rightarrow} vP');
+});
+
+test('letters the paper\'s typeface lacks bring a face of their own, and only those',()=>{
+  const set = value => {const fonts=new Fonts(value);return [fonts.text(value),fonts.unicode,[...fonts.used].map(face=>face.name)];};
+  assert.deepEqual(set('O menino viu'),['O menino viu',false,[]],'pdfLaTeX is enough for Latin letters');
+  assert.deepEqual(set('ما قرأت')[2],['babelarabic']);
+  assert.match(set('ما قرأت')[0],/^\\babelrtl\{\\babelarabic ما قرأت\}$/,'one phrase keeps its reading order');
+  assert.match(set('قرأ₁')[0],/^\\textsubscript\{1\}\\babelrtl/,'its number stands on the left, as in Replay');
+  assert.deepEqual(['买书','買書','猫が','책을'].map(value=>set(value)[2][0]),['babelhan','babelkana','babelkana','babelhangul'],
+    'characters are drawn as the language of the sentence draws them');
+  assert.deepEqual(set('ʃt̪')[2],['babelother']);
+});
+
+test('a line stops where words stand and goes on after them',()=>{
+  const cut=stopShort(line([0,0],[100,0]),[{boxes:[[40,-5,60,5]],reach:4}]);
+  assert.equal(cut.length,2);
+  assert.ok(Math.abs(cut[0].d.at(-1)[1][0]-35)<.1&&Math.abs(cut[1].d[0][1][0]-65)<.1);
+  assert.deepEqual(stopShort(line([0,20],[100,20]),[{boxes:[[40,-5,60,5]],reach:4}])[0].d,line([0,20],[100,20]).d);
+});
+
+test('slides that share parts still show every mark of every step in its order',()=>{
+  const steps=[['a','b'],['a','b','c'],['a','x','b','c'],['a','x','b','c','c'],['b','a'],[]];
+  const {parts,slides}=shareParts(steps);
+  assert.deepEqual(slides.map(slide=>slide.flatMap(part=>parts[part].lines)),steps);
+  const long=Array.from({length:30},(_,i)=>'mark '+i);
+  const grown=shareParts([long,[...long,'new'],[...long,'new','newer']]);
+  assert.equal(grown.parts.length,3,'what stays together is drawn once');
+});
+
+test('the files are whole: a figure names its sentence and slides name each step\'s stage',()=>{
+  const marks=[line([0,0],[0,80]),words('Mia',0)];
+  const figure=figureFile(marks,{sentence:'Mia left.',name:'babel-mia-left'});
+  balanced(figure);
+  assert.match(figure,/^% Mia left\./);
+  assert.match(figure,/\\input\{babel-mia-left\}/);
+  const slides=slidesFile([
+    {marks,step:'Select Mia',stage:'Build the subject'},
+    {marks:[...marks,words('left',90)],step:'Agree'},
+    {marks:[...marks,words('left',90)],stage:'Finish',record:'Why 100% of it moved.'},
+  ],{sentence:'Mia left.'});
+  balanced(slides);
+  assert.deepEqual([...slides.matchAll(/\\begin\{frame\}\[t\](.*)/g)].map(match=>match[1]),
+    ['{Build the subject}{Select Mia}','{Finish}{Agree}','{Finish}']);
+  assert.match(slides,/\\note\{Why 100\\% of it moved\.\}/);
+  assert.equal(slides.split('{\\babelfit').length-1,2,'a word that stays is written once');
+});

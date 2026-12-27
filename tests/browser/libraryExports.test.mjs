@@ -237,6 +237,32 @@ test('an export follows the chosen painted Replay step, includes optional credit
   assert.equal(await original.innerHTML(),finalInk,'making prints never changes the book');
 });
 
+test('LaTeX carries the painted tree with its arrows, and every Replay step as a slide', {timeout:60_000},async t=>{
+  const {page,click}=await library(t);
+  await click('Open catalogue');
+  await click('Read '+sentence);
+  await click('Export');
+  const panel=page.getByRole('dialog',{name:'Export'});
+  await panel.getByRole('slider',{name:'Replay step'}).waitFor();
+  const get=async kind=>{
+    await panel.getByRole('radio',{name:kind,exact:true}).check();
+    const [download]=await Promise.all([page.waitForEvent('download',{timeout:30000}),click('Download LaTeX')]);
+    return [download.suggestedFilename(),String(await readExport(download))];
+  };
+  const [name,figure]=await get('LaTeX figure');
+  assert.equal(name,'babel-what-did-mia-see.tex');
+  assert.match(figure,/\\input\{babel-what-did-mia-see\}/,'the file says how to use it under its own name');
+  const set=[...figure.matchAll(/\\babelfit\{[\d.]+\}\{(.*)\}\};$/gm)].map(match=>match[1].replace(/\\\w+\{|\}/g,''));
+  for(const word of ['CP','What','did','Mia','see'])assert.ok(set.some(text=>text.startsWith(word)),word+' is on the tree');
+  const [fork,arrows]=[/\\draw\[babelbark/g,/\\fill\[babelleaf[^\]]*\][^;]*cycle;/g].map(mark=>figure.match(mark)?.length);
+  assert.ok(fork>=16,'every branch');
+  assert.equal(arrows,2,'both movements keep their arrowheads');
+  const [,slides]=await get('LaTeX slides');
+  assert.equal(slides.match(/\\begin\{frame\}/g).length,17);
+  assert.doesNotMatch(slides,/\\note\{\s*Stage record/i);
+  assert.match(slides,/\\note\{\w/);
+});
+
 test('an export whose drawing fails says so once and draws on another try', {timeout:40_000},async t=>{
   const {page,click}=await library(t);
   await click('Open catalogue');
@@ -400,7 +426,7 @@ test('choosing another analysis separates legacy stills, invalid syntax, private
   const panel=page.getByRole('dialog');
   await panel.locator('canvas').waitFor();
   assert.equal(await panel.getByRole('slider').count(),0);
-  assert.equal(await panel.getByRole('radio').count(),2);
+  assert.equal(await panel.getByRole('radio').count(),3);
   await panel.getByRole('radio',{name:'SVG'}).check();
   await panel.getByRole('checkbox',{name:'Include credit'}).check();
   const staticImage=await get('Download SVG');

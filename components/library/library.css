@@ -988,6 +988,7 @@
 .lib-export .lib-proof{width:100%;aspect-ratio:16/9;display:grid;place-items:center;position:relative;color:#eae2bf;background:#04140e;
   box-shadow:0 0 0 1px #c7af7c,0 0 0 2px #72522c}
 .lib-export .lib-proof>div{position:absolute;inset:0}
+.lib-export .lib-proof.on-paper{background:#fff}
 .lib-export .lib-proof canvas{width:100%;height:100%}
 .lib-export .lib-proof [role=alert]{color:#efcaa9}
 .lib-export footer,.lib-export>p{grid-column:1/-1}
@@ -1040,10 +1041,11 @@
   .lib-imprint details p{position:absolute;right:calc(clamp(190px,calc(53 * var(--vh)),222px) - 12px);top:110%;
     width:min(300px,42vw);padding:1em;color:var(--ink);background:#f8edcf;
     border:1px solid #8e6941;box-shadow:1px 4px 12px #30170538}
-  .lib-format{display:block}
-  .lib-format label{min-height:clamp(28px,calc(9 * var(--vh)),38px)}
-  .lib-format legend{margin-bottom:0}
-  .lib-format fieldset+fieldset{margin-top:.3em}
+  .lib-format{display:grid;grid-template-columns:1fr 1.13fr;gap:12px;align-content:start}
+  .lib-format label{min-height:clamp(34px,calc(10 * var(--vh)),44px)}
+  .lib-format label span{display:none}
+  .lib-format legend{margin-bottom:0;white-space:nowrap}
+  .lib-format fieldset+fieldset{margin-top:0}
   .lib-export footer{padding-top:6px;font-size:16px;flex-wrap:nowrap}
   .lib-export footer span:not(:first-child){order:0;flex-basis:auto}
   .lib-export footer button{min-height:36px}

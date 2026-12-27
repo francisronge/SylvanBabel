@@ -3,16 +3,17 @@ import { ChevronLeft, ChevronRight, Download } from 'lucide-react';
 import { Press, type Print, type Saved } from './Press';
 import { creditFor } from './credit.ts';
 import { drawing, paint, raster } from './printDrawing.ts';
-import { sequence, single, still, type Format } from './encodeReplay.ts';
+import { latex, sequence, single, still, type Format } from './encodeReplay.ts';
 import { download } from './download.ts';
 import { checkCancelled } from './cancellation.ts';
 
 const FINISHED=Number.MAX_SAFE_INTEGER;
-const sizes:Record<Format,string>={PNG:'4K image',SVG:'Vector',GIF:'Animation',MP4:'Video',ZIP:'PNG frames'};
+const sizes:Record<Format,string>={PNG:'4K image',SVG:'Vector',FIGURE:'Figure',GIF:'Animation',MP4:'Video',ZIP:'PNG frames',SLIDES:'Slides'};
+const title=(format:Format)=>latex(format)?'LaTeX':format;
 type Request={index:number;resolve:(value:Print)=>void;reject:(error:Error)=>void};
 type Props={saved:Saved;backup?:()=>void};
 
-function Preview({image}:{image:SVGSVGElement}){
+function Preview({image,paper}:{image:SVGSVGElement;paper?:boolean}){
   const holder=useRef<HTMLDivElement>(null);
   const [error,fail]=useState(false);
   useEffect(()=>{
@@ -33,7 +34,7 @@ function Preview({image}:{image:SVGSVGElement}){
     resize.observe(frame);
     return ()=>{width=0;resize.disconnect();};
   },[image]);
-  return <div className="lib-proof">
+  return <div className={'lib-proof'+(paper?' on-paper':'')}>
     <div ref={holder} role="img" aria-label="Export preview"/>
     {error&&<span role="alert">Preview unavailable</span>}
   </div>;
@@ -60,6 +61,17 @@ export default function Export({saved,backup}:Props){
   const selected=Math.min(total-1,step);
   const busy=progress!==null;
   const preview=useMemo(()=>sheet&&drawing(sheet,credit?caption:'',invalid,single(format)),[sheet,credit,caption,invalid,format]);
+
+  const [proof,showProof]=useState<{of:SVGSVGElement;image?:SVGSVGElement}>();
+  const plate=preview?.svg,words=sheet?.caption;
+  useEffect(()=>{
+    if(!plate||!latex(format))return;
+    let live=true;
+    import('./latexExport.ts').then(({proofOf})=>{if(live)showProof({of:plate,image:proofOf(plate,format==='SLIDES'?words:undefined)});})
+      .catch(()=>{if(live){showProof({of:plate});fail('Could not prepare the LaTeX drawing.');}});
+    return ()=>{live=false;};
+  },[plate,words,format]);
+  const shown=latex(format)?proof&&proof.of===plate?proof.image:undefined:plate;
 
   function receive(print:Print){
     last.current=print;
@@ -106,6 +118,7 @@ export default function Export({saved,backup}:Props){
     done(false);
     fail('');
     count(0);
+    let said:Print['caption'];
     async function next(index:number){
       checkCancelled(signal);
       if(last.current?.step!==index){
@@ -113,11 +126,23 @@ export default function Export({saved,backup}:Props){
           pending.current={index,resolve,reject};
           request(index);
         });
+        said=printed.caption;
         return drawing(printed,credit?caption:'',invalid);
       }
+      said=last.current.caption;
       return drawing(last.current,credit?caption:'',invalid);
     }
     try{
+      if(latex(format)){
+        const {figureExport,slidesExport}=await import('./latexExport.ts');
+        const about={sentence:saved.entry.sentence,credit:credit?caption:undefined};
+        const file=format==='FIGURE'?figureExport(preview.svg,about)
+          :await slidesExport(total,async index=>({svg:(await next(index)).svg,...said}),about,signal,count);
+        if(signal.aborted)return;
+        download(new Blob([file.text],{type:'application/x-tex;charset=utf-8'}),file.name);
+        done(true);
+        return;
+      }
       const result=single(format)?await still(preview.svg,format):await sequence(format,total,next,signal,count);
       if(signal.aborted)return;
       const stem=Array.from(saved.entry.sentence.trim()).slice(0,58).join('').replace(/[.?!\s]+$/u,'')||'Tree';
@@ -137,18 +162,18 @@ export default function Export({saved,backup}:Props){
   }
 
   const option=(kind:Format)=><label key={kind}>
-    <input type="radio" name="format" aria-label={kind} checked={format===kind} disabled={busy}
+    <input type="radio" name="format" aria-label={latex(kind)?'LaTeX '+sizes[kind].toLowerCase():kind} checked={format===kind} disabled={busy}
       onChange={()=>{done(false);fail('');setFormat(kind);}}/>
-    {kind}<span>{sizes[kind]}</span>
+    {title(kind)}<span>{sizes[kind]}</span>
   </label>;
   return <div className="lib-export">
     <Press key={press} saved={saved} step={pressStep} ready={receive} failed={failed}/>
     <div className="lib-format">
-      <fieldset><legend>{total>1?'This step':'Image'}</legend>{option('PNG')}{option('SVG')}</fieldset>
-      {total>1&&<fieldset><legend>Whole Replay</legend>{option('MP4')}{option('GIF')}{option('ZIP')}</fieldset>}
+      <fieldset><legend>{total>1?'This step':'Image'}</legend>{option('PNG')}{option('SVG')}{option('FIGURE')}</fieldset>
+      {total>1&&<fieldset><legend>Whole Replay</legend>{option('MP4')}{option('GIF')}{option('ZIP')}{option('SLIDES')}</fieldset>}
     </div>
     <div className="lib-sample">
-      {preview?<Preview image={preview.svg}/>:<div className="lib-proof" role="status">{!undrawn&&'Drawing the tree…'}</div>}
+      {shown?<Preview image={shown} paper={latex(format)}/>:<div className="lib-proof" role="status">{!undrawn&&'Drawing the tree…'}</div>}
       {total>1&&<div className="lib-proof-turn">
         <button aria-label="Previous step" disabled={busy||!selected} onClick={()=>choose(selected-1)}><ChevronLeft size={18}/></button>
         <input type="range" value={selected} aria-label="Replay step" min={0} max={total-1} disabled={busy}
@@ -166,13 +191,13 @@ export default function Export({saved,backup}:Props){
     {error&&<p role="alert">{error}{undrawn&&<> <button onClick={retry}>Try again</button></>}</p>}
     <footer>
       {busy?<>
-        <span role="status">{single(format)?'Preparing '+format+'…':'Preparing frame '+Math.min(total,progress+1)+' of '+total}</span>
+        <span role="status">{single(format)?'Preparing '+title(format)+'…':(format==='SLIDES'?'Preparing slide ':'Preparing frame ')+Math.min(total,progress+1)+' of '+total}</span>
         <button onClick={stop}>Cancel export</button>
       </>:<>
         {backup&&<button onClick={backup} title="Save all analyses, the title and the note in a private Babel file">Back up book</button>}
         {downloaded&&<span role="status">Download started</span>}
-        <button className="lib-primary" disabled={!sheet||selected!==sheet.step} onClick={()=>void save()}>
-          <Download size={16}/>Download {format}
+        <button className="lib-primary" disabled={!sheet||selected!==sheet.step||latex(format)&&!shown} onClick={()=>void save()}>
+          <Download size={16}/>Download {title(format)}
         </button>
       </>}
     </footer>

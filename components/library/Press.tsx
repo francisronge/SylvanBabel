@@ -9,7 +9,9 @@ import { bookFace } from './printFonts.ts';
 
 export type Saved = Awaited<ReturnType<typeof loadTreeBankEntry>>;
 export type View = {left:number;top:number;width:number;height:number};
-export type Print = { image:SVGSVGElement; step:number; total:number; view?:View; opening?:View };
+/** What Replay's panel says beside a step. */
+export type Caption = {stage?:string;step?:string;record?:string};
+export type Print = { image:SVGSVGElement; step:number; total:number; view?:View; opening?:View; caption?:Caption };
 type PressProps = {
   saved:Saved;
   step?:number;
@@ -123,6 +125,15 @@ function paintedView(holder:HTMLElement,svg:SVGSVGElement):View|undefined {
   return {left:-matrix.e/matrix.a,top:(top-box.top-matrix.f)/matrix.a,width:box.width/matrix.a,height:(bottom-top)/matrix.a};
 }
 
+function captionOf(holder:HTMLElement):Caption {
+  const words=(selector:string)=>{
+    const copy=holder.querySelector('[data-babel-replay-panel] '+selector)?.cloneNode(true) as Element|undefined;
+    copy?.querySelector('[data-babel-run-in]')?.remove();
+    return copy?.textContent?.trim()||undefined;
+  };
+  return {stage:words('[data-babel-replay-stage-context] p'),step:words('[data-babel-replay-summary]'),record:words('[data-babel-stage-record]')};
+}
+
 // Use one fixed workspace regardless of the size of a printed page or a
 // download preview. The worker and the renderer signal completion through
 // the painted step, after relation geometry and masks have been installed.
@@ -176,7 +187,8 @@ export function Press({saved,step=Number.MAX_SAFE_INTEGER,paper=false,ready,fail
       // Mounting the printed SVG forces its first layout. During a
       // walk, let the room paint between copying and fitting the type.
       const display=()=>{
-        try {deliver({image,step:index,total,view:paper?undefined:paintedView(holder,svg),opening});}
+        try {deliver({image,step:index,total,view:paper?undefined:paintedView(holder,svg),opening,
+          caption:paper?undefined:captionOf(holder)});}
         catch {report();}
       };
       if(paper&&painted===svg)frame=requestAnimationFrame(display);
