@@ -225,7 +225,8 @@
 .lib-scope{display:flex;flex:1;align-items:center;position:relative;min-width:0;gap:.25em;min-height:36px}
 .lib-scope svg{flex:none;color:var(--sepia)}
 .lib-scope select{position:absolute;inset:0;opacity:0;cursor:pointer;min-width:0;width:100%;font:inherit}
-.lib-scope:hover h2,.lib-scope:focus-within h2{color:var(--verdigris)}
+/* The menu keeps focus after a choice. Only the keyboard needs to see that. */
+.lib-scope:hover h2,.lib-scope:has(select:focus:not([data-direct])) h2{color:var(--verdigris)}
 .lib-list-heading>span,.lib-title em,.lib-title time{color:var(--sepia);font-style:italic}
 .lib-list-heading>span{font-size:1.28em}
 .lib-search{

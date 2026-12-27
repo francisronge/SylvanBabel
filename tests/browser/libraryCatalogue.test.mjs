@@ -1092,6 +1092,14 @@ test('the catalogue leaves a usable gallery selector and one-line header even on
   const title=catalogue.getByRole('heading',{name:'A-bar dependencies',exact:true});
   assert.ok(await title.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1),
     'the open gallery should show its full name');
+  const ink=()=>title.evaluate(el=>getComputedStyle(el).color);
+  await gallery.click();
+  await gallery.selectOption({label:'A-bar dependencies'});
+  await page.mouse.move(4,4);
+  assert.equal(await ink(),'rgb(129, 40, 24)','a gallery picked with the mouse goes back to the red of a title');
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  assert.equal(await ink(),'rgb(12, 81, 63)','the keyboard shows where it is');
   await click('All trees');
   await catalogue.locator('li').first().waitFor();
 });
