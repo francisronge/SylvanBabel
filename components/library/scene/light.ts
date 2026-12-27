@@ -1075,13 +1075,12 @@ void main(){
       vec2 tilt=(mat3(viewMatrix)*vec3(n.x,0.,n.z)).xy;
       at=vec2(at.x,1.-at.y)+vec2(tilt.x*.030,tilt.y*.085)/(1.+.35*d);
       // Stretch the picture towards the reader, as a brushed coat does.
-      // Normalized exp(-0.16 * i^2) weights for i = -3..3; lod 0.2 matches
-      // the former lod 1.2 on twice the polish target dimensions.
+      // Normalized exp(-0.16 * i^2) weights for i = -3..3.
       float stepY=.0075/(1.+.2*d);
-      vec3 seen=textureLod(polish,at,.2).rgb*.23625426
-        +(textureLod(polish,at+vec2(0.,stepY),.2).rgb+textureLod(polish,at-vec2(0.,stepY),.2).rgb)*.20132260
-        +(textureLod(polish,at+vec2(0.,2.*stepY),.2).rgb+textureLod(polish,at-vec2(0.,2.*stepY),.2).rgb)*.12457508
-        +(textureLod(polish,at+vec2(0.,3.*stepY),.2).rgb+textureLod(polish,at-vec2(0.,3.*stepY),.2).rgb)*.05597519;
+      vec3 seen=textureLod(polish,at,1.2).rgb*.23625426
+        +(textureLod(polish,at+vec2(0.,stepY),1.2).rgb+textureLod(polish,at-vec2(0.,stepY),1.2).rgb)*.20132260
+        +(textureLod(polish,at+vec2(0.,2.*stepY),1.2).rgb+textureLod(polish,at-vec2(0.,2.*stepY),1.2).rgb)*.12457508
+        +(textureLod(polish,at+vec2(0.,3.*stepY),1.2).rgb+textureLod(polish,at-vec2(0.,3.*stepY),1.2).rgb)*.05597519;
       float coat=.09+.62*pow(1.-sat(V.y),3.4);
       light=mix(light,seen,here*coat);
     }

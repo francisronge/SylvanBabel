@@ -853,3 +853,20 @@ test('the polished floor shows a point as far below the boards as it stands abov
     }
   }
 });
+
+test('each finish with a shader of its own gets exactly its triangles, and the rest share the last one', async () => {
+  const { Joinery, PARTS, Surface, partition } = await import('../components/library/scene/joinery.ts');
+  const joinery = new Joinery();
+  for (const finish of [Surface.brass, Surface.lamp, Surface.wood, Surface.brass, Surface.glass])
+    joinery.box(0, 0, 0, 1, 1, 1, 0xffffff, finish);
+  const g = joinery.bake(), faces = () => Array.from({ length: g.index.count / 3 }, (_, i) =>
+    Array.from(g.index.array.slice(i * 3, i * 3 + 3)).join()).sort();
+  const before = faces();
+  partition(g, PARTS.gallery);
+  assert.deepEqual(faces(), before);
+  assert.equal(g.groups.reduce((n, { count }) => n + count, 0), g.index.count);
+  for (const { start, count, materialIndex } of g.groups) for (let i = start; i < start + count; i++) {
+    const own = PARTS.gallery.indexOf(g.attributes.pigment.getW(g.index.array[i]));
+    assert.equal(own < 0 ? PARTS.gallery.length : own, materialIndex);
+  }
+});
