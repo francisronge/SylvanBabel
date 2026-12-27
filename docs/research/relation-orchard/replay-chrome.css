@@ -2006,7 +2006,7 @@ Constrain images and videos to the parent width and preserve their intrinsic asp
 :where(.babel-render-mount) :focus-visible {
   outline: none;
 }
-:where(.babel-render-mount) :is(a, button, summary, select, input[type='radio'], input[type='checkbox'], input[type='range']):focus-visible, :where(.babel-render-mount) div:has(+ .derivation-slider:focus-visible) {
+:where(.babel-render-mount) :is(a, button, [role='button'], summary, select, input[type='radio'], input[type='checkbox'], input[type='range'], [data-babel-replay-details]):focus-visible, :where(.babel-render-mount) div:has(+ .derivation-slider:focus-visible) {
   filter: brightness(1.18) drop-shadow(0 0 6px var(--focus-light, #6ee7b7));
 }
 @media (forced-colors: active) {
@@ -2182,6 +2182,9 @@ Constrain images and videos to the parent width and preserve their intrinsic asp
   background-size: 8px 8px;
   opacity: 0.08;
   pointer-events: none;
+}
+:where(.babel-render-mount) .tree-canvas-bg:focus-visible::after {
+  opacity: 1;
 }
 
 :where(.babel-render-mount) ::-webkit-scrollbar {
