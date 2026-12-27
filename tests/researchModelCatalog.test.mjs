@@ -15,8 +15,6 @@ import { validateParseBody } from '../server/parseApi.js';
 
 test('the research catalog contains the approved unqualified candidates', () => {
   assert.ok(RESEARCH_MODEL_CATALOG.every((entry) => entry.qualificationStatus === 'unqualified'));
-  assert.equal(RESEARCH_MODEL_CATALOG.some((entry) => entry.provider === 'google'), false);
-  assert.equal(RESEARCH_MODEL_CATALOG.some((entry) => /gemini/i.test(entry.providerModel)), false);
   assert.equal(new Set(RESEARCH_MODEL_CATALOG.map((entry) => entry.id)).size, RESEARCH_MODEL_CATALOG.length);
 });
 
@@ -140,7 +138,8 @@ const ROUTE_CONFIG_FINGERPRINTS = {
   'model-routes-v1': 'b955defd64d2bf8548839f2c5f504a52095bf9d7dd5fb5375acb8034205a0cbb',
   'model-routes-v2': '9f61f5638d259a91c4d287a195b8e14a8d6a73cfd410927bf033738c3edf3c62',
   'model-routes-v3': '6f239ca3cdabdcddafc2a33bcfbcad809416ffcbb34a54a6639505dce12ef3ff',
-  'model-routes-v4': 'b8acffb709d72b8ebe558080936ac32f1d4b55e77df4a8a4b605a11be279bc9d'
+  'model-routes-v4': 'b8acffb709d72b8ebe558080936ac32f1d4b55e77df4a8a4b605a11be279bc9d',
+  'model-routes-v5': 'c92a388d93b992e32bf18027e334294007db2ba3fbb428294db3afb9dd901175'
 };
 
 test('the generation routes match their recorded version', () => {

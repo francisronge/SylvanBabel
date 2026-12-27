@@ -6,7 +6,7 @@ import { GENERATION_MODEL_IDS } from '../server/babelParser/researchModelCatalog
 import { formatApiError } from '../server/parseApi.js';
 
 const isolate = t => {
-  const keys = ['OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'BABEL_SAVE_PROVIDER_RAW'];
+  const keys = ['OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'GEMINI_API_KEY', 'BABEL_SAVE_PROVIDER_RAW'];
   const original = Object.fromEntries(keys.map(key => [key, process.env[key]]));
   t.after(() => keys.forEach(key => {
     if (original[key] === undefined) delete process.env[key];
@@ -22,7 +22,7 @@ test('every external provider reports timeout precisely without retrying or norm
   const generate = async () => { calls++; throw Object.assign(new Error('Generation timed out'), { code: 'PROVIDER_TIMEOUT' }); };
   const unexpected = () => assert.fail('Timeouts must not parse or normalize an analysis');
   const routes = createParseRoutes({ ParseApiError, normalizeParseBundle: unexpected, parseModelJsonDetailed: unexpected,
-    generateOpenAI: generate, generateClaude: generate });
+    generateOpenAI: generate, generateClaude: generate, generateGemini: generate });
   for (const modelId of GENERATION_MODEL_IDS) {
     const before = calls;
     await assert.rejects(routes.parseSentenceWithResearchModel('Mia laughed.', 'xbar', modelId), error => {
@@ -53,7 +53,7 @@ test('a provider server error is a transport failure after one request', async t
   };
   const unexpected = () => assert.fail('A provider error must not parse or normalize an analysis');
   const routes = createParseRoutes({ ParseApiError, normalizeParseBundle: unexpected, parseModelJsonDetailed: unexpected,
-    generateOpenAI: overloaded, generateClaude: overloaded });
+    generateOpenAI: overloaded, generateClaude: overloaded, generateGemini: overloaded });
   for (const modelId of GENERATION_MODEL_IDS) {
     const before = calls;
     await assert.rejects(routes.parseSentenceWithResearchModel('Mia laughed.', 'xbar', modelId), error => {

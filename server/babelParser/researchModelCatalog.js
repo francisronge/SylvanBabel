@@ -322,6 +322,36 @@ export const RESEARCH_MODEL_CATALOG = deepFreeze([
     }
   },
   {
+    id: 'google:gemini-4-neon',
+    label: 'Gemini Neon',
+    provider: 'google',
+    providerRoute: 'gemini',
+    providerModel: 'gemini-4-neon',
+    qualificationStatus: 'unqualified',
+    qualificationConfiguration: 'configured',
+    api: 'interactions',
+    controls: [
+      {
+        id: 'generation_config.thinking_level',
+        label: 'Thinking level',
+        values: ['low', 'medium', 'high', 'xhigh'],
+        qualificationDefault: 'high'
+      }
+    ],
+    // Only a background interaction may write more than 65,536 tokens in one
+    // answer, and Google requires `store` for one.
+    requestPolicy: {
+      maxOutputTokens: 128000,
+      background: true,
+      store: true,
+      omitSamplingParameters: true
+    },
+    documentation: {
+      retrievedOn: '2026-12-27',
+      url: 'https://ai.google.dev/gemini-api/docs/models/gemini-4-neon'
+    }
+  },
+  {
     id: 'meta:muse-spark-1.2',
     label: 'Muse Spark 1.2',
     provider: 'meta',
@@ -376,7 +406,8 @@ export const GENERATION_MODEL_IDS = Object.freeze([
   'openai:gpt-6.1-sol',
   'anthropic:claude-opus-5-6',
   'anthropic:claude-opus-5',
-  'anthropic:claude-fable-5-1'
+  'anthropic:claude-fable-5-1',
+  'google:gemini-4-neon'
 ]);
 
 /**
@@ -385,9 +416,9 @@ export const GENERATION_MODEL_IDS = Object.freeze([
  * Change it with any change to those routes; tests/researchModelCatalog.test.mjs pins
  * each version's fingerprint. Records without it predate versioning (the six routes
  * of `model-routes-v1`); v2 adds GPT-6.1 Sol through the OpenAI API key; v3 adds Claude Opus 5.6;
- * v4 removes Kimi K3 and Grok 4.6.
+ * v4 removes Kimi K3 and Grok 4.6; v5 adds Gemini Neon.
  */
-export const MODEL_ROUTE_CONFIG_VERSION = 'model-routes-v4';
+export const MODEL_ROUTE_CONFIG_VERSION = 'model-routes-v5';
 
 // An entry's `generationRoute`, when present, replaces its transport fields on the
 // generation routes; qualification runners keep reading the entry itself.

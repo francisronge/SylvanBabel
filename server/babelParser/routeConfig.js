@@ -22,7 +22,8 @@ const loadLocalEnv = () => {
 
 loadLocalEnv();
 
-export const OPENAI_BACKGROUND_POLL_INTERVAL_MS = Math.max(
+// Set by OPENAI_BACKGROUND_POLL_INTERVAL_MS, the name from when only OpenAI wrote in the background.
+export const BACKGROUND_POLL_INTERVAL_MS = Math.max(
   1000,
   Number(process.env.OPENAI_BACKGROUND_POLL_INTERVAL_MS || 5000)
 );

@@ -11,8 +11,10 @@ import {
 import {
   buildAnthropicRequestBody,
   buildOpenAIRequestBody,
+  buildGeminiRequestBody,
   generateAnthropicStructuredContent,
   generateOpenAIStructuredContent,
+  generateGeminiStructuredContent,
   startOpenAIBackgroundResponse,
   readOpenAIBackgroundResponse,
   cancelOpenAIBackgroundResponse,
@@ -38,6 +40,7 @@ export const createParseRoutes = ({
   parseModelJsonDetailed,
   generateOpenAI = generateOpenAIStructuredContent,
   generateClaude = generateAnthropicStructuredContent,
+  generateGemini = generateGeminiStructuredContent,
   startOpenAI = startOpenAIBackgroundResponse,
   readOpenAI = readOpenAIBackgroundResponse,
   cancelOpenAI = cancelOpenAIBackgroundResponse,
@@ -62,7 +65,8 @@ export const createParseRoutes = ({
       background: {
         start: options => startClaude({ ...options, held, keepAlive }), read: options => readClaude({ ...options, held }),
         cancel: async () => {}, deadlineMs: HELD_GENERATION_DEADLINE_MS
-      } }
+      } },
+    google: { key: 'GEMINI_API_KEY', label: 'Google', generate: generateGemini, buildRequest: buildGeminiRequestBody }
   };
 
   /**
