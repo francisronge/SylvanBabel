@@ -1,6 +1,6 @@
 import { developed } from './exposure.ts';
 import {
-  HalfFloatType, LinearFilter, Matrix4, Mesh, NoBlending, OrthographicCamera, PlaneGeometry, Scene,
+  HalfFloatType, LinearFilter, Matrix4, Mesh, NoBlending, OrthographicCamera, PlaneGeometry, RGBAFormat, RGBFormat, Scene,
   ShaderMaterial, UnsignedByteType, Vector2, WebGLRenderTarget, type Camera, type Object3D, type WebGLRenderer,
 } from 'three';
 
@@ -12,16 +12,22 @@ import {
 const SPREAD=5;
 export function optics(renderer: WebGLRenderer) {
   // Without float targets the lamps clip at white, as they do on paper.
-  const type=renderer.extensions.has('EXT_color_buffer_float')?HalfFloatType:UnsignedByteType;
+  const float=renderer.extensions.has('EXT_color_buffer_float');
+  const type=float?HalfFloatType:UnsignedByteType;
   // Depth stays inside the room pass; skipping its resolve and store lets
   // tile-based GPUs keep multisampled depth on chip.
   const full=new WebGLRenderTarget(1,1,{
     samples: 4, type, resolveDepthBuffer: false, storeMultisampledDepthBuffer: false,
   });
-  const small=()=>new WebGLRenderTarget(1,1,{minFilter:LinearFilter,depthBuffer:false,type});
+  // Alpha-free bloom and blur buffers pack into 32-bit R11F_G11F_B10F,
+  // halving memory and bandwidth compared to RGBA16F.
+  const small=()=>new WebGLRenderTarget(1,1,{
+    minFilter:LinearFilter,depthBuffer:false,
+    format:float?RGBFormat:RGBAFormat,type,internalFormat:float?'R11F_G11F_B10F':null,
+  });
   const reduced=small(),blurred=small();
   const falling=Array.from({length:SPREAD},small), rising=falling.slice(1).map(small);
-  const still=small();
+  const still=new WebGLRenderTarget(1,1,{minFilter:LinearFilter,depthBuffer:false,type});
   const viewpoint=new Matrix4();
   let ready=false;
   function release(){
@@ -102,13 +108,12 @@ export function optics(renderer: WebGLRenderer) {
       uniform vec2 texel;
       varying vec2 v;
       void main(){
-        vec3 sum=texture2D(far,v).rgb*4.;
-        for(int i=-1;i<=1;i+=2){
-          float a=float(i);
-          sum+=2.*(texture2D(far,v+texel*vec2(a,0.)).rgb+texture2D(far,v+texel*vec2(0.,a)).rgb);
-          sum+=texture2D(far,v+texel*vec2(a,a)).rgb+texture2D(far,v+texel*vec2(a,-a)).rgb;
-        }
-        gl_FragColor=vec4(texture2D(near,v).rgb+sum*.0625*.86,1.);
+        // Four bilinear taps at ±1/sqrt(2) texels match the variance of the
+        // 9-tap 3x3 tent filter at half the texture reads.
+        vec2 d=texel*.7071068;
+        vec3 sum=texture2D(far,v+vec2(-d.x,-d.y)).rgb+texture2D(far,v+vec2(d.x,-d.y)).rgb
+          +texture2D(far,v+vec2(-d.x,d.y)).rgb+texture2D(far,v+vec2(d.x,d.y)).rgb;
+        gl_FragColor=vec4(texture2D(near,v).rgb+sum*.215,1.);
       }
     `,
   });

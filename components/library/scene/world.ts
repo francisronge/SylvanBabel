@@ -338,9 +338,11 @@ export async function makeWorld(canvas: HTMLCanvasElement, signal?:AbortSignal) 
         // openings on the same graphics driver.
         await waitForDraws(renderer,signal);
         renderer.render(wrist,stage);
+        wax.reflect(room,camera);
         lens.expose(scene,camera,0);
         lens.compose();
       }finally{
+        wax.release();
         occluders.visible=false;
         stage.position.z=z;
         renderer.setViewport(prior);

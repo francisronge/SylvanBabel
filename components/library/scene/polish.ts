@@ -1,5 +1,5 @@
 import {
-  HalfFloatType, LinearFilter, LinearMipmapLinearFilter, PerspectiveCamera, Plane, UnsignedByteType,
+  HalfFloatType, LinearFilter, LinearMipmapLinearFilter, PerspectiveCamera, Plane, RGBAFormat, RGBFormat, UnsignedByteType,
   Vector3, Vector4, WebGLRenderTarget, type Scene, type WebGLRenderer,
 } from 'three';
 import { LEVEL, clamp } from './architecture.ts';
@@ -29,11 +29,22 @@ export function floorCamera(eye:PerspectiveCamera,target:PerspectiveCamera,floor
   return target;
 }
 
-// The waxed parquet mirrors its own storey. A picture at a third of the size
-// is enough, since the grain of the boards breaks it up again.
+// The waxed parquet mirrors its own storey. The floor shader reads it at
+// mip 0.2 (matching the earlier 1.2 on twice the size), so render straight at
+// that resolution with 4x MSAA and a 32-bit packed float format.
 export function polish(renderer:WebGLRenderer,materials:Materials) {
-  const type=renderer.extensions.has('EXT_color_buffer_float')?HalfFloatType:UnsignedByteType;
-  const target=new WebGLRenderTarget(1,1,{type,magFilter:LinearFilter,minFilter:LinearMipmapLinearFilter,generateMipmaps:true});
+  const float=renderer.extensions.has('EXT_color_buffer_float');
+  const target=new WebGLRenderTarget(1,1,{
+    samples:4,
+    resolveDepthBuffer:false,
+    storeMultisampledDepthBuffer:false,
+    format:float?RGBFormat:RGBAFormat,
+    type:float?HalfFloatType:UnsignedByteType,
+    internalFormat:float?'R11F_G11F_B10F':null,
+    magFilter:LinearFilter,
+    minFilter:LinearMipmapLinearFilter,
+    generateMipmaps:true,
+  });
   const below=new PerspectiveCamera(), sight=new PerspectiveCamera();
   // Which rooms the reflection can contain is decided with an ordinary
   // frustum. The tilted one has no far plane to test against.
@@ -41,7 +52,7 @@ export function polish(renderer:WebGLRenderer,materials:Materials) {
   const {polish:picture,polished}=materials.uniforms;
   return {
     resize(width:number,height:number){
-      target.setSize(Math.max(1,Math.round(width/2.6)),Math.max(1,Math.round(height/2.6)));
+      target.setSize(Math.max(1,Math.round(width/5.2)),Math.max(1,Math.round(height/5.2)));
     },
     reflect(room:Scene,eye:PerspectiveCamera){
       const floor=Math.floor((eye.position.y+.105)/LEVEL)*LEVEL;
@@ -51,6 +62,10 @@ export function polish(renderer:WebGLRenderer,materials:Materials) {
       picture.value=null;
       polished.value.set(floor,0,1,1);
       if(!strength)return;
+      // Skip the reflection pass when every frustum ray points above the floor.
+      const e=eye.matrixWorld.elements;
+      const tanY=Math.tan(eye.fov*Math.PI/360), tanX=tanY*eye.aspect;
+      if(-e[9]-Math.abs(e[1])*tanX-Math.abs(e[5])*tanY>=0)return;
       floorCamera(eye,below,floor);
       sight.position.copy(below.position);
       sight.quaternion.copy(below.quaternion);
