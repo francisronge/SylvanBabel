@@ -1,6 +1,6 @@
 # Babel Roadmap
 
-Status date: 2026-12-21
+Status date: 2026-12-27
 
 This page lists what is left to do, in order. Finished work and the reasons for
 it are in Git history. Names and product boundaries are in
@@ -12,32 +12,27 @@ limitations; they never justify a language-specific syntactic rule.
 
 ## Current work order
 
-Launch means public Babel at `/`: the sentence box, Replay, and the Library of
-Babel. All of it is built. What remains:
+Public Babel is live at [sylvanbabel.com](https://sylvanbabel.com) since 27
+December 2026: the sentence box, Replay, and the Library of Babel. Its first
+real parse, by Francis that day, was drawn and archived. What remains:
 
-1. **Give Vercel the Anthropic key** (Francis): set `ANTHROPIC_API_KEY` in the
-   project's production environment. Public Babel sends Claude Opus 5.6 at medium
-   effort (Francis, 21 Dec 2026).
-2. **Try it on a real phone**: a parse, Replay, and taking a book from the shelf.
-3. **Go live** (Francis approves each step). Unpausing alone would show April's
-   Babel: the last finished production build is from 10 April 2026, and the
-   project's Ignored Build Step is `exit 0`, which skips every build. In order:
-   1. Remove the old `GEMINI_API_KEY`, and check the Console's monthly limit.
-   2. Clear the Ignored Build Step, then unpause the project.
-   3. Build `main`, check the deployment's own address, and promote it to
-      sylvanbabel.com (new builds do not take the domain themselves).
-   4. Check that the live page's `babel-build` meta tag names the commit.
+1. **Try it on a real phone**: a parse, Replay, and taking a book from the shelf.
+2. **Finish the live smoke test**: one shared link, and one refused parse past
+   the daily limit.
 
-   Vercel allows 100 deployments a day, skipped ones included, so `vercel.json`
-   lets only `main` build.
-4. **Smoke-test the live site**: one parse, one saved book, one shared link, one
-   refused parse past the daily limit, and one archived record. The parse proves
-   that Vercel keeps the function reading after it has answered; local runs
-   cannot.
+### Releasing
 
-### What launch runs on
+1. Merging to `main` builds it. `vercel.json` lets only `main` build, and Vercel
+   allows 100 deployments a day.
+2. A new build does not take the domain itself: check it at its own address,
+   then promote it to sylvanbabel.com (Francis approves each release).
+   Unpausing the project turns the automatic takeover back on; turn it off again.
+3. Check that the live page's `babel-build` meta tag names the commit.
 
-- Vercel builds public Babel. Production is paused on purpose.
+### What it runs on
+
+- Vercel builds public Babel, which sends Claude Opus 5.6 at medium effort
+  (Francis, 21 Dec 2026).
 - Each visitor gets 5 parses a day and the whole site 100, with at most 1,400 a
   month, near $185. `BABEL_PARSE_DAILY_LIMIT_TOTAL` and
   `BABEL_PARSE_MONTHLY_LIMIT_TOTAL` change them. A failed parse is
@@ -46,9 +41,9 @@ Babel. All of it is built. What remains:
 - Anthropic's Console stops the key at its monthly spend limit.
 - Every hosted parse is archived in Cloudflare R2, without anything that names
   the visitor, and archiving stops at 9 GB.
-- A bad release is rolled back by pausing production. Promoting the previous
-  deployment works only once a second good build exists; before that, the
-  previous one is April's.
+- A bad release is rolled back by promoting the previous deployment, or by
+  pausing production. The first launch build, `05f1a754`, is the oldest good
+  one; anything before it is April's Babel.
 
 ## After launch
 

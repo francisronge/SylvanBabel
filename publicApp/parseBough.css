@@ -133,7 +133,7 @@
 @keyframes bough-unfold { from { opacity: 0; transform: scale(.65); } to { opacity: 1; transform: scale(1); } }
 @keyframes bough-reveal { from { opacity: 0; transform: translateY(-7px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: no-preference) {
-  [data-bough="open"] .bough-twigs path { stroke-dasharray: 1; animation: bough-sprout .32s ease-out both; }
+  [data-bough="open"] .bough-twigs path { stroke-dasharray: 1 2; animation: bough-sprout .32s ease-out both; }
   [data-bough="open"] .bough-bud { transform-origin: 50% 0; transform-box: fill-box; animation: bough-unfold .28s ease-out both; }
   [data-bough="open"] .bough-sprigs { animation: bough-reveal .3s ease-out both; }
 }
