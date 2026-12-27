@@ -225,6 +225,18 @@ export function glasswork(renderer:WebGLRenderer,scene:Scene,canvas:HTMLCanvasEl
   let visitor:Librarian|undefined;
   let approaching=false,used=false;
   let placed:ReturnType<typeof lettering>|undefined,resting=0;
+  // When standing still in front of the mirror only the breathing silhouette
+  // changes; cache the static reflected room so breathing skips a 3.7M-px pass.
+  const plate=new WebGLRenderTarget(1,1,{minFilter:LinearFilter,depthBuffer:false});
+  const plateScene=new Scene();
+  let plateReady=false, plateKey='';
+  function clearPlate(){
+    if(!plateReady)return;
+    plateScene.background=null;
+    plate.dispose();
+    plateReady=false;
+    plateKey='';
+  }
   function fitReflection(ratio:number){
     const aspect=Math.min(1.28,Math.max(.55,ratio));
     const budget=Math.min(3_740_000,canvas.width*canvas.height*2.14);
@@ -318,6 +330,7 @@ export function glasswork(renderer:WebGLRenderer,scene:Scene,canvas:HTMLCanvasEl
       if(used){
         target.setSize(1,1);
         target.scissorTest=false;
+        clearPlate();
         used=false;
       }
     }else if(target.width>1)used=true;
@@ -393,8 +406,27 @@ export function glasswork(renderer:WebGLRenderer,scene:Scene,canvas:HTMLCanvasEl
     target.scissorTest=scale<1;
     windowUV.set(w/width,h/height,.5/width,.5/height);
 
+    // Nothing stands between the mirror and a reader standing directly in
+    // front of it, so the static room reflection can be reused while breathing.
+    const canCache=!stride&&scale===1&&Math.abs(view.z-hall)<.95&&view.x<.25;
+    const key=canCache?[view.x,view.y,view.z,view.yaw,view.pitch,width,height,
+      visible.crop.x,visible.crop.y,visible.crop.z,visible.crop.w,materials.uniforms.redRoom.value].join(','):'';
     renderer.setRenderTarget(target);
-    renderer.render(scene,virtual);
+    if(canCache&&plateReady&&plateKey===key){
+      plateScene.background=plate.texture;
+      renderer.render(plateScene,virtual);
+    }else{
+      renderer.render(scene,virtual);
+      if(canCache){
+        renderer.setRenderTarget(null);
+        plate.setSize(width,height);
+        renderer.initRenderTarget(plate);
+        renderer.copyTextureToTexture(target.texture,plate.texture);
+        plateKey=key;
+        plateReady=true;
+        renderer.setRenderTarget(target);
+      }else clearPlate();
+    }
     if(visitor) {
       renderer.autoClear=false;
       renderer.render(silhouettes,virtual);
@@ -407,9 +439,10 @@ export function glasswork(renderer:WebGLRenderer,scene:Scene,canvas:HTMLCanvasEl
     placed=projection;
     return animate||Boolean(visitor)&&near<1.32;
   }
-  return {resident,reflect,primeReflection,dispose(){
+  return {resident,reflect,primeReflection,invalidate:clearPlate,dispose(){
     lifetime.abort();
     clearLettering();
+    clearPlate();
     visitor?.dispose();
     shadow.dispose();
     pane.removeFromParent();

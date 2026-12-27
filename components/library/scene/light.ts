@@ -79,6 +79,10 @@ export async function loadMaterials(signal?:AbortSignal) {
   const solid = shader({ GALLERY: 1 }, FrontSide), hall = shader({ HALL: 1 }),
     books = shader({ BINDINGS: 1 }, FrontSide),
     glints = shader({ BINDINGS: 1, OVER_STILL: 1 }, FrontSide), reading = shader({ READING: 1 });
+  // Saved-spine glints mask themselves against stillRoom.a, which already
+  // carries 4x MSAA occlusion from the frozen room pass.
+  glints.depthTest = false;
+  glints.depthWrite = false;
   return {
     solid, hall, books, glints, reading, uniforms, shader, textures,
     dispose() {
@@ -1177,11 +1181,13 @@ void main(){
     // glimmer over the moving cover. Intersect this ray with the nearer
     // lamp's billboard, respecting the same depth test as a walk.
     if(overStill&&crimson>.5){
-      vec3 source=(viewMatrix*vec4(-${LAMP_X},${LAMP_Y},0.,1.)).xyz;
       vec3 board=(viewMatrix*vec4(pos,1.)).xyz;
-      if(source.z>=board.z) {
-        vec4 mist=lampHalo((board.xy*(source.z/board.z)-source.xy)/2.6,-source.z);
-        light+=mist.rgb*mist.a;
+      for(int side=-1;side<=1;side+=2){
+        vec3 source=(viewMatrix*vec4(float(side)*${LAMP_X},${LAMP_Y},0.,1.)).xyz;
+        if(source.z>=board.z) {
+          vec4 mist=lampHalo((board.xy*(source.z/board.z)-source.xy)/2.6,-source.z);
+          light+=mist.rgb*mist.a;
+        }
       }
     }
   #endif

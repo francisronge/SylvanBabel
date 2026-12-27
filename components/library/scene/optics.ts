@@ -1,7 +1,9 @@
 import { developed } from './exposure.ts';
 import {
-  HalfFloatType, LinearFilter, Matrix4, Mesh, NoBlending, OrthographicCamera, PlaneGeometry, RGBAFormat, RGBFormat, Scene,
-  ShaderMaterial, UnsignedByteType, Vector2, WebGLRenderTarget, type Camera, type Object3D, type WebGLRenderer,
+  AlwaysDepth, DepthTexture, DoubleSide, HalfFloatType, LinearFilter, Matrix4, Mesh, MeshBasicMaterial,
+  NearestFilter, NoBlending, OrthographicCamera, PlaneGeometry, RGBAFormat, RGBFormat, Scene,
+  ShaderMaterial, UnsignedByteType, UnsignedIntType, Vector2, WebGLRenderTarget,
+  type Camera, type Object3D, type WebGLRenderer,
 } from 'three';
 
 // The room is exposed with light brighter than the screen can show. A chain
@@ -28,12 +30,36 @@ export function optics(renderer: WebGLRenderer) {
   const reduced=small(),blurred=small();
   const falling=Array.from({length:SPREAD},small), rising=falling.slice(1).map(small);
   const still=new WebGLRenderTarget(1,1,{minFilter:LinearFilter,depthBuffer:false,type});
+  const depthTexture=new DepthTexture(1,1,UnsignedIntType);
+  depthTexture.minFilter=depthTexture.magFilter=NearestFilter;
+  const stillDepth=new WebGLRenderTarget(1,1,{depthTexture,stencilBuffer:false});
+  const depthOnly=new MeshBasicMaterial({colorWrite:false,side:DoubleSide});
+  // Away from the entrance, railings and doorway jambs can hide the floating
+  // catalogue or dust. Restore the frozen room's colour and depth in one pass.
+  const backdropMaterial=new ShaderMaterial({
+    depthTest:true,depthWrite:true,depthFunc:AlwaysDepth,blending:NoBlending,
+    uniforms:{colorMap:{value:still.texture},depthMap:{value:depthTexture}},
+    vertexShader:`void main(){gl_Position=vec4(position.xy,0.,1.);}`,
+    fragmentShader:`
+      uniform sampler2D colorMap;
+      uniform highp sampler2D depthMap;
+      void main(){
+        ivec2 p=ivec2(gl_FragCoord.xy);
+        gl_FragColor=texelFetch(colorMap,p,0);
+        gl_FragDepth=texelFetch(depthMap,p,0).r;
+      }
+    `,
+  });
+  const backdrop=new Mesh(new PlaneGeometry(2,2),backdropMaterial);
+  backdrop.frustumCulled=false;
+  backdrop.renderOrder=-2;
+  backdrop.visible=false;
   const viewpoint=new Matrix4();
-  let ready=false;
+  let ready=false, depthReady=false, roomRed=0;
   function release(){
-    if(!ready)return;
-    still.dispose();
-    ready=false;
+    if(!ready&&!depthReady)return;
+    if(ready){still.dispose();ready=false;}
+    if(depthReady){stillDepth.dispose();depthReady=false;}
   }
   const scene=new Scene(), eye=new OrthographicCamera(-1,1,1,-1,0,1);
   // Three builds the textured backdrop program inside render(). Exercise
@@ -158,12 +184,24 @@ export function optics(renderer: WebGLRenderer) {
   strip.frustumCulled=false;
   scene.add(strip);
   return {
+    backdrop,
     compile(world: Object3D,camera: Camera,within?: Scene){
       const before=renderer.getRenderTarget();
       try{
         renderer.setRenderTarget(full);
         return renderer.compileAsync(world,camera,within);
       }finally{renderer.setRenderTarget(before);}
+    },
+    compileDepth(room: Scene,camera: Camera){
+      const before=renderer.getRenderTarget(), prev=room.overrideMaterial;
+      try{
+        room.overrideMaterial=depthOnly;
+        renderer.setRenderTarget(stillDepth);
+        return renderer.compileAsync(room,camera);
+      }finally{
+        room.overrideMaterial=prev;
+        renderer.setRenderTarget(before);
+      }
     },
     resize(w: number,h: number){
       release();
@@ -178,14 +216,16 @@ export function optics(renderer: WebGLRenderer) {
       }
     },
     // Whether the room is already on the plate from where the reader stands.
-    exposed:(camera:Camera)=>ready&&viewpoint.equals(camera.matrixWorld),
+    exposed:(camera:Camera,red=0)=>ready&&roomRed===red&&viewpoint.equals(camera.matrixWorld),
     // Resolve the room through the same multisample target as a walk.
-    // Keep only its colour, with no second depth or multisample buffer.
-    still(room:Object3D,camera:Camera){
+    // Keep only its colour at the entrance, and add a single-sample depth
+    // map when standing elsewhere so railings still occlude moving overlays.
+    still(room:Scene,camera:Camera,needDepth=false,nonDepth?:Object3D[],red=0){
       // A whole drag can land between two paints, particularly on touch.
-      if(ready&&!viewpoint.equals(camera.matrixWorld))release();
+      if(ready&&(roomRed!==red||!viewpoint.equals(camera.matrixWorld)))release();
       if(!ready){
         viewpoint.copy(camera.matrixWorld);
+        roomRed=red;
         renderer.setRenderTarget(full);
         renderer.render(room,camera);
         renderer.setRenderTarget(null);
@@ -193,6 +233,22 @@ export function optics(renderer: WebGLRenderer) {
         renderer.initRenderTarget(still);
         renderer.copyTextureToTexture(full.texture,still.texture);
         ready=true;
+      }
+      if(needDepth&&!depthReady){
+        stillDepth.setSize(full.width,full.height);
+        const prior=nonDepth?.map(o=>o.visible);
+        if(nonDepth)for(const o of nonDepth)o.visible=false;
+        const prev=room.overrideMaterial;
+        room.overrideMaterial=depthOnly;
+        try{
+          renderer.setRenderTarget(stillDepth);
+          renderer.render(room,camera);
+        }finally{
+          renderer.setRenderTarget(null);
+          room.overrideMaterial=prev;
+          if(nonDepth&&prior)nonDepth.forEach((o,i)=>{o.visible=prior[i];});
+        }
+        depthReady=true;
       }
       return still.texture;
     },
@@ -240,6 +296,11 @@ export function optics(renderer: WebGLRenderer) {
     dispose(){
       release();
       full.dispose();
+      stillDepth.dispose();
+      depthTexture.dispose();
+      depthOnly.dispose();
+      backdropMaterial.dispose();
+      backdrop.geometry.dispose();
       reduced.dispose();
       blurred.dispose();
       for(const target of [...falling,...rising])target.dispose();

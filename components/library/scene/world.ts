@@ -141,6 +141,7 @@ function architecture(scene: Object3D, materials: Materials) {
   // shades the few openings that show it.
   voidMesh.renderOrder=1;
   scene.add(voidMesh);
+  const nonDepth: Object3D[]=[voidMesh];
   const galleryNear = gallery(true), galleryFar = gallery(false);
   const hall = passage(true), flight = stair(true);
   const { shelves }=mapSurfaces([galleryNear,hall,flight]);
@@ -167,6 +168,7 @@ function architecture(scene: Object3D, materials: Materials) {
       const halo = new Mesh(plane,light);
       halo.position.set(sign*LAMP_X,LAMP_Y,.0);
       room.add(halo);
+      nonDepth.push(halo);
     }
     add(room,level*LEVEL,row*ROOM,near);
     if(cases)for(const wall of cases)sight.track(wall);
@@ -184,7 +186,7 @@ function architecture(scene: Object3D, materials: Materials) {
       if (Math.abs(level)<=2) add(new Mesh(hall,materials.hall),level*LEVEL,z);
     }
   }
-  return { volumes, adjacent, light, distance, sight };
+  return { volumes, adjacent, light, distance, sight, nonDepth };
 }
 
 export function releaseGeometry(root: Object3D) {
@@ -268,18 +270,20 @@ export async function makeWorld(canvas: HTMLCanvasElement, signal?:AbortSignal) 
   }
   const room=new Scene();
   scene.add(room);
-  const { volumes, adjacent, light, distance, sight } = architecture(room,materials);
+  const { volumes, adjacent, light, distance, sight, nonDepth } = architecture(room,materials);
   // The reflected eye sees different openings from the reader. The
   // still exposure also renders the room as a scene of its own.
   scene.onBeforeRender=room.onBeforeRender=(_renderer,_scene,eye)=>{
     if(room.visible)sight.prepare(eye.userData.sight??eye,eye!==camera);
   };
   const glints=volumes.glints!;
+  glints.renderOrder=-1;
   scene.add(glints);
   const {freezeSpines,stillRoom,overStill,screenSize}=materials.uniforms;
   const dust=motes(materials.uniforms.sparkle,screenSize);
   scene.add(dust.dust);
   const lens = optics(renderer), wax = polish(renderer,materials);
+  scene.add(lens.backdrop);
   const stage=new PerspectiveCamera(62,1,.008,44), actors=new Scene();
   const shelves=new Mesh(shelfDepth(),new MeshBasicMaterial({colorWrite:false}));
   // Reading uses its own depth buffer. Keep the neighbouring spines
@@ -319,6 +323,7 @@ export async function makeWorld(canvas: HTMLCanvasElement, signal?:AbortSignal) 
     async prepare(wrist:Object3D,catalogue:Object3D) {
       await Promise.all([
         lens.compile(scene,camera),
+        lens.compileDepth(room,camera),
         renderer.compileAsync(actors,stage),
         renderer.compileAsync(wrist,stage,actors),
       ]);
@@ -349,7 +354,7 @@ export async function makeWorld(canvas: HTMLCanvasElement, signal?:AbortSignal) 
       }
       await waitForDraws(renderer,signal);
     },
-    paint(focus = 0, still=false, slot?:Slot) {
+    paint(focus = 0, still=false, slot?:Slot, needDepth=false) {
       occluders.visible=slot!==undefined;
       if(slot){
         shelves.matrix.makeRotationY(-slot.wall*SIDE).premultiply(camera.matrixWorldInverse);
@@ -364,13 +369,17 @@ export async function makeWorld(canvas: HTMLCanvasElement, signal?:AbortSignal) 
       }
       dust.follow(camera.position);
       const backdrop=scene.background;
+      const red=materials.uniforms.redRoom.value;
       try {
-        if(!still||!lens.exposed(camera))wax.reflect(room,camera);
+        if(!still||!lens.exposed(camera,red))wax.reflect(room,camera);
         if(still){
           freezeSpines.value=true;
-          stillRoom.value=scene.background=lens.still(room,camera);
+          const plate=lens.still(room,camera,needDepth,nonDepth,red);
+          stillRoom.value=plate;
           freezeSpines.value=false;
           room.visible=false;
+          if(needDepth)lens.backdrop.visible=true;
+          else scene.background=plate;
           overStill.value=true;
           glints.visible=glints.count>0;
         }else lens.release();
@@ -379,6 +388,7 @@ export async function makeWorld(canvas: HTMLCanvasElement, signal?:AbortSignal) 
         wax.release();
         freezeSpines.value=false;
         stillRoom.value=null;
+        lens.backdrop.visible=false;
         glints.visible=overStill.value=false;
         room.visible=true;
         scene.background=backdrop;
