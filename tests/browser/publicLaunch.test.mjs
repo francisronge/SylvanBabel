@@ -176,7 +176,7 @@ describe('public launch screens', () => {
 
       check('the welcome words and the privacy link stay clear of the sentence box in a short window', async page => {
         await page.goto('https://babel.test/');
-        const words = page.getByText('Cast a thought into the generative soil to begin its derivation.');
+        const words = page.getByText('Type a sentence below to begin its derivation.');
         const link = page.getByRole('link', { name: 'Privacy policy', exact: true });
         const card = page.locator('[data-babel-tree-controls="bottom"] .glass-dark');
         for (const [width, height] of [[1200, 630], [844, 390], [375, 667]]) {
