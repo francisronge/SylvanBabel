@@ -58,8 +58,9 @@ const WaitingTree: React.FC<{ sentence: string; startedAt: number }> = ({ senten
       <svg viewBox={`0 0 ${TREE_WIDTH} ${TREE_HEIGHT}`} className="w-[min(300px,78vw)] md:roomy:w-[min(470px,51vh)] h-auto min-h-12 overflow-visible" aria-hidden="true">
         {WAITING_TREE_BRANCHES.map((branch, index) => (
           <path key={`${branch.mother}-${branch.daughter}`} d={branch.d} pathLength={1} fill="none" strokeLinecap="round" strokeWidth={2.2}
-            stroke={index === growing ? MINT : BARK} strokeDasharray={1} strokeDashoffset={1 - drawn[index]}
+            stroke={index === growing ? MINT : BARK} strokeDasharray="1 2" strokeDashoffset={1 - drawn[index]}
             // A round cap paints a dot even with nothing drawn, so a branch not yet begun is hidden.
+            // The gap outlasts the branch: with a gap of 1, Chrome caps the next dash at the far end.
             visibility={drawn[index] > 0 ? undefined : 'hidden'}
             className={index === growing ? 'waiting-tree-growing' : undefined} />
         ))}

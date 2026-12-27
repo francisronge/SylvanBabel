@@ -70,6 +70,15 @@ test('the waiting tree grows on the measured wait, bottom-up, and never complete
   }
 });
 
+test('a barely started waiting branch paints nothing at its far end', async () => {
+  const WaitingTree = await loadComponent('components/workspace/WaitingTree.tsx');
+  const html = renderToStaticMarkup(React.createElement(WaitingTree, { sentence: 'Mia laughed.', startedAt: Date.now() - 1 }));
+  const [, dashes, offset] = html.match(/<path[^>]*stroke-dasharray="([^"]+)"[^>]*stroke-dashoffset="([^"]+)"/);
+  const [dash, gap = dash] = dashes.split(' ').map(Number);
+  // A dash starting at the end of the branch (1) would paint its round cap there.
+  assert.ok(dash + gap - Number(offset) > 1.5, 'the next dash starts well past the branch');
+});
+
 test('the waiting screen escapes the sentence and announces where to find the result without a countdown', async () => {
   const WaitingTree = await loadComponent('components/workspace/WaitingTree.tsx');
   const html = renderToStaticMarkup(React.createElement(WaitingTree, { sentence: 'Mia <laughed>.', startedAt: Date.now() }));

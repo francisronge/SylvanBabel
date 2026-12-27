@@ -215,9 +215,6 @@ body,
   opacity: 0.08;
   pointer-events: none;
 }
-.tree-canvas-bg:focus-visible::after {
-  opacity: 1;
-}
 
 ::-webkit-scrollbar {
   width: 8px;
@@ -302,6 +299,9 @@ body,
   .keyboard-hint { animation: none; }
 }
 
+/* A branch that draws itself has a gap longer than the branch: with an equal
+   one, Chrome paints the next dash's round cap at the far end before it grows. */
+
 /* The Analyze button's tree draws its branches on hover, and keeps drawing
    while a request runs. */
 @keyframes analyze-glyph-draw {
@@ -313,7 +313,7 @@ body,
   0% { transform: scaleX(0); }
   100% { transform: scaleX(1); }
 }
-.analyze-glyph-branch { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.analyze-glyph-branch { stroke-dasharray: 1 2; stroke-dashoffset: 0; }
 .analyze-glyph-words { transform-box: fill-box; transform-origin: center; }
 .group:hover .analyze-glyph:not(.is-drawing) .analyze-glyph-branch { animation: analyze-glyph-draw 420ms ease-out both; }
 .group:hover .analyze-glyph:not(.is-drawing) .analyze-glyph-words { animation: analyze-glyph-words 300ms 320ms ease-out both; }
@@ -326,7 +326,7 @@ body,
 
 /* A level of the Replay header's tree draws itself in when it appears. */
 @keyframes replay-growth-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-.replay-growth-branch { stroke-dasharray: 1; animation: replay-growth-draw 420ms ease-out both; }
+.replay-growth-branch { stroke-dasharray: 1 2; animation: replay-growth-draw 420ms ease-out both; }
 @media (prefers-reduced-motion: reduce) { .replay-growth-branch { animation: none; } }
 
 /* The Replay star answers a press: it swells once as it fills. */
