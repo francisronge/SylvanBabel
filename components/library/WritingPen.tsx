@@ -102,7 +102,8 @@ function spark(el:HTMLElement,close:boolean){
   ],{duration:1050,delay:190});
 }
 
-export function WritingPen({field,empty}:{field:RefObject<WritingField|null>;empty:boolean}) {
+/** `letters` caps the pen's length at that many times the size of the writing, for a note as small as the tree it is on. */
+export function WritingPen({field,empty,letters:most=Infinity}:{field:RefObject<WritingField|null>;empty:boolean;letters?:number}) {
   const nib=useRef<HTMLDivElement>(null);
   useLayoutEffect(()=>{
     const input=field.current,el=nib.current;
@@ -127,10 +128,11 @@ export function WritingPen({field,empty}:{field:RefObject<WritingField|null>;emp
       // hidden. A focused search or a reopened note is still for reading.
       if(!input.value)writing=false;
       const mark=document.activeElement===input&&!motion.matches ? measureWritingLine(input,line) : undefined;
-      const reach=penLength(window.visualViewport?.width??innerWidth,innerHeight);
+      const reach=Math.min(penLength(window.visualViewport?.width??innerWidth,innerHeight),mark ? mark.size*most : Infinity);
       const to=mark&&(resting
         ? restPen(input.clientWidth,input.clientHeight,line.scrollHeight-input.scrollTop,reach,mark.rtl)
-        : placePen(mark,reach));
+        // A pen this small stands at a slant. Along the rule it would read as an underline.
+        : placePen(most<Infinity ? {...mark,room:Math.min(mark.room,reach*.62)} : mark,reach));
       const typed=letters;
       const stroke=typed.at(-1)??'';
       letters=[];
@@ -217,7 +219,7 @@ export function WritingPen({field,empty}:{field:RefObject<WritingField|null>;emp
     motion.addEventListener('change',move,opts);
     update();
     return ()=>{life.abort();size?.disconnect();line.remove();sheet.remove();cancelAnimationFrame(frame);clearTimeout(pause);};
-  },[field]);
+  },[field,most]);
   // The prompt returns in the same commit that clears the value.
   // Keep the invisible nib positioned for the next stroke.
   return createPortal(<div aria-hidden="true" data-empty={empty||undefined} className="lib-pen" ref={nib}>

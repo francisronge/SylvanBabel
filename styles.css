@@ -22,6 +22,21 @@
   --babel-relation-ink: #34d399;
 }
 
+/* No selection borders anywhere (Francis, 26 Dec 2026). A control reached by
+   keyboard lights up softly instead, so its reader still knows where they are.
+   Replay's slider is transparent, so the knob painted before it lights up. */
+:focus,
+:focus-visible {
+  outline: none;
+}
+:is(a, button, [role='button'], summary, select, input[type='radio'], input[type='checkbox'], input[type='range'], [data-babel-replay-details]):focus-visible,
+div:has(+ .derivation-slider:focus-visible) {
+  filter: brightness(1.18) drop-shadow(0 0 6px var(--focus-light, #6ee7b7));
+}
+@media (forced-colors: active) {
+  :focus-visible { outline: 2px solid; }
+}
+
 html {
   height: 100%;
 }
@@ -200,6 +215,9 @@ body,
   opacity: 0.08;
   pointer-events: none;
 }
+.tree-canvas-bg:focus-visible::after {
+  opacity: 1;
+}
 
 ::-webkit-scrollbar {
   width: 8px;
@@ -242,7 +260,6 @@ body,
   color: #ecfdf5;
   animation: none;
 }
-.privacy-peek:focus-visible { outline: 2px solid #a7f3d0; }
 @keyframes privacy-peek-fade {
   0%, 12% { opacity: 0; }
   20%, 62% { opacity: 1; }

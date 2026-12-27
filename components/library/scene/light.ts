@@ -5,7 +5,7 @@ import {
   BASE, CEILING, DEPTH, LAMP_X, LAMP_Y, LEVEL, PITCH, ROOM, SIDE, TAN, WELL, STAIR_STEPS, STAIR_R, STAIR_X, STAIR_INNER, MIRROR_X,
   STAIR_THICKNESS, STAIR_POST_ANGLE, INNER_RAIL, OUTER_RAIL, TAU, DESK, INKWELL, LEDGE,
 } from './architecture';
-import { WRITING } from './quill.ts';
+import { strokeOrder } from './strokes.ts';
 import { COLS, LINES, coverDie, pageEdges, signatures, spineAtlas, spineDie } from './gilding';
 import { Surface } from './joinery';
 import { developed } from './exposure.ts';
@@ -199,6 +199,7 @@ uniform float written;
 uniform bool falling;
 uniform vec4 edition;
 #endif
+${strokeOrder}
 uniform vec3 fingers[24];
 uniform vec4 lightChart;
 uniform vec4 tabShadow[8];
@@ -682,14 +683,11 @@ void main(){
       if(written>0. && facePage){
         vec2 page=vec2(.5+(.5-ink.r)*coords.x,coords.y);
         vec3 marks=texture2D(impression,page).rgb;
-        // The nib crosses the spread from the head of the verso to the foot
-        // of the tree. The ink runs out to either side of it.
-        float advance=clamp(${WRITING.across}*(page.x-${WRITING.from[0]})+${WRITING.down}*(${WRITING.from[1]}-page.y)
-          +.014*sin(page.x*41.)*sin(page.y*57.),.004,1.);
-        float dry=smoothstep(advance,advance+.045,written);
-        float wet=smoothstep(advance-.012,advance+.012,written)-dry;
-        base*=mix(vec3(1.),marks,dry);
-        base+=vec3(.54,.283,.013)*wet*(1.-marks);
+        // Each mark appears as the nib passes it, and is darkest while wet.
+        float at=writtenAt(page);
+        float laid=at<0.?1.:smoothstep(at,at+.012,written);
+        float dry=at<0.?1.:smoothstep(at+.02,at+.24,written);
+        base*=mix(vec3(1.),mix(marks*marks,marks,dry),laid);
       }
     #else
       // The loose stationery bears a faint impression of the binding die.

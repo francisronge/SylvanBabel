@@ -23,7 +23,7 @@
 .ann button {touch-action:manipulation}
 .ann button:disabled {opacity:.36;cursor:default}
 .ann button svg {flex-shrink:0}
-.ann :is(button,input,select):focus-visible {outline:1.5px solid var(--gold);outline-offset:1px;border-radius:5px}
+.ann {--focus-light:var(--gold)}
 
 /* The tree while it is being edited. */
 .ann[data-editing] .node-group text {cursor:pointer;pointer-events:visiblePainted;user-select:none;-webkit-user-select:none}
@@ -117,7 +117,6 @@
   flex:none;height:29px;margin:0;padding:0 11px;border:0;border-bottom:1px solid var(--hairline);border-radius:0;background:none;
   font:italic 400 14.5px/1 var(--serif);color:var(--ink);caret-color:var(--gold);appearance:none;
 }
-.ann .ann-pop>input:focus-visible {outline:none;border-radius:0}
 .ann-pop>input::placeholder {color:#83a898;opacity:1}
 .ann-pop ul,.ann-pop ol {margin:0;padding:0;list-style:none}
 .ann-pop :is(ul[role=listbox],.ann-list) {overflow-y:auto;overscroll-behavior:contain;padding:4px 0;scrollbar-width:thin;scrollbar-color:#456d5e55 transparent}
@@ -147,7 +146,7 @@
 .ann-pop :is(section li,.ann-menu li,.ann-versions li) {display:flex;align-items:center}
 .ann-pop [data-row] {flex:1;min-width:0;height:25px;padding:0 11px;display:flex;align-items:center;gap:9px;text-align:left;white-space:nowrap;transition:color .1s,background .1s}
 .ann-pop [data-row]:hover {background:#5ee9ae12;color:#c9ffe4}
-.ann .ann-pop [data-row]:focus-visible {outline:none;background:#5ee9ae1f}
+.ann .ann-pop [data-row]:focus-visible {filter:none;background:#5ee9ae1f}
 .ann-pop [data-row] span {flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .ann-pop [data-row] i {flex:1 0 auto;max-width:60%;margin-left:auto;text-align:right;font:500 11.5px/1 'Quicksand',sans-serif;color:var(--mist);overflow:hidden;text-overflow:ellipsis}
 .ann-menu {width:max-content}
@@ -176,7 +175,6 @@
   appearance:none;min-width:0;border:0;padding:0;margin:0;background:none;font:inherit;color:inherit;letter-spacing:inherit;
   caret-color:var(--gold);border-radius:0;
 }
-.ann .ann-lens :is(input,textarea):focus-visible {outline:none}
 .ann-lens ::placeholder {color:#83a898;opacity:.75}
 .ann-label-lens {display:grid;min-width:1em;max-width:calc(100% - 24px);text-align:center;line-height:1.25;background:#03130d;border-radius:3px}
 .ann-label-lens>* {grid-area:1/1;white-space:pre;padding-inline:2px}
@@ -228,8 +226,7 @@
 .ann-source header {display:flex;align-items:center;gap:2px;height:42px;padding:0 8px 0 14px;font:400 15.5px/1 var(--serif)}
 .ann-source label {position:relative;display:flex;align-items:center;gap:5px;height:34px;margin-right:auto;color:var(--ink)}
 .ann-source label svg {color:var(--bark)}
-.ann-source label:hover {color:#fff}
-.ann-source label:has(:focus-visible) {outline:1px solid var(--gold);outline-offset:3px;border-radius:4px}
+.ann-source label:is(:hover,:has(:focus-visible)) {color:#fff}
 .ann .ann-source select {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .ann-source button {display:inline-flex;align-items:center;justify-content:center;gap:5px;height:34px;min-width:32px;padding:0 7px;color:var(--mist);transition:color .15s}
 .ann-source button:enabled:hover {color:#fff}

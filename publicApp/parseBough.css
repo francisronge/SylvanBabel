@@ -80,7 +80,6 @@
 }
 .bough-bar button:disabled { opacity: .3; cursor: default; }
 .bough-bar button:enabled:hover { background: #ffffff09; }
-.bough-bar button:focus-visible { outline: 2px solid #bffadc; outline-offset: -4px; }
 .bough-bar .bough-counter {
   position: relative;
   border-radius: 0;
@@ -91,8 +90,6 @@
   font: 600 17px/1 "Crimson Pro", serif;
 }
 .bough-counter::after { content: ""; position: absolute; inset: 10px 0; border-inline: 1px solid #39635288; }
-.bough-bar .bough-counter:focus-visible { outline: none; }
-.bough-bar:has(.bough-counter:focus-visible) { outline: 2px solid #a7f3d0; outline-offset: 2px; }
 .bough-counter svg { color: #a7f3d0; transition: transform .25s; }
 .bough-counter[aria-expanded="true"] svg { transform: rotate(180deg); }
 .bough-counter span { gap: 5px; align-items: baseline; color: #b2cfc5; font: 500 12px "JetBrains Mono", monospace; }
@@ -122,7 +119,6 @@
   width: clamp(44px, 12.82%, 50px);
   height: min(22%, 70px);
 }
-.bough-leaf:focus-visible { outline: 1px solid #a7f3d0; outline-offset: 1px; }
 .bough-twigs path { stroke: #a5b789; stroke-width: .95; opacity: .83; transition: stroke .15s, opacity .15s; }
 .bough-twigs [data-light] { stroke: #9de9c6; stroke-width: 1.5; opacity: 1; filter: drop-shadow(0 0 4px #68edb147); }
 .bough-twigs [data-light="preview"] { stroke: #73e5b3; stroke-width: 1.2; }

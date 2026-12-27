@@ -56,7 +56,7 @@ const TreeBankBranch: React.FC<TreeBankBranchProps> = ({ open, count, onToggle, 
     onClick={onToggle}
     aria-current={open ? 'page' : undefined}
     aria-label={progress ? `Library, ${progress}` : open ? 'Library, open' : `Library, ${count} saved`}
-    className="tree-bank-branch group flex items-center gap-1.5 md:gap-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60 focus-visible:ring-offset-4 focus-visible:ring-offset-black"
+    className="tree-bank-branch group flex items-center gap-1.5 md:gap-2 rounded-lg"
   >
     <Grove count={count} open={open} />
     <span className="flex flex-col items-start text-left">

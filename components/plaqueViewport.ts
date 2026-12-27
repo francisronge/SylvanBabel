@@ -21,18 +21,13 @@ export const appendPlaqueContent = (
     .style('overflow', 'hidden').style('outline', 'none').style('pointer-events', 'all').attr('tabindex', 0).attr('role', 'region')
     .attr('aria-label', 'Plaque text. Scroll or use arrow keys, Page Up, Page Down, Home and End to read all rows.');
   const content = viewport.append('g');
-  // Native SVG focus outlines include clipped descendants; draw one around the actual viewport.
-  const focusRing = parent.append('rect').attr('x', origin.x).attr('y', origin.y)
-    .attr('width', layout.width).attr('height', layout.height).attr('rx', 5)
-    .attr('fill', 'none').attr('stroke', '#d1fae5').attr('stroke-width', 1)
-    .attr('vector-effect', 'non-scaling-stroke').attr('pointer-events', 'none').attr('visibility', 'hidden');
-  viewport.on('focus', () => focusRing.attr('visibility', 'visible'))
-    .on('blur', () => focusRing.attr('visibility', 'hidden'));
   const trackHeight = layout.height - 16;
   const thumbHeight = Math.max(18, trackHeight * layout.height / layout.overflow.contentHeight);
   const thumb = parent.append('rect').attr('data-babel-plaque-scrollbar', 'true')
     .attr('x', origin.x + layout.width - 7).attr('width', 3).attr('height', thumbHeight)
     .attr('rx', 1.5).attr('fill', '#34d399').attr('opacity', 0.65).attr('pointer-events', 'none');
+  // No selection border (Francis, 26 Dec 2026): the scrollbar brightens while the arrow keys scroll it.
+  viewport.on('focus', () => thumb.attr('opacity', 1)).on('blur', () => thumb.attr('opacity', 0.65));
   const scroll = (next: number) => {
     offset = Math.max(0, Math.min(maximum, next));
     content.attr('transform', `translate(${-origin.x},${-origin.y - offset})`);

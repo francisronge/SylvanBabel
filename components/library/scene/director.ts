@@ -175,7 +175,7 @@ export async function enterLibrary(canvas: HTMLCanvasElement, events: Visitors, 
     // their controls, and keep them on screen after a click disables them.
     // Paint the type for the binding we actually draw in both directions.
     viewport.toggleAttribute('data-page-open',active?.fraction===1);
-    const eye=scribe&&pairTime!==undefined?overDesk(view,camera.aspect,pairTime):view;
+    const eye=scribe&&pairTime!==undefined?overDesk(view,camera.aspect,pairTime,written,height):view;
     setView(camera,eye);
     let focus=0;
     green.group.visible=false;
@@ -251,7 +251,9 @@ export async function enterLibrary(canvas: HTMLCanvasElement, events: Visitors, 
       const p=spinePosition(lit);
       uniform.highlight.value.set(p.x,p.y,p.z,amount);
     }
-    reflecting=silver.reflect(eye,camera,time,focus>.75,stride,scribe?.cast);
+    // Leaning over the desk moves the eye, not the feet. The reader's
+    // figure and its shadow stay where they stand.
+    reflecting=silver.reflect(view,camera,time,focus>.75,stride,scribe?.cast);
     // Turning in place preserves the sight line from the eye to the
     // floating book. After a step the railing or the sides of the hall
     // can hide the book, so we still need the depth of the room.

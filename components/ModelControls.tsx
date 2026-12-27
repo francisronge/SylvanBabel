@@ -82,7 +82,7 @@ const ModelControls: React.FC<ModelControlsProps> = ({ models, lastModelUsed, di
           value={modelRoute}
           disabled={disabled}
           onChange={(event) => selectModel(event.target.value)}
-          className="w-40 xl:grow bg-transparent text-[11px] font-bold focus:outline-current disabled:opacity-50"
+          className="w-40 xl:grow bg-transparent text-[11px] font-bold disabled:opacity-50"
         >
           {options.map((model) => (
             <option key={model.id} value={model.id} className="bg-[#061810]" style={{ color: MODEL_ACCENT_COLORS[model.id] }}>
@@ -98,7 +98,7 @@ const ModelControls: React.FC<ModelControlsProps> = ({ models, lastModelUsed, di
           value={activeReasoningEffort}
           disabled={disabled}
           onChange={(event) => setReasoningEffort(event.target.value as ReasoningEffort)}
-          className="w-24 xl:grow bg-transparent text-[11px] font-bold focus:outline-current disabled:opacity-50"
+          className="w-24 xl:grow bg-transparent text-[11px] font-bold disabled:opacity-50"
         >
           {(effortControl.values as ReasoningEffort[]).map((effort) => <option key={effort} value={effort} className="bg-[#061810]">{REASONING_EFFORT_LABELS[effort]}</option>)}
         </select>

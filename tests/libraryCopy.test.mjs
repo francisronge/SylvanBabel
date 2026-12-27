@@ -13,6 +13,7 @@ import { indexTabs } from '../components/library/scene/tabs.ts';
 import { Surface } from '../components/library/scene/joinery.ts';
 import { bindHands } from '../components/library/scene/hand.ts';
 import { nib } from '../components/library/scene/quill.ts';
+import { nibAt, PLAIN, planStrokes } from '../components/library/scene/strokes.ts';
 import { LET_GO, castView } from '../components/library/scene/carry.ts';
 import { copying, LIFT_PAIR, overDesk, SET_DOWN, WRITTEN } from '../components/library/scene/copying.ts';
 import { CATALOGUE_RETURN, ARRIVAL, recess, well } from '../components/library/scene/route.ts';
@@ -36,16 +37,16 @@ async function rig(t) {
   return {camera,stage,actors,materials,original,hands};
 }
 
-async function closet(t) {
+async function closet(t,strokes) {
   const world=await rig(t);
   const {camera,stage,original,hands}=world;
-  const pair=copying({...world,scene:new Scene(),ready(){}},original,hands,{page:{},copy:{}},1);
+  const pair=copying({...world,scene:new Scene(),ready(){}},original,hands,{page:{},copy:{},strokes},1);
   t.after(()=>pair.dispose());
   return (width,height,seconds=LIFT_PAIR,written=seconds<LIFT_PAIR?0:WRITTEN)=>{
     camera.aspect=width/height;
     camera.fov=fieldOfView(camera.aspect);
     camera.updateProjectionMatrix();
-    const view=overDesk(recess(1,true),camera.aspect,seconds);
+    const view=overDesk(recess(1,true),camera.aspect,seconds,written,height);
     camera.position.set(view.x,view.y,view.z);
     camera.rotation.set(view.pitch,view.yaw,0,'YXZ');
     camera.updateMatrixWorld();
@@ -1844,6 +1845,11 @@ test('the whole original stays in view above the copy while it is set on the led
     const {book,twin,stage}=pose(width,height,seconds);
     const edge=(boards,y,pick)=>pick(...boards.flatMap(board=>[0,END/2,END].map(x=>
       corner.set(x,y*HEIGHT/2,0).applyMatrix4(board.matrixWorld).project(stage).y)));
+    // Held open in front of the blank page, it covers part of that page.
+    // Once it is beyond the head of the page nothing may cover its foot.
+    const away=(board,y)=>-corner.set(0,y*HEIGHT/2,0).applyMatrix4(board.matrixWorld).z;
+    assert.ok(edge([book.front,book.back],1,Math.max)<1,width+' px: the head of the original left the picture at '+seconds.toFixed(2)+' s');
+    if(away(book.back,-1)<away(twin.back,1)&&seconds<SET_DOWN-.4)continue;
     const gap=edge([book.front,book.back],-1,Math.min)-edge([twin.front,twin.back],1,Math.max);
     assert.ok(gap>.05,width+' px: the foot of the original sank behind the copy at '+seconds.toFixed(2)+' s ('+gap.toFixed(3)+')');
   }
@@ -1866,6 +1872,43 @@ test('neither wrist jumps between the original, the inkwell and the page',async 
   }
 });
 
+test('the wrist stays nearly still over strokes from the head of a tall tree to its foot',async t=>{
+  // Two words far apart at the foot, below one branch at the head.
+  const tall=planStrokes((x,y)=>y===20&&x<60||y===40&&x>20&&x<200||y>40&&y<130&&x%25===0&&x>20&&x<200,225,174);
+  const pose=await closet(t,tall);
+  let last,first;
+  for(let i=0;i<=200;i++){
+    const {hands}=pose(838,687,LIFT_PAIR,i/200);
+    const turned=hands.right.wrist.quaternion.clone();
+    first??=turned;
+    if(last)assert.ok(last.angleTo(turned)<.09,'the wrist jerked '+last.angleTo(turned).toFixed(2)+' rad at '+i/200);
+    assert.ok(first.angleTo(turned)<.9,'the hand turned over at '+i/200);
+    last=turned;
+  }
+});
+
+test('every mark is written after the start and before the end, and the nib is beside it',()=>{
+  const marks=[];
+  for(let x=20;x<200;x++)marks.push([x,40+Math.floor(x/4)]);
+  const plan=planStrokes((x,y)=>marks.some(m=>m[0]===x&&m[1]===y),225,174);
+  assert.ok(plan.columns.every((s,i)=>s.top>s.foot&&(!i||s.start>plan.columns[i-1].start&&s.edge>plan.columns[i-1].edge)));
+  assert.ok(plan.columns.at(-1).edge*225>=200);
+  // Written from left to right, down each stroke, on the paper.
+  for(let i=0;i<plan.columns.length;i++){
+    const s=plan.columns[i],at=nibAt(plan,s.start+.001);
+    assert.equal(at.up,0);
+    assert.ok(at.x<s.edge&&Math.abs(at.y-s.top)<.03);
+  }
+});
+
+test('the reader stands up straight again when the original leaves the desk',()=>{
+  const stood=recess(1,true);
+  for(const aspect of [.5,1.22,2.6])for(const written of [0,WRITTEN]){
+    const view=overDesk(stood,aspect,0,written);
+    for(const key of ['x','y','z','yaw','pitch'])assert.ok(Math.abs(view[key]-stood[key])<1e-9,key+' did not come back');
+  }
+});
+
 test('the fingers keep the quill between them and the nib stays on the paper',async t=>{
   const pose=await closet(t);
   const tip=new Vector3(),down=new Vector3(),ray=new Raycaster();
@@ -1876,7 +1919,9 @@ test('the fingers keep the quill between them and the nib stays on the paper',as
     ray.set(tip.clone().addScaledVector(down,-.05),down);
     twin.paint.side=DoubleSide;
     const [paper]=ray.intersectObject(twin.group.children[2]);
-    assert.ok(Math.abs(paper.distance-.05)<.004,'the nib was '+((paper.distance-.05)*1000).toFixed(1)+' mm from the paper at '+i+'/10');
+    // It leaves the paper only between two strokes.
+    const lifted=.0065*nibAt(PLAIN,i/10).up;
+    assert.ok(Math.abs(paper.distance-.05-lifted)<.004,'the nib was '+((paper.distance-.05)*1000).toFixed(1)+' mm from the paper at '+i+'/10');
     const [thumb,index,middle]=[2,5,8].map(joint=>hands.right.digit[joint].getWorldPosition(new Vector3()));
     for(const pad of [thumb,index,middle])assert.ok(pad.distanceTo(tip)<.075,'a finger lost the quill at '+i+'/10');
   }
