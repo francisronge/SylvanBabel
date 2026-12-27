@@ -9,6 +9,7 @@ import { polish } from './polish';
 import { motes } from './motes';
 import { sightLines } from './sight';
 import { mapSurfaces } from './irradiance';
+import { PARTS, partition } from './joinery';
 import { DOOR, gallery, shelfDepth } from './gallery';
 import { stair, passage } from './passage';
 import { shelve } from './bindings';
@@ -145,6 +146,8 @@ function architecture(scene: Object3D, materials: Materials) {
   const galleryNear = gallery(true), galleryFar = gallery(false);
   const hall = passage(true), flight = stair(true);
   const { shelves }=mapSurfaces([galleryNear,hall,flight]);
+  for(const g of [galleryNear,galleryFar])partition(g,PARTS.gallery);
+  for(const g of [hall,flight])partition(g,PARTS.hall);
   const volumes = shelve(materials,1,shelves,true), farVolumes = shelve(materials,0,shelves);
   const next=shelve(materials,1,shelves), previous=shelve(materials,1,shelves);
   const adjacent=(side:number)=>side<0?next:previous;

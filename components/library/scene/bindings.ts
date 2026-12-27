@@ -5,7 +5,7 @@ import {
   BOARDS, CASE, COLUMNS, DEPTH, HEIGHT, ROWS, SIDE, SLOTS, WALLS, WIDTH,
   bindingSetback, inscription, randomSource, slotKey, slotX, slotY, spineDies, wallPoint, type Slot,
 } from './architecture.ts';
-import { Joinery, Surface, type XYZ } from './joinery.ts';
+import { Joinery, PARTS, Surface, partition, type XYZ } from './joinery.ts';
 import { MAP_SIZE, type Chart } from './irradiance.ts';
 import type { Materials } from './light';
 
@@ -56,10 +56,10 @@ function binding(detail: number) {
   const w = WIDTH-.002;
   if (detail) bookBlock(g,w,HEIGHT,DEPTH);
   curvedSpine(g,w,HEIGHT,DEPTH,0x245044,detail);
-  return g.bake();
+  return partition(g.bake(),PARTS.book);
 }
 
-function batch(material:Materials['books'], geometry:ReturnType<Joinery['bake']>) {
+function batch(material:Materials['books'] | Materials['glints'], geometry:ReturnType<Joinery['bake']>) {
   const mesh = new InstancedMesh(geometry, material, SLOTS);
   const style = new InstancedBufferAttribute(new Float32Array(SLOTS * 4), 4);
   geometry.setAttribute('binding', style);

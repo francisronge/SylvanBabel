@@ -8,7 +8,7 @@ import {
 } from './architecture';
 import { strokeOrder } from './strokes.ts';
 import { COLS, LINES, coverDie, pageEdges, signatures, spineAtlas, spineDie } from './gilding';
-import { Surface } from './joinery';
+import { PARTS, Surface, type Finish } from './joinery';
 import { developed } from './exposure.ts';
 import { bitmapTexture, decode } from './decode.ts';
 
@@ -76,8 +76,10 @@ export async function loadMaterials(signal?:AbortSignal) {
   // never shaded. The hall and the stair have single boards seen from both sides.
   // Keep discard-bearing still-plate glints on their own pipeline so the main
   // room and book draws preserve hardware early-Z / TBDR hidden-surface removal.
-  const solid = shader({ GALLERY: 1 }, FrontSide), hall = shader({ HALL: 1 }),
-    books = shader({ BINDINGS: 1 }, FrontSide),
+  const parted = (parts: readonly Finish[], defines: Record<string, number>, side?: Side) =>
+    [...parts.map(ONLY => shader({ ...defines, ONLY }, side)), shader(defines, side)];
+  const solid = parted(PARTS.gallery, { GALLERY: 1 }, FrontSide), hall = parted(PARTS.hall, { HALL: 1 }),
+    books = parted(PARTS.book, { BINDINGS: 1 }, FrontSide),
     glints = shader({ BINDINGS: 1, OVER_STILL: 1 }, FrontSide), reading = shader({ READING: 1 });
   // Saved-spine glints mask themselves against stillRoom.a, which already
   // carries 4x MSAA occlusion from the frozen room pass.
@@ -87,7 +89,7 @@ export async function loadMaterials(signal?:AbortSignal) {
     solid, hall, books, glints, reading, uniforms, shader, textures,
     dispose() {
       for (const t of textures) t.dispose();
-      for (const m of [solid, hall, books, glints, reading]) m.dispose();
+      for (const m of [...solid, ...hall, ...books, glints, reading]) m.dispose();
     },
   };
 }
@@ -490,7 +492,11 @@ vec3 graded(vec3 light, float red) {
 }
 
 void main(){
-  int surface=int(ink.a+.5);
+  #ifdef ONLY
+    const int surface=ONLY;
+  #else
+    int surface=int(ink.a+.5);
+  #endif
   float alpha=1.;
   #ifdef READING
     alpha=bindingWeight;
