@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { restore } from '../../components/annotations/json.ts';
 import { normalizeParseBundle } from '../../server/babelParser/parseNormalization.js';
-import { library, bundle, sentence, medianColour, keyboardViewport } from '../helpers/libraryBrowser.mjs';
+import { library, bundle, sentence, largestChange, medianColour, keyboardViewport } from '../helpers/libraryBrowser.mjs';
 
 async function selectCopyLabel(page,label,touch=false){
   const original=await label.boundingBox();
@@ -11,6 +11,15 @@ async function selectCopyLabel(page,label,touch=false){
   else await label.click();
   const strip=page.locator('.ann-strip');
   await strip.waitFor();
+  // A tap brings a small label close in a third of a second; measure where it comes to rest.
+  if(touch)await label.evaluate(async el=>{
+    let last,now=el.getBoundingClientRect();
+    do {
+      last=now;
+      await new Promise(done=>setTimeout(done,120));
+      now=el.getBoundingClientRect();
+    } while(now.x!==last.x||now.y!==last.y||now.height!==last.height);
+  });
   const [menu,selected]=[await strip.boundingBox(),await label.boundingBox()];
   assert.ok(menu.x>=0&&menu.x+menu.width<=page.viewportSize().width,'the choices must stay on the screen');
   assert.ok(menu.height<=40,'the choices are one line');
@@ -399,19 +408,20 @@ test('Annotations changes the second book and saves just the selected reading', 
     const clip=(from,to)=>({x:x+width*.38,y:y+height*from,width:width*.22,height:height*(to-from)});
     return [await page.screenshot({clip:clip(.18,.44)}),await page.screenshot({clip:clip(.52,.72)})];
   };
+  await keep.click({trial:true});
   const [original,initial]=await pages();
   await choose.selectOption('1');
   await keep.click({trial:true});
   const [above,below]=await pages();
-  assert.ok(original.equals(above),'the original book changed');
-  assert.ok(!initial.equals(below),'the new book still shows the first reading');
+  assert.ok(await largestChange(page,original,above)<=1,'the original book changed');
+  assert.ok(await largestChange(page,initial,below)>40,'the new book still shows the first reading');
   const description=page.getByRole('status').filter({hasText:readings.analyses[1].derivationStages.at(-1).statement});
   assert.equal(await description.count(),1,'the completed second reading should be announced');
   assert.match(await description.ariaSnapshot(),/4 stages/);
   await choose.selectOption({label:'All analyses'});
   await keep.click({trial:true});
   assert.equal(await description.count(),0,'the individual reading is no longer selected');
-  assert.ok(initial.equals((await pages())[1]),'the full copy should open at the original reading');
+  assert.ok(await largestChange(page,initial,(await pages())[1])<=1,'the full copy should open at the original reading');
   await choose.selectOption('1');
   await click('Copy and edit');
   await button('Done').waitFor();

@@ -166,6 +166,25 @@ export async function medianColour(page,png){
   },'data:image/png;base64,'+png.toString('base64'));
 }
 
+/** The largest change in any colour channel between two screenshots of one size. The GPU may round a
+ * gradient one level up or down between frames, which no reader can see. */
+export async function largestChange(page,...pngs){
+  return page.evaluate(async sources=>{
+    const [before,after]=await Promise.all(sources.map(async src=>{
+      const image=new Image();
+      image.src=src;
+      await image.decode();
+      const canvas=document.createElement('canvas');
+      canvas.width=image.width;
+      canvas.height=image.height;
+      const ctx=canvas.getContext('2d');
+      ctx.drawImage(image,0,0);
+      return ctx.getImageData(0,0,canvas.width,canvas.height).data;
+    }));
+    return before.reduce((most,value,at)=>Math.max(most,Math.abs(value-after[at])),before.length===after.length?0:255);
+  },pngs.map(png=>'data:image/png;base64,'+png.toString('base64')));
+}
+
 // iOS Safari and Android Chrome can shrink only the visual viewport.
 // Playwright's mobile profiles don't open a software keyboard themselves.
 export async function keyboardViewport(page,height,scale=1,offsetTop=0){
