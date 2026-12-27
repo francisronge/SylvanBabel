@@ -87,7 +87,7 @@ test('the published Orchard shows every public card, drawn with marks that exist
   assert.deepEqual(trees.map(tree => tree.code).sort(), Object.keys(orchardSourceCitations).sort());
   const text = await read('docs/design/relation-orchard/copy.json');
   const relations = trees.reduce((sum, tree) => sum + tree.claims.length, 0);
-  assert.ok(text.includes(`${relations} relations on ${trees.length} trees`) && text.includes(`All ${marks.length} marks`), 'the page counts what it shows');
+  assert.ok(text.includes(`${relations} relations on ${trees.length} trees`) && text.includes(`All ${marks.length} primitives`), 'the page counts what it shows');
   for (const tree of trees) {
     const card = cards.get(tree.code);
     assert.ok(families.includes(tree.group), `${tree.code}: unknown family`);
