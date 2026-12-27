@@ -17,7 +17,7 @@ execFileSync('npx', ['--no-install', 'vite', 'build', `--base=${base}`, '--outDi
 
 // The app fetches these from the site's root, which the project's site does not own.
 const ROOTED = /(["'`])\/(library\/|farmer-tree\.json|babellogo-320\.webp)/g;
-const WAITING = 'Cast a thought into the generative soil to begin its derivation.';
+const WAITING = 'Type a sentence below to begin its derivation.';
 let moved = 0;
 let reworded = 0;
 for (const name of (await readdir(new URL('assets/', out))).filter(file => file.endsWith('.js'))) {
