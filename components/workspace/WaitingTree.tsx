@@ -52,10 +52,10 @@ const WaitingTree: React.FC<{ sentence: string; startedAt: number }> = ({ senten
 
   return (
     <div data-babel-waiting-tree="true" className="loading-overlay absolute inset-0 z-50 bg-[#020806]/95 backdrop-blur-xl flex flex-col items-center overflow-y-auto gap-8 md:gap-10 [@media(max-height:520px)]:gap-3 px-6 py-3">
-      <p dir="auto" className="serif italic text-[20px] md:text-[22px] leading-snug text-emerald-50 text-center max-w-xl mt-auto shrink-0 max-h-[5.5em] [@media(max-height:520px)]:max-h-[2.75em] overflow-y-auto [overflow-wrap:anywhere]">
+      <p dir="auto" className="serif italic text-[20px] md:text-[22px] md:roomy:text-[28px] leading-snug text-emerald-50 text-center max-w-xl md:roomy:max-w-3xl mt-auto shrink-0 max-h-[5.5em] [@media(max-height:520px)]:max-h-[2.75em] overflow-y-auto [overflow-wrap:anywhere]">
         “{sentence}”
       </p>
-      <svg viewBox={`0 0 ${TREE_WIDTH} ${TREE_HEIGHT}`} className="w-[min(300px,78vw)] h-auto min-h-12 overflow-visible" aria-hidden="true">
+      <svg viewBox={`0 0 ${TREE_WIDTH} ${TREE_HEIGHT}`} className="w-[min(300px,78vw)] md:roomy:w-[min(470px,51vh)] h-auto min-h-12 overflow-visible" aria-hidden="true">
         {WAITING_TREE_BRANCHES.map((branch, index) => (
           <path key={`${branch.mother}-${branch.daughter}`} d={branch.d} pathLength={1} fill="none" strokeLinecap="round" strokeWidth={2.2}
             stroke={index === growing ? MINT : BARK} strokeDasharray={1} strokeDashoffset={1 - drawn[index]}
@@ -68,7 +68,7 @@ const WaitingTree: React.FC<{ sentence: string; startedAt: number }> = ({ senten
           return <circle key={node} cx={x} cy={y} r={TREE_LEAVES.includes(node) ? 3.6 : 2.8} fill="#ecfdf5" opacity={nodeShown(node) ? 1 : 0} />;
         })}
       </svg>
-      <p role="status" className="serif italic text-[16px] md:text-[17px] leading-relaxed text-emerald-300/90 text-center max-w-[22rem] shrink-0 mb-auto">
+      <p role="status" className="serif italic text-[16px] md:text-[17px] md:roomy:text-[21px] leading-relaxed text-emerald-300/90 text-center max-w-[22rem] md:roomy:max-w-[28rem] md:roomy:text-balance shrink-0 mb-auto">
         Usually about a minute. Switch tabs or get a coffee; your tree will be in the Library.
       </p>
     </div>

@@ -68,8 +68,8 @@ test('a view that fails to render shows a retryable notice and keeps the analysi
 
   globalThis.__failReplay = true;
   await act(showAnalysis);
-  assert.equal(alert()?.textContent, 'Could not display this view.');
-  assert.match(container.textContent, /Your analysis is unchanged\./);
+  assert.equal(alert()?.textContent, 'Babel couldn’t show this tree.');
+  assert.match(container.textContent, /Your analysis is safe\./);
   assert.match(container.textContent, /Simulated Replay render failure/, 'the notice keeps the error details');
   assert.equal(view('replay'), null);
   assert(errors.some(message => message.includes('Babel view failed:')), 'the boundary reports the failure');
@@ -79,13 +79,13 @@ test('a view that fails to render shows a retryable notice and keeps the analysi
   assert(home(), 'the logo still leads back to the sentence box');
 
   globalThis.__failReplay = false;
-  await act(() => invoke(findButton(container, 'Retry view'), 'onClick'));
+  await act(() => invoke(findButton(container, 'Try again'), 'onClick'));
   assert.equal(alert(), null);
   assert.equal(view('replay')?.textContent, 'Mia laughed', 'retry shows the same analysis again');
 
   globalThis.__failReplay = true;
   await act(showAnalysis);
-  assert.equal(alert()?.textContent, 'Could not display this view.');
+  assert.equal(alert()?.textContent, 'Babel couldn’t show this tree.');
   await act(() => invoke(home(), 'onClick'));
   assert.equal(alert(), null, 'leaving for the input screen clears the notice');
   assert(sentenceBox(), 'and shows the sentence bar');

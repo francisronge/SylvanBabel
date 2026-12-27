@@ -94,6 +94,29 @@ describe('public launch screens', () => {
         assert.equal(await mark.count(), 0);
       });
 
+      check('a tree that cannot be laid out says so and draws on another try', async (page, state, submit) => {
+        await page.addInitScript(() => {
+          window.breakLayout = true;
+          window.Worker = class extends Worker {
+            constructor(url, options) {
+              if (window.breakLayout && String(url).includes('plaqueLayout')) throw new Error('Simulated layout failure');
+              super(url, options);
+            }
+          };
+        });
+        await page.goto('https://babel.test/');
+        await submit();
+        await page.getByRole('alert').filter({ hasText: 'Babel couldn’t draw this tree.' }).waitFor();
+        const again = page.getByRole('button', { name: 'Try again', exact: true });
+        assert.equal(await page.getByRole('slider').count(), 0, 'nothing to replay, so no Replay controls');
+        await page.evaluate(() => { window.breakLayout = false; });
+        await again.click();
+        await page.locator('.node-group').first().waitFor();
+        await page.getByRole('slider').waitFor();
+        assert.equal(await page.getByRole('alert').count(), 0);
+        assert.equal(state.requests, 1);
+      });
+
       check('a hidden result saves immediately and starts playing on return', async (page, state, submit) => {
         await page.clock.install();
         await page.goto('https://babel.test/');
@@ -260,7 +283,7 @@ describe('public launch screens', () => {
         state.offline = true;
         await page.goto('https://babel.test/');
         await submit();
-        const retry = page.getByRole('button', { name: 'Retry view' });
+        const retry = page.getByRole('button', { name: 'Try again' });
         await retry.waitFor();
         const failed = state.downloads;
         assert.ok(failed > 0);
