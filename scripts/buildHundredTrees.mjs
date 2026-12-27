@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Bind the hundred trees of the Library's Polyglot Gallery.
+// Bind the hundred trees of the Library's Hexagon of Tongues.
 //
 //   node scripts/buildHundredTrees.mjs --runs DIR
 //

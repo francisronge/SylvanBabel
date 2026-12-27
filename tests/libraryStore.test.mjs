@@ -480,7 +480,7 @@ test('a full disk cannot spoil a verified search, the save or its backup',async 
   assert.deepEqual((await bank.loadTreeBankEntry('a')).bundle,input('a').bundle);
 });
 
-test('a tree of the Polyglot Gallery is read from its file, and only a copy of it is saved',async t=>{
+test('a tree of the Hexagon of Tongues is read from its file, and only a copy of it is saved',async t=>{
   const bank=db();
   const root=new URL('../public',import.meta.url);
   t.mock.method(globalThis,'fetch',async path=>new Response(await readFile(root.pathname+path)));

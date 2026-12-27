@@ -9,7 +9,7 @@ import type { TreeBankEntrySummary } from './treeBankStore.ts';
 // reader's own trees. The list arrives after the Library has opened, and a
 // tree only when somebody takes it down. scripts/buildHundredTrees.mjs binds
 // them.
-export const HUNDRED:Gallery={id:'gallery-hundred',name:'Polyglot Gallery',number:100};
+export const HUNDRED:Gallery={id:'gallery-hundred',name:'Hexagon of Tongues',number:100};
 export const HUNDRED_BOOK='hundred-';
 export const HUNDRED_FOLDER='/library/hundred/';
 export const inHundred=(id:string)=>id.startsWith(HUNDRED_BOOK);

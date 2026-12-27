@@ -11,7 +11,7 @@ const rules = Object.entries(invariants)
 const folder = new URL('../public' + HUNDRED_FOLDER, import.meta.url);
 const read = name => JSON.parse(readFileSync(new URL(name + '.json', folder), 'utf8'));
 
-test('the Polyglot Gallery holds a hundred signed trees that Replay draws without a fault', () => {
+test('the Hexagon of Tongues holds a hundred signed trees that Replay draws without a fault', () => {
   const books = read('catalogue'), terms = read('terms');
   assert.equal(books.length, 100);
   assert.equal(new Set(books.map(book => book.sentence)).size, 100);
