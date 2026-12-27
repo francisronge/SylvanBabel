@@ -46,6 +46,13 @@ test('a line stops where words stand and goes on after them',()=>{
   assert.deepEqual(stopShort(line([0,20],[100,20]),[{boxes:[[40,-5,60,5]],reach:4}])[0].d,line([0,20],[100,20]).d);
 });
 
+test('a strike through a small word leaves the word readable',()=>{
+  const strike=width=>({...line([65,95],[135,95]),stroke:{name:'leaf',opacity:1,width}});
+  const [,thin]=settle([words('DP',100),strike(4)]);
+  assert.ok(thin.stroke.width<=20*.07);
+  assert.deepEqual(settle([words('DP',100),strike(1)])[1],strike(1),'a strike in proportion stays as it is');
+});
+
 test('a sliver of line between two words is left out',()=>{
   const at=(l,r)=>({boxes:[[l,-5,r,5]],reach:0});
   assert.equal(stopShort({...line([0,0],[100,0])},[at(20,40),at(45,60)]).length,2);

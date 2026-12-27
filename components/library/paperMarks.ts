@@ -130,6 +130,18 @@ function standBack({d,head}:Shape,labels:Words[]):number{
     if(!nearby.some(({boxes,halo})=>boxes.some(box=>points.some(([x,y])=>near([x+bx*back,y+by*back],box,back?halo/2:.1)))))return back;
   return 0;
 }
+/** A strike keeps one thickness on screen however small its word, and there the
+ * reader can zoom in. On paper the word must stay readable through it. */
+function strikeOf(line:Shape,labels:Words[]):Shape{
+  const {d,stroke}=line,[a,b]=d.map(command=>command[1] as Point);
+  if(!stroke||line.head||d.length!==2||d[1][0]!=='L')return line;
+  const word=labels.find(({boxes,face})=>face==='tree'&&Math.min(a[0],b[0])<=Math.min(...boxes.map(box=>box[0]))+2&&Math.max(a[0],b[0])>=Math.max(...boxes.map(box=>box[2]))-2&&
+    boxes.some(([,t,,m])=>[a,b].every(([,y])=>y>t&&y<m)));
+  if(!word)return line;
+  // The page-coloured edge beneath a strike is a little wider than the strike.
+  const most=word.size*(stroke.name==='paper'?.12:.07);
+  return stroke.width>most?{...line,stroke:{...stroke,width:most}}:line;
+}
 /** A line without the last or the first `length` of it. */
 function shorten(line:Shape,length:number,at:'end'|'start'):Shape{
   const i=at==='end'?line.d.length-1:1,command=line.d[i],from=line.d[i-1]?.at(-1) as Point|undefined;
@@ -149,7 +161,7 @@ function shorten(line:Shape,length:number,at:'end'|'start'):Shape{
  */
 export function settle(marks:Mark[]):Mark[]{
   const labels=marks.flatMap((mark,order)=>mark.kind==='words'&&mark.boxes.length?[{...mark,order}]:[]);
-  const placed=[...marks];
+  const placed=marks.map(mark=>mark.kind==='shape'?strikeOf(mark,labels):mark);
   placed.forEach((mark,i)=>{
     if(mark.kind!=='shape'||!mark.head)return;
     const back=standBack(mark,labels);
