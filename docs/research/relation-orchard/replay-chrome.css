@@ -2005,7 +2005,7 @@ Constrain images and videos to the parent width and preserve their intrinsic asp
 :where(.babel-render-mount) :focus-visible {
   outline: none;
 }
-:where(.babel-render-mount) :is(a, button, summary, input[type='radio'], input[type='checkbox']):focus-visible {
+:where(.babel-render-mount) :is(a, button, summary, select, input[type='radio'], input[type='checkbox']):focus-visible {
   filter: brightness(1.18) drop-shadow(0 0 6px var(--focus-light, #6ee7b7));
 }
 @media (forced-colors: active) {
