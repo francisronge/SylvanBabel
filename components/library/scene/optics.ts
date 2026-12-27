@@ -13,7 +13,11 @@ const SPREAD=5;
 export function optics(renderer: WebGLRenderer) {
   // Without float targets the lamps clip at white, as they do on paper.
   const type=renderer.extensions.has('EXT_color_buffer_float')?HalfFloatType:UnsignedByteType;
-  const full=new WebGLRenderTarget(1,1,{ samples: 4, type });
+  // Depth stays inside the room pass; skipping its resolve and store lets
+  // tile-based GPUs keep multisampled depth on chip.
+  const full=new WebGLRenderTarget(1,1,{
+    samples: 4, type, resolveDepthBuffer: false, storeMultisampledDepthBuffer: false,
+  });
   const small=()=>new WebGLRenderTarget(1,1,{minFilter:LinearFilter,depthBuffer:false,type});
   const reduced=small(),blurred=small();
   const falling=Array.from({length:SPREAD},small), rising=falling.slice(1).map(small);
