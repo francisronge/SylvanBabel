@@ -174,13 +174,14 @@ test('catalog: camera findings match their listed exceptions exactly', () => {
 });
 
 test('control: content-placement judges a finished tree beside the Replay panel by the room the panel leaves', () => {
-  const control = traceOf(WHOSE), index = control.frames.length - 1, frame = control.frames[index];
+  const control = traceOf('movement/clause-context.json#/cases/8'), index = control.frames.length - 1, frame = control.frames[index];
   assert(frame.panel, 'the record finishes beside the panel');
   const pose = control.direct[index], found = (changed, moved = pose) => checkContentPlacement({ ...control, passes: [],
     frames: control.frames.map((entry, i) => i === index ? { ...entry, ...changed } : entry),
     direct: control.direct.map((entry, i) => i === index ? moved : entry) }).filter(finding => finding.frame === index + 1).map(finding => finding.subtype);
   assert.deepEqual(found({}), []);
   assert(found({}, translate(pose, -40, 40)).includes('behind-panel'));
+  assert(found({}, translate(pose, 40, 0)).includes('off-centre'), 'a finished tree stands centred between the sides');
 });
 
 /* Historical defect found by these checks: before PR #81, Prev inside a stage

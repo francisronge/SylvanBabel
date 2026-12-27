@@ -32,7 +32,7 @@
       ]
     },
     "movement/clause-context.json#/cases/1": {
-      "frames": "8-0nhK3Y bKdlBl62 -WpUcdUg YFlAsrSW tQ45BHBO 2ciQhatR yjvX1AsT IAwMIHd2 ff33nro1 V4cxw5lj lYaJOrGy J5SGKKwn J_KgwRg8 6dfUPVNc bsjukrc7 HGK1PrRN 33gq4Miy zQVm8yiq ca9EDAj8 Zb0edFGs hPjslNKS 809XTvji e9Jvy4eC fZDnplzJ _LtKrtb6 icCzttfe uQIafzWF 2jelanDK 55SFzBwl ARhICAG2 yvvqt6LV Cs9XO4Gw",
+      "frames": "8-0nhK3Y bKdlBl62 -WpUcdUg YFlAsrSW tQ45BHBO 2ciQhatR yjvX1AsT IAwMIHd2 ff33nro1 V4cxw5lj lYaJOrGy J5SGKKwn J_KgwRg8 6dfUPVNc bsjukrc7 HGK1PrRN 33gq4Miy zQVm8yiq ca9EDAj8 Zb0edFGs hPjslNKS 809XTvji e9Jvy4eC fZDnplzJ _LtKrtb6 icCzttfe uQIafzWF 2jelanDK 55SFzBwl ARhICAG2 yvvqt6LV Q3pDftXy",
       "canopy": "U6VsqrUn",
       "tiers": [
         "0:0 T3 fallback",
@@ -50,7 +50,7 @@
       ]
     },
     "movement/clause-context.json#/cases/2": {
-      "frames": "zU2UicWY 30m91eqW xiaTuPl3 _znSz0su fpjGSt68 s_PtAgCD 0wu9S4Gt -hMebqPf m_M93X8S 6taa80hq EFVLVb3X O7EbHH4R ObjjWZ0o SpsehP5y e5LCv4MW NBhgRiCV nUbLDVXM qj4zMuh0 mWv9UgTV sk5NnEYQ okeZAelj R2F8fGih 86_HzYSH -N1_QmkX OW8xajM9 6duus5S6 Kd5FZPPL Je0D-TUT Z0xc9PpS gzLT_cSC dndyggvT zv72EVUY d1Ht1WvK WHF3Nbhb A6_02RoA 3bgjU9GD jutOl5lN 1MVbrMJD fDvOSIKj 0x7pCete KrtwMBYk TyWzYlQ5 ccSxZkd3 F8jM-Itn DJIp1yFK",
+      "frames": "zU2UicWY 30m91eqW xiaTuPl3 _znSz0su fpjGSt68 s_PtAgCD 0wu9S4Gt -hMebqPf m_M93X8S 6taa80hq EFVLVb3X O7EbHH4R ObjjWZ0o SpsehP5y e5LCv4MW NBhgRiCV nUbLDVXM qj4zMuh0 mWv9UgTV sk5NnEYQ okeZAelj R2F8fGih 86_HzYSH -N1_QmkX OW8xajM9 6duus5S6 Kd5FZPPL Je0D-TUT Z0xc9PpS gzLT_cSC dndyggvT zv72EVUY d1Ht1WvK WHF3Nbhb A6_02RoA 3bgjU9GD jutOl5lN 1MVbrMJD fDvOSIKj 0x7pCete KrtwMBYk TyWzYlQ5 ccSxZkd3 F8jM-Itn 1QhvmhGM",
       "canopy": "ac4a4L7D",
       "tiers": [
         "0:0 T2 node-badges theta.grid theta-grid",
@@ -88,7 +88,7 @@
       ]
     },
     "movement/clause-context.json#/cases/4": {
-      "frames": "73GBkFS7 Ipp9zI_T _ETPcecr b2Dqe7Ha hm14vV54 0yAnmLJm IXSUVm5d whMJkEAo fuECfBt7 1mK_zryi JtU_BV-Z SYfZ4JFv aI7Tm-JG 7i8xsx87 bPh2Q0Nk GP_ovkK- jINEOhW- 7DimBL2i _VE4s9Yv KLpbA6-9 7D-5VkLU Ck3x6rX2",
+      "frames": "73GBkFS7 Ipp9zI_T _ETPcecr b2Dqe7Ha hm14vV54 0yAnmLJm IXSUVm5d whMJkEAo fuECfBt7 1mK_zryi JtU_BV-Z SYfZ4JFv aI7Tm-JG 7i8xsx87 bPh2Q0Nk GP_ovkK- jINEOhW- 7DimBL2i _VE4s9Yv KLpbA6-9 7D-5VkLU cGNPG2EM",
       "canopy": "EXtR4ZDQ",
       "tiers": [
         "1:0 T2 trajectory tier2.movement-path movement.path",
@@ -96,7 +96,7 @@
       ]
     },
     "movement/clause-context.json#/cases/5": {
-      "frames": "jBSM7v8t XyKenN4K 6zvlyuwN rQD0-uKJ TNKHUriO kNtWaIhV OLSdGYXV Udkmc1IQ oCGsfFaA JoNGwVRM yniZD_Gc PPF-yFxH 2HkAcwK2 ntOniPiV YG2nHczu ykgZ7rRm NQxY5kXN 3RmbHn0S 5bPLJPO1 8Ug_rVaP rU7LBSck XGTGrKLd mTuu-KGn shPUc3by D1mxtAY1 vMn_daB4 pvhuy-Rr nZFnKgkF MMtVgvvz k99TS86e 0tcwSq1N YAw-7m0z 5tHZKhu7 YorkA0sy",
+      "frames": "jBSM7v8t XyKenN4K 6zvlyuwN rQD0-uKJ TNKHUriO kNtWaIhV OLSdGYXV Udkmc1IQ oCGsfFaA JoNGwVRM yniZD_Gc PPF-yFxH 2HkAcwK2 ntOniPiV YG2nHczu ykgZ7rRm NQxY5kXN 3RmbHn0S 5bPLJPO1 8Ug_rVaP rU7LBSck XGTGrKLd mTuu-KGn shPUc3by D1mxtAY1 vMn_daB4 pvhuy-Rr nZFnKgkF MMtVgvvz k99TS86e 0tcwSq1N YAw-7m0z 5tHZKhu7 itRclO90",
       "canopy": "eSNciFDP",
       "tiers": [
         "0:0 T3 fallback",
@@ -118,7 +118,7 @@
       ]
     },
     "movement/clause-context.json#/cases/7": {
-      "frames": "kKGZyfeT M6Hft_GQ dVyZOiYE j5FvwTnb JIbQqpg2 t2dAhCd8 Ym00y9kI S_8HzaA9 StQQOnQJ mKOwugZK QYUalTm2 W5J1DzRZ GB-mPjK4 d4LfLafM C4UPXiCg gVO4EbQ1 3MJB83o0 9Md_n_QL BvBbWhDs dnJJmufi euAA_lTd IzjxjceA",
+      "frames": "kKGZyfeT M6Hft_GQ dVyZOiYE j5FvwTnb JIbQqpg2 t2dAhCd8 Ym00y9kI S_8HzaA9 StQQOnQJ mKOwugZK QYUalTm2 W5J1DzRZ GB-mPjK4 d4LfLafM C4UPXiCg gVO4EbQ1 3MJB83o0 9Md_n_QL BvBbWhDs dnJJmufi euAA_lTd -kkzhDHK",
       "canopy": "_d_OwHc1",
       "tiers": [
         "0:0 T1 node-badges theta.grid",
@@ -131,7 +131,7 @@
       ]
     },
     "movement/clause-context.json#/cases/8": {
-      "frames": "0oyZHkYG 4A_H6aIc YEPWv68M SiRQaWrL 2IHGHZj0 e4XpFfTm SVrRlRVL NONLJJc- zK3Yz2c7 WumWWQRh EvIez3Rd NIXTt_0D nF0fd6yl UWMQdJsr b73M3E8f FQB1H2Cv em8ZqdEQ JjYjnDuX AKG1xqfH BBIPm7aH KZPYa69k w64hTHpW Usyb_IuH BkHXWM0X cTvnkR9C Rej-3wYY zjnaJiOb drqlsp2_ LwMFx-WC pALj_351 s6tcQ0_A kvI2io9q Wr4BGWcI fdrwNsLe OpzQdqrz 5xPoQ5Un om9bXX7I cnaxFy55 2lLo82sG QKX3P4ae yTN1zZ3I",
+      "frames": "0oyZHkYG 4A_H6aIc YEPWv68M SiRQaWrL 2IHGHZj0 e4XpFfTm SVrRlRVL NONLJJc- zK3Yz2c7 WumWWQRh EvIez3Rd NIXTt_0D nF0fd6yl UWMQdJsr b73M3E8f FQB1H2Cv em8ZqdEQ JjYjnDuX AKG1xqfH BBIPm7aH KZPYa69k w64hTHpW Usyb_IuH BkHXWM0X cTvnkR9C Rej-3wYY zjnaJiOb drqlsp2_ LwMFx-WC pALj_351 s6tcQ0_A kvI2io9q Wr4BGWcI fdrwNsLe OpzQdqrz 5xPoQ5Un om9bXX7I cnaxFy55 2lLo82sG QKX3P4ae Zfd-RnxP",
       "canopy": "2ODRcEvO",
       "tiers": [
         "0:0 T1 node-badges theta.grid",
@@ -177,7 +177,7 @@
       ]
     },
     "movement/displayed-endpoints.json#/1": {
-      "frames": "QduVe1jX BH7Luezm Uk1yeqWe i9PYL2i- Fsl800KV bzVxI6Ln 5TFaB9eC 285rec40 cNKV3elP FqQ8_HTX qzipKxBd eMQfNdIN Cq0SOHWS Q7C6mwEA Ly2pMyaa efW-COOA 6fi7a7GT qn4o1-nK Imjn8Bo9 1pChR6kq KlzQVXFC hSLaae4i ax5c5kPY JhqIHd8q wz_1yrtI xDPwrcW- pWcx5Z5X YKNkowtg JfAzDaLW _GGhuJTx MypDW3eK rqnIM4_1 -F0l3Vaz nUENLcOM RkQwnmLH eDmN2x49 _TRO89BJ J_rvd_fV 8OAzyCnQ JuzfIP3Q 4Lh0VBEx",
+      "frames": "QduVe1jX BH7Luezm Uk1yeqWe i9PYL2i- Fsl800KV bzVxI6Ln 5TFaB9eC 285rec40 cNKV3elP FqQ8_HTX qzipKxBd eMQfNdIN Cq0SOHWS Q7C6mwEA Ly2pMyaa efW-COOA 6fi7a7GT qn4o1-nK Imjn8Bo9 1pChR6kq KlzQVXFC hSLaae4i ax5c5kPY JhqIHd8q wz_1yrtI xDPwrcW- pWcx5Z5X YKNkowtg JfAzDaLW _GGhuJTx MypDW3eK rqnIM4_1 -F0l3Vaz nUENLcOM RkQwnmLH eDmN2x49 _TRO89BJ J_rvd_fV 8OAzyCnQ JuzfIP3Q Ebd_qXbv",
       "canopy": "WXbuer8c",
       "tiers": [
         "0:0 T2 undirected-link feature-sharing.vines feature-sharing",
@@ -240,7 +240,7 @@
       ]
     },
     "movement/holdout-transitions.json#/0": {
-      "frames": "QCLkXAyu uR9_v60K 0o08nN8q PSoXZTLA 8H9WaXdo eRUomq-y mXYukJmc 4dop_tDm fnP-wDEE ix28cPR3 HPbzxWg6 x27fsk7m LER4kluA Zx8el7CI dxIkOUhh e1rhTtjG VGSCEe7m uqXXa4YB _PQQdxTz 2_0I1hth oWNMtGpt TzmD6nzn QoN5CWpJ AamLhNSI j_HBMsmq j1eUHbFj 1GyysDvY -n7HE0Eo CiI0OymB d32ruQHQ 3-5c5QEj",
+      "frames": "QCLkXAyu uR9_v60K 0o08nN8q PSoXZTLA 8H9WaXdo eRUomq-y mXYukJmc 4dop_tDm fnP-wDEE ix28cPR3 HPbzxWg6 x27fsk7m LER4kluA Zx8el7CI dxIkOUhh e1rhTtjG VGSCEe7m uqXXa4YB _PQQdxTz 2_0I1hth oWNMtGpt TzmD6nzn QoN5CWpJ AamLhNSI j_HBMsmq j1eUHbFj 1GyysDvY -n7HE0Eo CiI0OymB d32ruQHQ B0EmtfJm",
       "canopy": "8YgYn0YD",
       "tiers": [
         "0:0 T3 fallback",
@@ -254,7 +254,7 @@
       ]
     },
     "movement/holdout-transitions.json#/1": {
-      "frames": "STMF4yH5 28nMDGD1 _nggHwS5 u_846wQB aziuMG4h 8xwK-upy 9K_H58nV 826gDn3j uhHuUN8q M_neBIna vDuGnGps hcLrTXy8 _BvKpgT_ J5g166A9 PgN55ct8 oVKExfwp 1BohC_S_ Cj7XMTmu RA6Mk47g 6Ap3bjoV pW6MH1WX q8m-_6Vh WnQPlKl8 ecqhGWE8 Ycscfa6c zfj4UEbF cZp9sBJt byc-brMB FbakEQYH 5lmwwWZU syVdhBy9 yyEyb1Ab UHcZdFXx",
+      "frames": "STMF4yH5 28nMDGD1 _nggHwS5 u_846wQB aziuMG4h 8xwK-upy 9K_H58nV 826gDn3j uhHuUN8q M_neBIna vDuGnGps hcLrTXy8 _BvKpgT_ J5g166A9 PgN55ct8 oVKExfwp 1BohC_S_ Cj7XMTmu RA6Mk47g 6Ap3bjoV pW6MH1WX q8m-_6Vh WnQPlKl8 ecqhGWE8 Ycscfa6c zfj4UEbF cZp9sBJt byc-brMB FbakEQYH 5lmwwWZU syVdhBy9 yyEyb1Ab 0Tv74F1v",
       "canopy": "qPvDJurj",
       "tiers": [
         "0:0 T3 fallback",
@@ -266,7 +266,7 @@
       ]
     },
     "movement/holdout-transitions.json#/2": {
-      "frames": "fY392ZS9 08DQdVLc A5j2rzd0 K17xQmL9 4CWVpa3n _iyHMVEp av6vQeKv TxkB0nTj 6EVe3-Q2 O_ZP9esu R_8DuHwa gM0Emmny L8FRnu2j 3ZObZlyu gCtVhFt1 shP7aaTr 5KSNQC4h zJSA7EtG zwqHpeLX h_g_mWQp JCYMxUjw Sl-dRNX3 kXx4eAJV 5c6SUVM7 nGngH5ii 0O70sh2Z Jv5py6Ql EpKUSjyQ flhzxTbw",
+      "frames": "fY392ZS9 08DQdVLc A5j2rzd0 K17xQmL9 4CWVpa3n _iyHMVEp av6vQeKv TxkB0nTj 6EVe3-Q2 O_ZP9esu R_8DuHwa gM0Emmny L8FRnu2j 3ZObZlyu gCtVhFt1 shP7aaTr 5KSNQC4h zJSA7EtG zwqHpeLX h_g_mWQp JCYMxUjw Sl-dRNX3 kXx4eAJV 5c6SUVM7 nGngH5ii 0O70sh2Z Jv5py6Ql EpKUSjyQ -9jghZPo",
       "canopy": "Cpad70TX",
       "tiers": [
         "0:0 T2 coindex identity.occurrences identity.occurrences",
@@ -305,7 +305,7 @@
       ]
     },
     "movement/holdout-transitions.json#/5": {
-      "frames": "23aT0HEX qycncrRB JXVIS4d5 Ickvtd3R sGJVWP_M yFrgKJfg jaeNDN2_ 8pms5ttZ 0Q9mm7p1 xpJMmEj8 xLeAaKaK YQBsqUdr 2ectd2Vk zI88pRv2",
+      "frames": "23aT0HEX qycncrRB JXVIS4d5 Ickvtd3R sGJVWP_M yFrgKJfg jaeNDN2_ 8pms5ttZ 0Q9mm7p1 xpJMmEj8 xLeAaKaK YQBsqUdr 2ectd2Vk yFkHXwlY",
       "canopy": "hmzO_6Z5",
       "tiers": [
         "0:0 T2 node-badges theta.grid theta-grid",
@@ -316,7 +316,7 @@
       ]
     },
     "movement/holdout-transitions.json#/6": {
-      "frames": "Hye7IZjK Zn_pLRvM qq52R76l fX4gzhl5 g6-LJiFZ -ht7CxJg DSCIgvLa 2ACo6Vgo Aj6cmaiF ZooqfnGk NKXgWdtG vvgNUQbY S9DOk9Jl HzLJUlJ0 RqvBx-zQ acajlJVt",
+      "frames": "Hye7IZjK Zn_pLRvM qq52R76l fX4gzhl5 g6-LJiFZ -ht7CxJg DSCIgvLa 2ACo6Vgo Aj6cmaiF ZooqfnGk NKXgWdtG vvgNUQbY S9DOk9Jl HzLJUlJ0 RqvBx-zQ QVlEZivs",
       "canopy": "ufABfoGy",
       "tiers": [
         "0:0 T3 fallback",
@@ -328,7 +328,7 @@
       ]
     },
     "movement/independent-infl-context.json#": {
-      "frames": "jHor9fXt 2NNW3Lzc H_r_xNXu fmQnxeBU 5XikcrOv Y-suejBS dFP-T2X6 QJExxPcB uz5WdEep 6Lw86ggR LSoE3tcG CyfZ3Haw ONz33DN3 xQRG81ve wFp-Wup0 GHVzVIR6 HOaVswVS 548iS1Ue LneZoDUA Rdfhrdkw yiP3HTh3 JPce-IBc mbfFQL1B AUbRGCsH XYqgJsnT nDLIAgoJ nDepHSg5",
+      "frames": "jHor9fXt 2NNW3Lzc H_r_xNXu fmQnxeBU 5XikcrOv Y-suejBS dFP-T2X6 QJExxPcB uz5WdEep 6Lw86ggR LSoE3tcG CyfZ3Haw ONz33DN3 xQRG81ve wFp-Wup0 GHVzVIR6 HOaVswVS 548iS1Ue LneZoDUA Rdfhrdkw yiP3HTh3 JPce-IBc mbfFQL1B AUbRGCsH XYqgJsnT nDLIAgoJ JSo_8cuI",
       "canopy": "4ZjbC3yV",
       "tiers": [
         "0:0 T2 node-plaque feature-bundle.plaque plaque.structured",
@@ -346,7 +346,7 @@
       ]
     },
     "movement/open-landing-head-context.json#": {
-      "frames": "O9EHunni 1437oqMf Qb6lFxG4 qpirQakl JudhFSyi -M-5gwE- zhxGQx3z avCW1Out Vswbw3E7 I1lCJzzm AYLzhzAj dd72bdyH gO2usDkl YXilwxdk 3FcW2-rR u86H6Qt6 -335Z94t fWW4HiWy r9wIZTa1 PkqIvA1u r2mRvx95 tvH6jsi0 AJXKmPsV xxEnHQyG C9mSztaU 4OM4q5eB pz1k6TPx cPc_-RAK b8riPxjo o_LPUZ3T uaR6vIBZ 5Efq-W-T l57c7JpO VisAduNI",
+      "frames": "O9EHunni 1437oqMf Qb6lFxG4 qpirQakl JudhFSyi -M-5gwE- zhxGQx3z avCW1Out Vswbw3E7 I1lCJzzm AYLzhzAj dd72bdyH gO2usDkl YXilwxdk 3FcW2-rR u86H6Qt6 -335Z94t fWW4HiWy r9wIZTa1 PkqIvA1u r2mRvx95 tvH6jsi0 AJXKmPsV xxEnHQyG C9mSztaU 4OM4q5eB pz1k6TPx cPc_-RAK b8riPxjo o_LPUZ3T uaR6vIBZ 5Efq-W-T l57c7JpO F9jti4LW",
       "canopy": "rSqnkJ1j",
       "tiers": [
         "0:0 T2 undirected-link pair-merge.fork pair-merge",
@@ -374,7 +374,7 @@
       ]
     },
     "movement/projected-head-landing.json#/analyses/0": {
-      "frames": "pJHo2IZ6 H7Qb0hUN BW7yKkPQ Lf6RSihy slktgPS5 39fOMA3I VLIot0oj UH743vVi ufXAx-vj 9xTH6GDr E_z9Uk0d gcuQPBw3 uhg_qjDZ 0o3NBFFg XMTgWnLb fUKwMvI0 irH3ppjN YqDjyIFA HaVzPwKS NJHO1gPg pMNbKuqz TLT1spM3 Mpmw9RCk rbJlnhsg UCPjuiNa 4OTm5P_a pPbsIOCs uIe3oMjr UD9DgDTQ dwnwL43P 1W3mr1oD RZfVh8Id iVHjayoQ wm_yE7Ql VjkPlMN0 -8i-F4V8 sHSpBoYe hf2Nq9XI",
+      "frames": "pJHo2IZ6 H7Qb0hUN BW7yKkPQ Lf6RSihy slktgPS5 39fOMA3I VLIot0oj UH743vVi ufXAx-vj 9xTH6GDr E_z9Uk0d gcuQPBw3 uhg_qjDZ 0o3NBFFg XMTgWnLb fUKwMvI0 irH3ppjN YqDjyIFA HaVzPwKS NJHO1gPg pMNbKuqz TLT1spM3 Mpmw9RCk rbJlnhsg UCPjuiNa 4OTm5P_a pPbsIOCs uIe3oMjr UD9DgDTQ dwnwL43P 1W3mr1oD RZfVh8Id iVHjayoQ wm_yE7Ql VjkPlMN0 -8i-F4V8 sHSpBoYe sOZfI0-Q",
       "canopy": "fPgtVZAf",
       "tiers": [
         "0:0 T1 node-badges theta.grid",
@@ -554,7 +554,7 @@
       ]
     },
     "movement/saved-qualification.json#/1": {
-      "frames": "2LjDcZWq G8K1vuiN fWN8rUXU cnxYrpaA P3H8v2Pb spIAIUpZ TYm0UUiy XWxSY-5N QEmUuxwi ekZDmItc 1iCucY3D Z3b1maMM wpl5ADDd vi4Bbqtd FuSfTkR- nk5NS-Jm vgCiDDuC TU55lwZE bpn5lz-- 4PGQ9lmI v7KhSnPQ 8jj4bmnj dG6oJdA_ R4gsbNbv rgGBgQJR QOaO7lYv TIg3K7vI c9ImLsHE tCS9Jxyb ugSqKhEB sC5gF4r1 1QEAOD1l swIy76IO",
+      "frames": "2LjDcZWq G8K1vuiN fWN8rUXU cnxYrpaA P3H8v2Pb spIAIUpZ TYm0UUiy XWxSY-5N QEmUuxwi ekZDmItc 1iCucY3D Z3b1maMM wpl5ADDd vi4Bbqtd FuSfTkR- nk5NS-Jm vgCiDDuC TU55lwZE bpn5lz-- 4PGQ9lmI v7KhSnPQ 8jj4bmnj dG6oJdA_ R4gsbNbv rgGBgQJR QOaO7lYv TIg3K7vI c9ImLsHE tCS9Jxyb ugSqKhEB sC5gF4r1 1QEAOD1l kyFqVyvU",
       "canopy": "eldhy_y5",
       "tiers": [
         "0:0 T3 fallback",
@@ -576,7 +576,7 @@
       ]
     },
     "movement/saved-qualification.json#/2": {
-      "frames": "2tmFITKl su5nLS5_ HVn5blWa -GqH9Xde EAU4B1xm PiA8-Saf lPNxSrnG g1sEj3Lr khQBodQ5 9B21jX2Y iwuHnAz- HDhGx9MJ MEWc1PtL s32nh9n7 ngjmZyOy Sn32u7tS Qx9swhnB 4A_Rtinx mWfVrd4e eBfN-5yI CMEdk1jF e1DuZeXB",
+      "frames": "2tmFITKl su5nLS5_ HVn5blWa -GqH9Xde EAU4B1xm PiA8-Saf lPNxSrnG g1sEj3Lr khQBodQ5 9B21jX2Y iwuHnAz- HDhGx9MJ MEWc1PtL s32nh9n7 ngjmZyOy Sn32u7tS Qx9swhnB 4A_Rtinx mWfVrd4e eBfN-5yI CMEdk1jF _dUSH_mu",
       "canopy": "1dTsM8Tq",
       "tiers": [
         "2:0 T1 node-plaque agree.plaque",
@@ -603,7 +603,7 @@
       ]
     },
     "movement/shared-landing.json#/analyses/0": {
-      "frames": "wEr3zO24 Q7NaUq24 08AZXIXn dV_FoHXD td15l6Z_ QUCdwFm9 DVfTyt4K Gw0Be9IF 5WykIqTF X6in5AAW B9i9ApKP JoUmjXhl 5ORD-MAg k4Rt5CmK b8mSix3X dM5zCkAz 8p4dVrie tRBp4hzX nhEPab8W C4bI1J-p r33K_AZX sJhKyAGN M3g0NNfs O4f2jYsb 52owsR3I wyMZXiNc WtXkBet1 nhEo0NO3 dYAEbPhp 1peQkvxY MxwhfeLj wZZZc9Zg 82cK-4pW A9f28cwK 4CDEFqg4 kjNBpzug qe2_jdWl w0hiEfuW UqmgADtn",
+      "frames": "wEr3zO24 Q7NaUq24 08AZXIXn dV_FoHXD td15l6Z_ QUCdwFm9 DVfTyt4K Gw0Be9IF 5WykIqTF X6in5AAW B9i9ApKP JoUmjXhl 5ORD-MAg k4Rt5CmK b8mSix3X dM5zCkAz 8p4dVrie tRBp4hzX nhEPab8W C4bI1J-p r33K_AZX sJhKyAGN M3g0NNfs O4f2jYsb 52owsR3I wyMZXiNc WtXkBet1 nhEo0NO3 dYAEbPhp 1peQkvxY MxwhfeLj wZZZc9Zg 82cK-4pW A9f28cwK 4CDEFqg4 kjNBpzug qe2_jdWl w0hiEfuW 9Wtm0CG6",
       "canopy": "9vwsZuVQ",
       "tiers": [
         "1:0 T2 trajectory tier2.movement-path movement.path",
@@ -616,7 +616,7 @@
       ]
     },
     "movement/source-occurrence-ownership.json#/0": {
-      "frames": "f0Gk0mqT H9v8EQR9 jry7SD07 w_l5SDQf DoSrvekO SaRuHImw AnMsCgs7 lhMKQkdv kTma2Tze vH0L4AlF ohw-JJrl -KN9sVTp ZXJWfeER gffvZhch 5qRp9Ciz NiElz4mP pRs-opjZ SJUY9GY5 yM8AGjpr owWAYgMg Qfq4OLox 9rrcq7HU -UNerpaR 1yIESCMZ bqaTU_fw OdEr17Lb iktBp_6U KR3gVwWE 1VCiLK62 hDhlN0Fb JjHezECo V1d64Y0J g4XrSXI1 ZY1xwVSp MQvhfFME L_2zhPnz VnszlqLI",
+      "frames": "f0Gk0mqT H9v8EQR9 jry7SD07 w_l5SDQf DoSrvekO SaRuHImw AnMsCgs7 lhMKQkdv kTma2Tze vH0L4AlF ohw-JJrl -KN9sVTp ZXJWfeER gffvZhch 5qRp9Ciz NiElz4mP pRs-opjZ SJUY9GY5 yM8AGjpr owWAYgMg Qfq4OLox 9rrcq7HU -UNerpaR 1yIESCMZ bqaTU_fw OdEr17Lb iktBp_6U KR3gVwWE 1VCiLK62 hDhlN0Fb JjHezECo V1d64Y0J g4XrSXI1 ZY1xwVSp MQvhfFME L_2zhPnz e0f-waqP",
       "canopy": "DJ0lHNwJ",
       "tiers": [
         "0:0 T3 fallback",
@@ -643,7 +643,7 @@
       ]
     },
     "movement/source-occurrence-ownership.json#/1": {
-      "frames": "Xz567ICn uZ7Z_xoa ovv61fY8 AKHknEam Nez_mmlk bi6YYH1L PJmOzkT_ olP8apJZ BP-gx13k Xm4lZydG Jn0FEmCc -DJXgtx- 8p0ul-5P ZvzE26Lv N13-TdhE 23HCLLUB ISoDKktY kVe_Guaa z0ccmEWT 52OUnsCZ 8buzUioS VfONVcGk PAS1Eng9 ZBMj_RYi n3sGKKbA JNN6WAFL jy4Njo7u ETBSg341 2jluqEML NvCL_kYf t8nzuXEW 0YTMsvkU hkn-Jp4o",
+      "frames": "Xz567ICn uZ7Z_xoa ovv61fY8 AKHknEam Nez_mmlk bi6YYH1L PJmOzkT_ olP8apJZ BP-gx13k Xm4lZydG Jn0FEmCc -DJXgtx- 8p0ul-5P ZvzE26Lv N13-TdhE 23HCLLUB ISoDKktY kVe_Guaa z0ccmEWT 52OUnsCZ 8buzUioS VfONVcGk PAS1Eng9 ZBMj_RYi n3sGKKbA JNN6WAFL jy4Njo7u ETBSg341 2jluqEML NvCL_kYf t8nzuXEW 0YTMsvkU IPsP2mkJ",
       "canopy": "f6UTBFSB",
       "tiers": [
         "0:0 T3 fallback",
@@ -668,7 +668,7 @@
       ]
     },
     "movement/source-occurrence-ownership.json#/2": {
-      "frames": "MmU3QUHx j5b2BdxW NLKFCNVe vfTDZhv5 xY7BcS-k woqQxbC7 T4PQ079Y 7IurQKeP PuDJo9WK _8qq2lmA EwRd0xnx GoxofQa8 sgFmZG0C Zpcv5ChL w9aiOw1w RCctkmGl 7QFjiZh8 mQy2SeWX 1Bn90UBd axXjHJuU wFJcYvst lTEx3RTi MliXcqqS m-SNvFsd EXU19Rjc EN_4Qk7Q W6hHLleD BSl4JvaO n5edVy2H KoNxki3s sL6sIvKy UkMOlpMS Msl8rZnB k0Jdpn52 LagKvYee LzLjwDIa qv6CIdfk tlfnHkXs",
+      "frames": "MmU3QUHx j5b2BdxW NLKFCNVe vfTDZhv5 xY7BcS-k woqQxbC7 T4PQ079Y 7IurQKeP PuDJo9WK _8qq2lmA EwRd0xnx GoxofQa8 sgFmZG0C Zpcv5ChL w9aiOw1w RCctkmGl 7QFjiZh8 mQy2SeWX 1Bn90UBd axXjHJuU wFJcYvst lTEx3RTi MliXcqqS m-SNvFsd EXU19Rjc EN_4Qk7Q W6hHLleD BSl4JvaO n5edVy2H KoNxki3s sL6sIvKy UkMOlpMS Msl8rZnB k0Jdpn52 LagKvYee LzLjwDIa qv6CIdfk XKiEX21r",
       "canopy": "fDmLcxDj",
       "tiers": [
         "0:0 T3 fallback",
@@ -697,14 +697,14 @@
       ]
     },
     "normalized/mia-laughed.xbar.json#/analyses/0": {
-      "frames": "uGfh0Pan mDYFY4nc v9HPT4fi y-5RNZOx OW9MFEfj A4RgHrhu ve5f6Pnh aclIIQjl nGKX9Mav 69wUwExa L2MHkA68 12ty1tSa D9wWbwk4 HjDcl8W1 XNKzXQkl 8yjlIDPT",
+      "frames": "uGfh0Pan mDYFY4nc v9HPT4fi y-5RNZOx OW9MFEfj A4RgHrhu ve5f6Pnh aclIIQjl nGKX9Mav 69wUwExa L2MHkA68 12ty1tSa D9wWbwk4 HjDcl8W1 XNKzXQkl Bu474Yp5",
       "canopy": "Oth-LjfI",
       "tiers": [
         "3:0 T3 fallback"
       ]
     },
     "normalized/what-did-mia-see.xbar.json#/analyses/0": {
-      "frames": "mYg-6xxp qSJRa4VR 4EXw9s7r baDk0lHg VfntUIAY LcXPH9Aa EfbSPhR- MHftud6i YVD7Qskb sCTIohsK ZUGHK8lf m7HnzkIF 2hHfWJrH y2IXbz8c 3cA1MjEF LRq4td99 S9da-tvW",
+      "frames": "mYg-6xxp qSJRa4VR 4EXw9s7r baDk0lHg VfntUIAY LcXPH9Aa EfbSPhR- MHftud6i YVD7Qskb sCTIohsK ZUGHK8lf m7HnzkIF 2hHfWJrH y2IXbz8c 3cA1MjEF LRq4td99 63SP7QRs",
       "canopy": "C1fK1gbD",
       "tiers": [
         "3:0 T1 trajectory trajectory.phrasal",
@@ -769,7 +769,7 @@
       ]
     },
     "performance/german-embedded.json#": {
-      "frames": "vzZV9N0L vW-O_q_4 IWTCcX6F gpZKhyVt 72ZknL-R hx-NYVun xIutCyuU VHL6qLQa Gt36kdZX hf7gpy7T DONhIbNb dNYdG3Qs q-WYvwwk Ikrn17z7 YpgquOqw 5UPII_-8 TqbI1636 wSkbLiM2 sxhuh62L 8fEt1cRN t5wAc5G_ wlowDLO0 _EYHh0zl dYP_Yzc7 1KdVWAuu FHam8s2y qCLqJrfY Hql5U6c8 s-rRCOIZ o0Ai0peg tEBrhdrB X5-djBkt n_xjUJdj q9fYg-cq zP-d5Yzo 1uQIKmag J9xbx2In emYZJKMW o08IXF65 w9sSAbB4 JFt4UHTi MbDmrdFz sIma1cUR p2XIzcZL XZexqleq J5jNVJs9 6J_0wDO7 VieS99_I t8GHxw9h SebtAWGt u21kYv2v 5tmx18Xm V-FX2o0E GOFqjkc- kkKwSKRN kocwjalc ASDs3LFZ AqPj59yO ihHjLSuC HX9Py3vM aXUQI0MU kIyvqWP3",
+      "frames": "vzZV9N0L vW-O_q_4 IWTCcX6F gpZKhyVt 72ZknL-R hx-NYVun xIutCyuU VHL6qLQa Gt36kdZX hf7gpy7T DONhIbNb dNYdG3Qs q-WYvwwk Ikrn17z7 YpgquOqw 5UPII_-8 TqbI1636 wSkbLiM2 sxhuh62L 8fEt1cRN t5wAc5G_ wlowDLO0 _EYHh0zl dYP_Yzc7 1KdVWAuu FHam8s2y qCLqJrfY Hql5U6c8 s-rRCOIZ o0Ai0peg tEBrhdrB X5-djBkt n_xjUJdj q9fYg-cq zP-d5Yzo 1uQIKmag J9xbx2In emYZJKMW o08IXF65 w9sSAbB4 JFt4UHTi MbDmrdFz sIma1cUR p2XIzcZL XZexqleq J5jNVJs9 6J_0wDO7 VieS99_I t8GHxw9h SebtAWGt u21kYv2v 5tmx18Xm V-FX2o0E GOFqjkc- kkKwSKRN kocwjalc ASDs3LFZ AqPj59yO ihHjLSuC HX9Py3vM aXUQI0MU 8is6smZx",
       "canopy": "5ipVMtCS",
       "tiers": [
         "0:0 T1 node-badges theta.grid",
@@ -851,7 +851,7 @@
       ]
     },
     "performance/turkish-embedded.json#": {
-      "frames": "jHw_n5DD CoGc7Amm TFdQvN-u GKBDsMYx iNvia5FW dRcGDaWL pYmLKkgS J82pcZ56 t6m065Bh XPwQSI-n jVCSEqhn n0S2YsiT zpleDgQg OM8kjCdw y-Ewpe-D rOwwfWMr deAySdA5 o0ohXs7i FMRnq-5B ca8-IFcG VG9ZHzTK UvH1nli2 lbHoAxZO 1qXj6jAw R_pZH5kr -2HJIndG LshHQtcJ ILZ9zVec vbMn8k_D s6mKqPYI PCuNAyN6 VrhhEZdf q7QFmNd7 tm9wKKKl PgqAvb8- DmoQOPOn Rja-f3K6 j4q__rhh Vb7mGsQX g8kET_vZ 96Vb1Eg7 ZSWvJw93 -XXWseSF K7rYS9pS zGilyiUt fP1mD1Op SQUJsbq3 nGJ2uFeG OMA6da64 QxNyZ2LW 1s6Dcmbw G6K8NPnn lyoLcy2q JJQyxMYA vDwqfUhu LQ8XSqn4 DH0IjImy RylEyone Rz6W_Cn2 p-FgGk86 fEtKltdV _JCLF7Kh MhQFtHMF wIASD0t6 BPyVLk2i kLJ8qDqt 9drAUfHR kL8ReoTt dw5ABOd6 q22zOrAG o-TAXFxp aXTffRAC M0_ZsH8v S9Mf6Xym 0a2lrXrJ CLkUF7Wi vmtFUi9z pDuAmToD QKoXs_rO almQ8zKm tV2QneBv",
+      "frames": "jHw_n5DD CoGc7Amm TFdQvN-u GKBDsMYx iNvia5FW dRcGDaWL pYmLKkgS J82pcZ56 t6m065Bh XPwQSI-n jVCSEqhn n0S2YsiT zpleDgQg OM8kjCdw y-Ewpe-D rOwwfWMr deAySdA5 o0ohXs7i FMRnq-5B ca8-IFcG VG9ZHzTK UvH1nli2 lbHoAxZO 1qXj6jAw R_pZH5kr -2HJIndG LshHQtcJ ILZ9zVec vbMn8k_D s6mKqPYI PCuNAyN6 VrhhEZdf q7QFmNd7 tm9wKKKl PgqAvb8- DmoQOPOn Rja-f3K6 j4q__rhh Vb7mGsQX g8kET_vZ 96Vb1Eg7 ZSWvJw93 -XXWseSF K7rYS9pS zGilyiUt fP1mD1Op SQUJsbq3 nGJ2uFeG OMA6da64 QxNyZ2LW 1s6Dcmbw G6K8NPnn lyoLcy2q JJQyxMYA vDwqfUhu LQ8XSqn4 DH0IjImy RylEyone Rz6W_Cn2 p-FgGk86 fEtKltdV _JCLF7Kh MhQFtHMF wIASD0t6 BPyVLk2i kLJ8qDqt 9drAUfHR kL8ReoTt dw5ABOd6 q22zOrAG o-TAXFxp aXTffRAC M0_ZsH8v S9Mf6Xym 0a2lrXrJ CLkUF7Wi vmtFUi9z pDuAmToD QKoXs_rO almQ8zKm RGdEIm5w",
       "canopy": "Q-ppPMLL",
       "tiers": [
         "0:0 T2 node-badges theta.grid theta-grid",
@@ -1041,7 +1041,7 @@
       ]
     },
     "replay-regressions/bracket-lane-current-frame.json#/analysis": {
-      "frames": "LqtELLze xNd8jyh3 H6v_KTpT iddD8tA9 ea7qKx8Y j_Tt5JbF g0LDBc2a LIIkah1p GkGtb1gM kl8ajSvu Hu5qNFla AFj8EVN_ 6G5py7z8 _xVKxp6_ XnznHe-S yFObxazl r-WHjJW8 sjkO_tp1 21CZJnEF VO40Uouo h_uH7cRN fsRPLWQx aQyV52Np RdVd-OpO vTm87Dlm LUvtcCuc e6C4BIIl aaGOIo5J 92YpcaqD jbWeVnJY B08NG0pa bMQDsdPe bcn-u4Lo _05OY7Ag xczW8n_Z MvNtw3rs Q0tGv4nC OK6-EXaU fYFn1XeT na8PMyEk YpO563ER m1z7iKMN gDnT1Bd7 q89rwesC Odamrzsg nmFHUoW3 lHpDUVcD Yw5QNlQW 7-LEOsmw UyGlxbAA A1es_5EK D6TuGhgb 8UeGCsWG 05pYJAMK CmuiSzLl --mHNy8I ujDzK74d gZkEkOzI 01esnUgr 0XnF8DLu MEZyw5O9 r_xiaPrM 84wTruK9 xXP83QrL GJtzZmvd WbaNUgJM _oxbcTEC -9S2eiV1 66qT0thE",
+      "frames": "LqtELLze xNd8jyh3 H6v_KTpT iddD8tA9 ea7qKx8Y j_Tt5JbF g0LDBc2a LIIkah1p GkGtb1gM kl8ajSvu Hu5qNFla AFj8EVN_ 6G5py7z8 _xVKxp6_ XnznHe-S yFObxazl r-WHjJW8 sjkO_tp1 21CZJnEF VO40Uouo h_uH7cRN fsRPLWQx aQyV52Np RdVd-OpO vTm87Dlm LUvtcCuc e6C4BIIl aaGOIo5J 92YpcaqD jbWeVnJY B08NG0pa bMQDsdPe bcn-u4Lo _05OY7Ag xczW8n_Z MvNtw3rs Q0tGv4nC OK6-EXaU fYFn1XeT na8PMyEk YpO563ER m1z7iKMN gDnT1Bd7 q89rwesC Odamrzsg nmFHUoW3 lHpDUVcD Yw5QNlQW 7-LEOsmw UyGlxbAA A1es_5EK D6TuGhgb 8UeGCsWG 05pYJAMK CmuiSzLl --mHNy8I ujDzK74d gZkEkOzI 01esnUgr 0XnF8DLu MEZyw5O9 r_xiaPrM 84wTruK9 xXP83QrL GJtzZmvd WbaNUgJM _oxbcTEC -9S2eiV1 Ak8-sJi5",
       "canopy": "W0ttmbbm",
       "tiers": [
         "0:0 T2 undirected-link pair-merge.fork pair-merge",
@@ -1074,7 +1074,7 @@
       ]
     },
     "replay-regressions/case-source-transfer.json#": {
-      "frames": "WXQpTz0l Mc-6ElnJ bjJWxXQ7 ifh_zkKK 7V8FyVgF ZSfqu1ak ovUukf1f 3bqJLZao gC7DAedF f5kvPBSS Lh2dTq1f 2iF9o5wq RBAVY26z AZZMzq-l 4FSol5gf 2lg1jmHr yl0OR8aG iHxWc3GF jlCcKON4 l6c8uQJq 9SYF0l-X 5e9P0fTM YVIU763r UpFtZphR 43Qm_Rhn dgmLKSbV V4BKoUFs KReUH7kd SJEqmEW3 xQ0T83XF AfzNcXtg UofCmP87",
+      "frames": "WXQpTz0l Mc-6ElnJ bjJWxXQ7 ifh_zkKK 7V8FyVgF ZSfqu1ak ovUukf1f 3bqJLZao gC7DAedF f5kvPBSS Lh2dTq1f 2iF9o5wq RBAVY26z AZZMzq-l 4FSol5gf 2lg1jmHr yl0OR8aG iHxWc3GF jlCcKON4 l6c8uQJq 9SYF0l-X 5e9P0fTM YVIU763r UpFtZphR 43Qm_Rhn dgmLKSbV V4BKoUFs KReUH7kd SJEqmEW3 xQ0T83XF AfzNcXtg FhXMPfSm",
       "canopy": "JP3p9mZ2",
       "tiers": [
         "0:0 T1 node-badges theta.grid",
@@ -1161,7 +1161,7 @@
       ]
     },
     "replay-regressions/clitic-displacement.json#/fixtures/1/analysis": {
-      "frames": "TRwaXV4Q jO1u-tgS 3BYp7hsD ytVCWSfj KZUDV8y4 wdcttkeC hD3jcmvN qJeo_H5X 3BDOOPZe rbJCrrsV 8WDlmpjl xerjw57_ sRXmhIyX hjDTKn-Y HFgYXtR0 yjWRrRKv TQ8M445f nZvBv4xj EC1z5Ywe xcQyKPOf 9bdvkcdf 8rajjiT9 jBeXf4TR qmICXnHr XvlwUlyA rnmo1qk7 eMmNPzp7 lcGvmeju",
+      "frames": "TRwaXV4Q jO1u-tgS 3BYp7hsD ytVCWSfj KZUDV8y4 wdcttkeC hD3jcmvN qJeo_H5X 3BDOOPZe rbJCrrsV 8WDlmpjl xerjw57_ sRXmhIyX hjDTKn-Y HFgYXtR0 yjWRrRKv TQ8M445f nZvBv4xj EC1z5Ywe xcQyKPOf 9bdvkcdf 8rajjiT9 jBeXf4TR qmICXnHr XvlwUlyA rnmo1qk7 eMmNPzp7 jLgvg1fK",
       "canopy": "dbToNgjV",
       "tiers": [
         "0:0 T1 node-badges theta.grid",
@@ -1289,7 +1289,7 @@
       ]
     },
     "replay-regressions/complex-head-chain-restatement.json#": {
-      "frames": "S9_Nc_zy XCsEEUVv pgmRpJhj bhWYCLnO qomEHRln ElFCRhsH lrbUT-sy NF66iRxA _D62eW_r caVua5ns zcv1WxqF nOF1h-Lc KbZXVq_Q kVHy6poI 626bji5w BUpY86uS Yqm2nXwR vK4vhxKM e_glmP8d zErBhkXW ufPRMtwO piICGRah 0duk-4_5 FPUk7EXX rZSdrHWh Y_ZKQFIR 7ykwU43I uG2zRZnw kKRQWoCD PF11wKFk Bs3EQcwi RGjUekjM ojn5fjt4 XEaMQKI6 JngmK-F3 dalyvFU0 rqmgt4OT uAD2LZjG bflpTD1h 4Lj8KBxM XG3AbLMc Kq-SFHUB YtwwKJMH QGJesygE CVf5ngKV o5N1rOov mP6__mDQ CTzzLruX JpROq9Li UsIcgjn3 WuVQYLUm 37b23SeE hifM-h-j",
+      "frames": "S9_Nc_zy XCsEEUVv pgmRpJhj bhWYCLnO qomEHRln ElFCRhsH lrbUT-sy NF66iRxA _D62eW_r caVua5ns zcv1WxqF nOF1h-Lc KbZXVq_Q kVHy6poI 626bji5w BUpY86uS Yqm2nXwR vK4vhxKM e_glmP8d zErBhkXW ufPRMtwO piICGRah 0duk-4_5 FPUk7EXX rZSdrHWh Y_ZKQFIR 7ykwU43I uG2zRZnw kKRQWoCD PF11wKFk Bs3EQcwi RGjUekjM ojn5fjt4 XEaMQKI6 JngmK-F3 dalyvFU0 rqmgt4OT uAD2LZjG bflpTD1h 4Lj8KBxM XG3AbLMc Kq-SFHUB YtwwKJMH QGJesygE CVf5ngKV o5N1rOov mP6__mDQ CTzzLruX JpROq9Li UsIcgjn3 WuVQYLUm 37b23SeE glR8aaG9",
       "canopy": "-xHaDvbp",
       "tiers": [
         "0:0 T2 node-badges theta.grid theta-grid",
@@ -1323,7 +1323,7 @@
       ]
     },
     "replay-regressions/compound-movement-roles.json#/cases/0": {
-      "frames": "ydBeUGrO iPPOcZnV WYij07Ff nUSPo7kn ok0Sdf86 5u_ErjbG uT9rR1Lf gzj1Qbf9 3Y26DsMA jLfjEIFu bRAURDjU lCVAl92q 9B07GDBe JkCrxX8S 0xP8dRj2 YWvgUdaz fsHMFs9U QKa1yJY8 MMn46plT 9OE9JzB3 iS8Uostf Oxi5JV-v wxGDTi0F ze2tmGSg iz6jKQ3z EXzTDD1c MyBNH0f4 mJhW41Hw 84xdgAJb mfa8hEho TszYznM3 b4pDIs-m 6ZGZQk7_ 1jrchOrX",
+      "frames": "ydBeUGrO iPPOcZnV WYij07Ff nUSPo7kn ok0Sdf86 5u_ErjbG uT9rR1Lf gzj1Qbf9 3Y26DsMA jLfjEIFu bRAURDjU lCVAl92q 9B07GDBe JkCrxX8S 0xP8dRj2 YWvgUdaz fsHMFs9U QKa1yJY8 MMn46plT 9OE9JzB3 iS8Uostf Oxi5JV-v wxGDTi0F ze2tmGSg iz6jKQ3z EXzTDD1c MyBNH0f4 mJhW41Hw 84xdgAJb mfa8hEho TszYznM3 b4pDIs-m 6ZGZQk7_ 38Snl8db",
       "canopy": "nTCzmZ0k",
       "tiers": [
         "1:0 T2 undirected-link pair-merge.fork pair-merge",
@@ -1349,7 +1349,7 @@
       ]
     },
     "replay-regressions/compound-movement-roles.json#/cases/1": {
-      "frames": "uAYnSq-D XOiAJcuu FUT1Xlg7 7ScZbQy1 AoSaLq_C X-tQ6uaS VlGKWY7T 8_BvjIJ- jaF4Eski NwUOJajm iDfvH-A3 Pg25HeM9 ph9upyA- QXEhyj_I qd81Ngq7 3VhUUjzu 2aYkvyj1 u-77EMQt r9GlqStf GB94c4Ia Suxejbqd IoYuvp0j sNbdWJd6 dcC1RYC7 nhVrq4u2 0gBC1szv zACIP5V9 rfhFTOYy gxGDYj2V Nk0W2ofQ ONXe7QZe lBF4tLCy HC-wdsrD gaYi-B9O",
+      "frames": "uAYnSq-D XOiAJcuu FUT1Xlg7 7ScZbQy1 AoSaLq_C X-tQ6uaS VlGKWY7T 8_BvjIJ- jaF4Eski NwUOJajm iDfvH-A3 Pg25HeM9 ph9upyA- QXEhyj_I qd81Ngq7 3VhUUjzu 2aYkvyj1 u-77EMQt r9GlqStf GB94c4Ia Suxejbqd IoYuvp0j sNbdWJd6 dcC1RYC7 nhVrq4u2 0gBC1szv zACIP5V9 rfhFTOYy gxGDYj2V Nk0W2ofQ ONXe7QZe lBF4tLCy HC-wdsrD P15CRa3N",
       "canopy": "jP1k48Ec",
       "tiers": [
         "0:0 T2 undirected-link feature-sharing.vines feature-sharing",
@@ -1377,7 +1377,7 @@
       ]
     },
     "replay-regressions/construction-slot-continuity.json#/cases/0": {
-      "frames": "kNRyV-ua 2dga2Xty lwC4sXOw Utnmqh1I hLBAH6Ee HP6NQdkY nwL1AWar u9Y3F-Jm B7WMjQPh MPgdaZ-M 4rudQrRN 4_t7PRuV BqDs5blI c0J_7qE9 qO6rLvIy BRm0ROYV ld4BFXvR NLLnZY2R mS7eDkAF k7GuEedl iVTU1SGw UyIIaImI fSDO31Ph PnObEEvL 7_JWOSck H23haF3N mj6Kcsc_ -tra8kPq L8AwDoA5 K9fyEfRc ZonbpcPD lbWcuFEd _JFlVv-V E99wf6gU",
+      "frames": "kNRyV-ua 2dga2Xty lwC4sXOw Utnmqh1I hLBAH6Ee HP6NQdkY nwL1AWar u9Y3F-Jm B7WMjQPh MPgdaZ-M 4rudQrRN 4_t7PRuV BqDs5blI c0J_7qE9 qO6rLvIy BRm0ROYV ld4BFXvR NLLnZY2R mS7eDkAF k7GuEedl iVTU1SGw UyIIaImI fSDO31Ph PnObEEvL 7_JWOSck H23haF3N mj6Kcsc_ -tra8kPq L8AwDoA5 K9fyEfRc ZonbpcPD lbWcuFEd _JFlVv-V avM_Xnmu",
       "canopy": "ygIs5tIy",
       "tiers": [
         "0:0 T2 node-badges theta.grid theta-grid",
@@ -1442,7 +1442,7 @@
       ]
     },
     "replay-regressions/dissolved-constituent-rebuild.json#": {
-      "frames": "yZv56XO4 QVfYay0_ WCbBuBKf fTNy5lJJ YvwtroGK sC2qAjxX Fs5Ll9XU I4QtKsVo MP2r6H9d e3wZgKOH oeNkN4Cr wstT_EJh rLBzjbr3 ltvaZjzn 5-simnlQ vqtIiv-Y cvyOH_5I _5jF7H2D nzZt_n6C l4h-iO-v cGRVpyiC cRWfGX2Y DyQm-Vz_ i6ISH47_ ifMTqZmr lH-emc8m ileoP0Py XvgWtmML VkCxIDYh x5-RbKp0 xj8jiDrw jMSIoWZ2 kZCba0Z7 W_kl5S3s esLF5bpc p-vwpUvl Sq6b4Kgv Yuf1ekGi",
+      "frames": "yZv56XO4 QVfYay0_ WCbBuBKf fTNy5lJJ YvwtroGK sC2qAjxX Fs5Ll9XU I4QtKsVo MP2r6H9d e3wZgKOH oeNkN4Cr wstT_EJh rLBzjbr3 ltvaZjzn 5-simnlQ vqtIiv-Y cvyOH_5I _5jF7H2D nzZt_n6C l4h-iO-v cGRVpyiC cRWfGX2Y DyQm-Vz_ i6ISH47_ ifMTqZmr lH-emc8m ileoP0Py XvgWtmML VkCxIDYh x5-RbKp0 xj8jiDrw jMSIoWZ2 kZCba0Z7 W_kl5S3s esLF5bpc p-vwpUvl Sq6b4Kgv 2vWUB7UX",
       "canopy": "MlLB1nD0",
       "tiers": [
         "0:0 T1 node-badges theta.grid",
@@ -1472,7 +1472,7 @@
       ]
     },
     "replay-regressions/diverse-recovery.json#/examples/0/analysis": {
-      "frames": "TX0H3aFl tXQswPZn OXmUpSj3 joTPwpj4 uMtnRCjC YyE24mFz Ph59F-UL j-pUjron YM8AfKM- sAQGzGju d9JM4dGp G59LBT7v xefZ7Ys7 bzFdeGI0 V4KF1uUx -vtStF5i Eo33nvkx 2-SyZTuz Srx0d-f2 7o64AcOS K1XoNbrd M_rE3A0X zqYwxqMQ 4iAUF3A- HE3dMSDY aF6m_upx 9LHMaYlP KgL-TwmF _FJulJy8 ZdA3AgnP xyBv3Hvb J2mbLVoA G9Letnnu Z0zJbMRT HqQsuWBM vAajpuKI Y_8Z7lB-",
+      "frames": "TX0H3aFl tXQswPZn OXmUpSj3 joTPwpj4 uMtnRCjC YyE24mFz Ph59F-UL j-pUjron YM8AfKM- sAQGzGju d9JM4dGp G59LBT7v xefZ7Ys7 bzFdeGI0 V4KF1uUx -vtStF5i Eo33nvkx 2-SyZTuz Srx0d-f2 7o64AcOS K1XoNbrd M_rE3A0X zqYwxqMQ 4iAUF3A- HE3dMSDY aF6m_upx 9LHMaYlP KgL-TwmF _FJulJy8 ZdA3AgnP xyBv3Hvb J2mbLVoA G9Letnnu Z0zJbMRT HqQsuWBM vAajpuKI iqtnKMoT",
       "canopy": "j97FQNgb",
       "tiers": [
         "0:0 T1 node-badges theta.grid",
@@ -1493,7 +1493,7 @@
       ]
     },
     "replay-regressions/diverse-recovery.json#/examples/1/analysis": {
-      "frames": "sw_S6viV u3x7Teb4 owr4P4Lr O_4Vm7KA e88tvHGQ cm_UvdSW 5OKlOp0W 9iAOkuTW yvja5t9I 71P31VNn 9sI66C2e 6Qhc9B85 GCzohoWt o8gjc_wO kG-Fpt81 P12PT8Fr swl0krW4 iViS94dH GaDuOI-q Ob6ei7g7 eK0xvfX7 8gdorDo7 mecAPG6c lnSp9_7h UQcdGWrx zmAsItHA L3oa6hgr TXjIg5p2 NKOHWB9B 5kIWTz1T etIM1fkG gT84NtwT kLpMlbjy",
+      "frames": "sw_S6viV u3x7Teb4 owr4P4Lr O_4Vm7KA e88tvHGQ cm_UvdSW 5OKlOp0W 9iAOkuTW yvja5t9I 71P31VNn 9sI66C2e 6Qhc9B85 GCzohoWt o8gjc_wO kG-Fpt81 P12PT8Fr swl0krW4 iViS94dH GaDuOI-q Ob6ei7g7 eK0xvfX7 8gdorDo7 mecAPG6c lnSp9_7h UQcdGWrx zmAsItHA L3oa6hgr TXjIg5p2 NKOHWB9B 5kIWTz1T etIM1fkG gT84NtwT R1E0WPY_",
       "canopy": "28T-Cq2I",
       "tiers": [
         "0:0 T2 node-plaque pf.realization pf.structured",
@@ -1512,7 +1512,7 @@
       ]
     },
     "replay-regressions/diverse-recovery.json#/examples/2/analysis": {
-      "frames": "sAHyF3Pr 0E42l9zF f3UrnRiB Z5RnFvpG 6h2LHJ08 73AGuyu9 gxub2EOZ Lti23euk fJ8H_Jid QP_fZvnj 5MqJKHib gl5l8hAm 7-dmc-Eo 5pE-VtO3 ZvInHDbM KXYDLm_R 67Qgcwdr -aSEFrC- R41Jrqs9 0SOGvnlY -LQkI0YX f35L2nsD FvuB6n6D KcjF3Xs5 WL4S-KcU ltwsm8jb nC205gro _EC7yAmD n0jcW_AM G-vxI3dd",
+      "frames": "sAHyF3Pr 0E42l9zF f3UrnRiB Z5RnFvpG 6h2LHJ08 73AGuyu9 gxub2EOZ Lti23euk fJ8H_Jid QP_fZvnj 5MqJKHib gl5l8hAm 7-dmc-Eo 5pE-VtO3 ZvInHDbM KXYDLm_R 67Qgcwdr -aSEFrC- R41Jrqs9 0SOGvnlY -LQkI0YX f35L2nsD FvuB6n6D KcjF3Xs5 WL4S-KcU ltwsm8jb nC205gro _EC7yAmD n0jcW_AM wK7bRont",
       "canopy": "-arrC0kx",
       "tiers": [
         "1:0 T1 node-badges theta.grid",
@@ -1589,7 +1589,7 @@
       ]
     },
     "replay-regressions/diverse-recovery.json#/examples/5/analysis": {
-      "frames": "0IYz8Nwm 3pEzLtlX 1-Z7sJ3G lkDhE14g JgXUVJGm gRnNKqvF NZikdMJs 4jE-ox3d _xfOq9F_ UzCuHVg8 aUE1Tj1m Wwd2Ah4G CljkM8mQ 0ikTn1VJ Y1SLFhH9 QUKI1DAT PuJW3u_2 15aYHME8 _n-yH7cs gJgpUTJS 3vb6Wojs oPqArcdL 77_Lycw5 __t4o2I0 iCJw1oBF zVuYHYKR vWzdUYNi wTdr6H9q lXTB1sVV DlJ_3-nY 7SE0D_-t 00pFn1RC WitbKGEu kHJ1E5yH YUAIBNha bkwKMgQs Wpdz5bld VMA-u23X R_rwqZX0",
+      "frames": "0IYz8Nwm 3pEzLtlX 1-Z7sJ3G lkDhE14g JgXUVJGm gRnNKqvF NZikdMJs 4jE-ox3d _xfOq9F_ UzCuHVg8 aUE1Tj1m Wwd2Ah4G CljkM8mQ 0ikTn1VJ Y1SLFhH9 QUKI1DAT PuJW3u_2 15aYHME8 _n-yH7cs gJgpUTJS 3vb6Wojs oPqArcdL 77_Lycw5 __t4o2I0 iCJw1oBF zVuYHYKR vWzdUYNi wTdr6H9q lXTB1sVV DlJ_3-nY 7SE0D_-t 00pFn1RC WitbKGEu kHJ1E5yH YUAIBNha bkwKMgQs Wpdz5bld VMA-u23X FZ0D5fLw",
       "canopy": "3gxOAAgx",
       "tiers": [
         "0:0 T2 node-plaque pf.realization pf.structured",
@@ -1709,7 +1709,7 @@
       ]
     },
     "replay-regressions/head-movement-ordinary-wrapper.json#": {
-      "frames": "sz5Bg8ji pdPBK1V3 GXmMBCpZ dGSIVOur bV12f8iP 5K1DswI7 PSzPv0YH kbEzn3Um 7BCMdCro tyX_EMAA J2WCKs2R 9n9BVidb _YC-5lar 9wsLAclw lGtyXn9k ox5dEDsa 2c1kr4vX ZwUIrz9- X2ELTZoZ 63cEEO_z lZ7tPNQR D9F3akFp FhSkEoLg GN0f3Wl7 YkLz7D9r r_HwQ_7f sqVpSUnB ReSupQgV 1ozFs2nM oABMj2rk nEW58GJL",
+      "frames": "sz5Bg8ji pdPBK1V3 GXmMBCpZ dGSIVOur bV12f8iP 5K1DswI7 PSzPv0YH kbEzn3Um 7BCMdCro tyX_EMAA J2WCKs2R 9n9BVidb _YC-5lar 9wsLAclw lGtyXn9k ox5dEDsa 2c1kr4vX ZwUIrz9- X2ELTZoZ 63cEEO_z lZ7tPNQR D9F3akFp FhSkEoLg GN0f3Wl7 YkLz7D9r r_HwQ_7f sqVpSUnB ReSupQgV 1ozFs2nM oABMj2rk t_IuxIbU",
       "canopy": "W3APuUlL",
       "tiers": [
         "0:0 T1 node-badges theta.grid",
@@ -1750,7 +1750,7 @@
       ]
     },
     "replay-regressions/hi-correlative-landing-contour.json#": {
-      "frames": "0adePq2S M-kEwPlE eyDP3B96 atcSuoAX _xujo30R GoGZhVKC f3CJxLOc PFfl9wOZ wdEOzcdl ApLO-tUF G_OMtSK- 5FECdzyK u0uB3s4z qRI0yoGX 5-w24EuO SVtpj-yJ BPswQd69 6doDpyWX C4e3SxmI uu2Pvmby i1HfMHie 3HLL4ylB aA7LH39q ZGfNkMj5 Uv9KPNZc WEhOrsPL DZcq2165 _TXNHVQe nTHdLL4m YOzAI6SD 8r3wedU7 XerTJlZl 5GpE6ynj k4HKsp0u 24kTwY00 vQA7oQ_0",
+      "frames": "0adePq2S M-kEwPlE eyDP3B96 atcSuoAX _xujo30R GoGZhVKC f3CJxLOc PFfl9wOZ wdEOzcdl ApLO-tUF G_OMtSK- 5FECdzyK u0uB3s4z qRI0yoGX 5-w24EuO SVtpj-yJ BPswQd69 6doDpyWX C4e3SxmI uu2Pvmby i1HfMHie 3HLL4ylB aA7LH39q ZGfNkMj5 Uv9KPNZc WEhOrsPL DZcq2165 _TXNHVQe nTHdLL4m YOzAI6SD 8r3wedU7 XerTJlZl 5GpE6ynj k4HKsp0u 24kTwY00 bHV4PsvM",
       "canopy": "GOFLpUty",
       "tiers": [
         "0:0 T3 fallback",
@@ -1863,7 +1863,7 @@
       ]
     },
     "replay-regressions/kept-landing-fresh-trace.json#": {
-      "frames": "qwXZB7f6 kQQzWS6A ekbR-UAB bKYBHXV2 Zy-X5eNt 9ufFvoKd rb6xb2hX Ls2KkXE_ JbYRRuHy cJyC3cb9 q9j9OtqZ fx0a9Wqy DC81oc79 b3e_DTl5 ItUorQep KJC3p0uc Ap5im_c- CNRPS9Iv rKk6Tgr7 F0MPVyoi 81GziCmj EUmeHwFo oPpKQ-zH osIZyX0s m-Rvbo5c",
+      "frames": "qwXZB7f6 kQQzWS6A ekbR-UAB bKYBHXV2 Zy-X5eNt 9ufFvoKd rb6xb2hX Ls2KkXE_ JbYRRuHy cJyC3cb9 q9j9OtqZ fx0a9Wqy DC81oc79 b3e_DTl5 ItUorQep KJC3p0uc Ap5im_c- CNRPS9Iv rKk6Tgr7 F0MPVyoi 81GziCmj EUmeHwFo oPpKQ-zH osIZyX0s HNP99K9x",
       "canopy": "uU6RwdDs",
       "tiers": [
         "0:0 T1 node-badges theta.grid",
@@ -1885,7 +1885,7 @@
       ]
     },
     "replay-regressions/landing-claimed-again.json#": {
-      "frames": "D78IqbtG SlcMFYMC 0P_DreMN bL5zeHVv 6FOkTBRJ 7l8Gxm-_ aC0vZOnI oNfTuzk_ Fkgx5n8r V8JQ--23 sQs2CxzI HuKHBJYK LzYQgjTo WHlfDuAG 2KsrBATk sLUMJ3fM 5GueferZ NVFogIux _r1whiTg _8D4TpQ0 jk5kipg6 v4X5ITiu HxcMp8bi zK-ey_oN js_1EBiI s9KEORk4 uNEM7f9s zj9oAkAG mf5cLQhl pawt1ZiI xZbEGIgs FeIuVTE7 cVvdcq7c QdmPQsuu 7s7mPIFE FTQIcVEN n4HvVehg j9wZDZy7 1dpUxaLW dD5b8lR6 drSjhBO0 2FHg9GZr BDHNg_eb V_CZQZom aNwQVO9f eEQux3tH -VYpXBo8 YEfh3UWT HDZfg1oY bCbcKuGK 4JFeF15b v3CdIOJW fUCytHGD K5CXG-71",
+      "frames": "D78IqbtG SlcMFYMC 0P_DreMN bL5zeHVv 6FOkTBRJ 7l8Gxm-_ aC0vZOnI oNfTuzk_ Fkgx5n8r V8JQ--23 sQs2CxzI HuKHBJYK LzYQgjTo WHlfDuAG 2KsrBATk sLUMJ3fM 5GueferZ NVFogIux _r1whiTg _8D4TpQ0 jk5kipg6 v4X5ITiu HxcMp8bi zK-ey_oN js_1EBiI s9KEORk4 uNEM7f9s zj9oAkAG mf5cLQhl pawt1ZiI xZbEGIgs FeIuVTE7 cVvdcq7c QdmPQsuu 7s7mPIFE FTQIcVEN n4HvVehg j9wZDZy7 1dpUxaLW dD5b8lR6 drSjhBO0 2FHg9GZr BDHNg_eb V_CZQZom aNwQVO9f eEQux3tH -VYpXBo8 YEfh3UWT HDZfg1oY bCbcKuGK 4JFeF15b v3CdIOJW fUCytHGD ifZAOsOu",
       "canopy": "TYFw3nhm",
       "tiers": [
         "0:0 T2 node-badges theta.grid theta-grid",
@@ -1992,7 +1992,7 @@
       ]
     },
     "replay-regressions/later-occupant-source-beside-ancestor-sister.json#": {
-      "frames": "sgmzB2m6 wOoN3cUY 1AT2W6cq pJF_9Emj Oa4hhuYE ub3OzqDh raDj-Ard L3_6Y4lS X01BPOj1 XXIjwm3p hB1xA1dO LtZ8kVjY 1p5sJ1CJ gFko_Nty 0rrfj2S4 Kd8sRBuz O86yHICC LLmUnS04 wjZ438v_ Xq1m_WTa EOi9Y8n7 tHcMXivg cnYvq2Ta LWYCTovR VL1aCEpx iPT6rlq_ mEqbamxq U6nU_h5A kxH6OL6F u2XRtr41 mvBucEIP Hczix1n3 GV02zrMx 35Woq5bF 3wYfWCo_ yjrpYz3P mngl5YBt mfRdEESI",
+      "frames": "sgmzB2m6 wOoN3cUY 1AT2W6cq pJF_9Emj Oa4hhuYE ub3OzqDh raDj-Ard L3_6Y4lS X01BPOj1 XXIjwm3p hB1xA1dO LtZ8kVjY 1p5sJ1CJ gFko_Nty 0rrfj2S4 Kd8sRBuz O86yHICC LLmUnS04 wjZ438v_ Xq1m_WTa EOi9Y8n7 tHcMXivg cnYvq2Ta LWYCTovR VL1aCEpx iPT6rlq_ mEqbamxq U6nU_h5A kxH6OL6F u2XRtr41 mvBucEIP Hczix1n3 GV02zrMx 35Woq5bF 3wYfWCo_ yjrpYz3P mngl5YBt zUBHMDJB",
       "canopy": "P9TQOEVX",
       "tiers": [
         "0:0 T1 node-badges theta.grid",
@@ -2016,7 +2016,7 @@
       ]
     },
     "replay-regressions/merged-material-construction.json#/cases/0": {
-      "frames": "129cq6R4 ImXJkxmT -z4cTtKr SXgSXl8y UNllLLMG ICbNxI2s -Bw4goFy dNQ98oqF T1QdXqe7 _FQbilxu 6E0bzGpi EwaWmu7Z m_gecgP_ yB9wOz-D rHgcw4_Z wl0-gTL4 7zr5DXv2 _tR4xXPr ATQfDwJR qn3D_fs8 estB5ayt SIKGhQnM JXHGb5HQ E5StYcdL SyXkS_e5 ckm2Kwrb n9tQ8i3r AGX9jk_5 WcbFH1ze 4YxQGP5y dyEdT0lE zuMDuEqs GaDQEgzD PbxacEf5 ISZyxTWL C-84Sny3 o1vbi0En NRcJY0Ww kBRkUb99 H4a0K1dO OdW0pcVP I5A8wjhM -_-3Smi_ vsOOahmu mWR_zpHx o3jOw5Is xUjyjBF0",
+      "frames": "129cq6R4 ImXJkxmT -z4cTtKr SXgSXl8y UNllLLMG ICbNxI2s -Bw4goFy dNQ98oqF T1QdXqe7 _FQbilxu 6E0bzGpi EwaWmu7Z m_gecgP_ yB9wOz-D rHgcw4_Z wl0-gTL4 7zr5DXv2 _tR4xXPr ATQfDwJR qn3D_fs8 estB5ayt SIKGhQnM JXHGb5HQ E5StYcdL SyXkS_e5 ckm2Kwrb n9tQ8i3r AGX9jk_5 WcbFH1ze 4YxQGP5y dyEdT0lE zuMDuEqs GaDQEgzD PbxacEf5 ISZyxTWL C-84Sny3 o1vbi0En NRcJY0Ww kBRkUb99 H4a0K1dO OdW0pcVP I5A8wjhM -_-3Smi_ vsOOahmu mWR_zpHx o3jOw5Is eXPtW-ux",
       "canopy": "Suz-R_fh",
       "tiers": [
         "1:0 T2 coindex identity.occurrences identity.occurrences",
@@ -2043,7 +2043,7 @@
       ]
     },
     "replay-regressions/merged-material-construction.json#/cases/1": {
-      "frames": "vM2FxSw6 _ZV_vzf0 o4j3n76S cSlIo5fQ yeo-TYgK DCj_yjWM u6ExSLbf _LNFnIX4 8ZJWfq0j BLm2FGDI KUYbRy9g mecmdAbS 1bbUyUbF 3AZ6vYBq Bq_tG_OZ W_TpbdMP lBFqL9m1 PlHK6h-W EI8jDcLw sGLSqQq2 tSlEIFrw 9zrOsR3R C3gzEobS 9TlkcIJZ MHnMovCQ 6skYh4Y9 NkO3xKaY RWJWkHOW 6RRPBAm9 z3ncwra6",
+      "frames": "vM2FxSw6 _ZV_vzf0 o4j3n76S cSlIo5fQ yeo-TYgK DCj_yjWM u6ExSLbf _LNFnIX4 8ZJWfq0j BLm2FGDI KUYbRy9g mecmdAbS 1bbUyUbF 3AZ6vYBq Bq_tG_OZ W_TpbdMP lBFqL9m1 PlHK6h-W EI8jDcLw sGLSqQq2 tSlEIFrw 9zrOsR3R C3gzEobS 9TlkcIJZ MHnMovCQ 6skYh4Y9 NkO3xKaY RWJWkHOW 6RRPBAm9 klpWjm3f",
       "canopy": "oicB6lpZ",
       "tiers": [
         "0:0 T2 node-plaque feature-bundle.plaque plaque.structured",
@@ -2075,7 +2075,7 @@
       ]
     },
     "replay-regressions/native-plaque-footprints.json#": {
-      "frames": "extx9DYu hnQQteIz G4sPxKmJ b5fipfzh gRahFux9 YHzJmZd3 p23B3AUb Loa26jn- qDmp_9oS -QxWUu_c vLsMh0RP s1Qoi6u4 wAgSFbVL AvPG0YyQ ltsrbr8U rCfG3Mvv U9ZVDCbY _0cj8n6i W6PKS64y HhS5Wwhz 9P_n2pag KSrhNK99 TSlGqGKg QvZuImm_ VGNRcFyG jPQMmojV SBJtoC-U zKC7y1vg QnR7Ks3i rbvNG4R5 agtMfwwH ocrJatpv i4cvXoQm j-T_Hreq Ikqi2fVn DFGf2M76 SUL6fM3f 48OUSur8",
+      "frames": "extx9DYu hnQQteIz G4sPxKmJ b5fipfzh gRahFux9 YHzJmZd3 p23B3AUb Loa26jn- qDmp_9oS -QxWUu_c vLsMh0RP s1Qoi6u4 wAgSFbVL AvPG0YyQ ltsrbr8U rCfG3Mvv U9ZVDCbY _0cj8n6i W6PKS64y HhS5Wwhz 9P_n2pag KSrhNK99 TSlGqGKg QvZuImm_ VGNRcFyG jPQMmojV SBJtoC-U zKC7y1vg QnR7Ks3i rbvNG4R5 agtMfwwH ocrJatpv i4cvXoQm j-T_Hreq Ikqi2fVn DFGf2M76 SUL6fM3f Ea4GBZ3K",
       "canopy": "gXCFLsxO",
       "tiers": [
         "0:0 T2 undirected-link pair-merge.fork pair-merge",
@@ -2133,7 +2133,7 @@
       ]
     },
     "replay-regressions/nested-premovement-width.json#": {
-      "frames": "PzFscO9p 4RvMU9SA tkl7piNu xNzrVym9 y5yeZJmj q6dF512h yDTXiqME vXmS7b98 FYv9Ic7Q dATjYHa5 y-SPqsVA vdxKgyg8 wwEVWXXR E0ccmiQN 9KxNC2i2 S0xLRYVJ 0kJ4pKc9 YSWEm0Au dCMVwKjL 9roCOBik Zw9CUNMA zxsj6QxX lSOKFTyr rkqBCB_R fFJ-aJ4- nqCXRSs9 uewPmHM3 szo-kjy2 2n1Jhgfx 9Ifq6Ts6 7ikmZ2VD xUf7t4hz WpxK8OGb 3wFqgpVJ dJ-gTZTH -Q_6Y-bo MhA6bavS dO2eJ174 o4OfXp67 lCSHxHKs 6HSm3J-e Osi2Rfwl HvLp_zqJ LBG9bNbA ciiT3-jg Ez1A-yOS 1LH2U9RB Ge-PaPQd B3RchIt6 rysp8GPq K0V8LWS1",
+      "frames": "PzFscO9p 4RvMU9SA tkl7piNu xNzrVym9 y5yeZJmj q6dF512h yDTXiqME vXmS7b98 FYv9Ic7Q dATjYHa5 y-SPqsVA vdxKgyg8 wwEVWXXR E0ccmiQN 9KxNC2i2 S0xLRYVJ 0kJ4pKc9 YSWEm0Au dCMVwKjL 9roCOBik Zw9CUNMA zxsj6QxX lSOKFTyr rkqBCB_R fFJ-aJ4- nqCXRSs9 uewPmHM3 szo-kjy2 2n1Jhgfx 9Ifq6Ts6 7ikmZ2VD xUf7t4hz WpxK8OGb 3wFqgpVJ dJ-gTZTH -Q_6Y-bo MhA6bavS dO2eJ174 o4OfXp67 lCSHxHKs 6HSm3J-e Osi2Rfwl HvLp_zqJ LBG9bNbA ciiT3-jg Ez1A-yOS 1LH2U9RB Ge-PaPQd B3RchIt6 rysp8GPq Ix9ZVxp3",
       "canopy": "_8U1LXJa",
       "tiers": [
         "0:0 T1 node-badges theta.grid",
@@ -2176,7 +2176,7 @@
       ]
     },
     "replay-regressions/obsolete-plaque-pockets.json#": {
-      "frames": "9tGHMfa5 F_ZfU5NE sbcFgmDS y5bFTwT6 qbPIEeRY L1bIU3WM b7Ydpqk6 zOZ-4Joi 5V3bfxRY MBNYLZXJ JmkGYtbM SHiDduXT fnMI2cfa -mk8U7uL hoL07fDC zOu7J8ro A1QloHDR _54C_mSM ss5hJFKo 9E4aL4Kp Rr694XZz HfXeMmcD HByFKsZ- nXs-_UHY bDtntxbW bvaPdbuB 6voHwLf- yFPsIee9 XLCaHuEc Rspbt8o6 28hmZlt- vuy3r3iy ZtC2Jm4w 3uVsWFie Zd-glRBN mQeRWLI3 O2FBMhPR xVRdMF8S AEx8uLYv WMlG6g4G 19sGqDUX 0nHTlkDj aVpuPhnA 4A4dYbG2",
+      "frames": "9tGHMfa5 F_ZfU5NE sbcFgmDS y5bFTwT6 qbPIEeRY L1bIU3WM b7Ydpqk6 zOZ-4Joi 5V3bfxRY MBNYLZXJ JmkGYtbM SHiDduXT fnMI2cfa -mk8U7uL hoL07fDC zOu7J8ro A1QloHDR _54C_mSM ss5hJFKo 9E4aL4Kp Rr694XZz HfXeMmcD HByFKsZ- nXs-_UHY bDtntxbW bvaPdbuB 6voHwLf- yFPsIee9 XLCaHuEc Rspbt8o6 28hmZlt- vuy3r3iy ZtC2Jm4w 3uVsWFie Zd-glRBN mQeRWLI3 O2FBMhPR xVRdMF8S AEx8uLYv WMlG6g4G 19sGqDUX 0nHTlkDj aVpuPhnA oNcZGBZf",
       "canopy": "b20UQGdP",
       "tiers": [
         "0:0 T2 node-badges theta.grid theta-grid",
@@ -2204,7 +2204,7 @@
       ]
     },
     "replay-regressions/ordinary-receiving-width-control.json#": {
-      "frames": "xtErC4yT 0j7tAnLB ARux-oV_ OeaRurmi TCuXYZZs b5JpuVD7 2_5D5PTG EStIPVE2 vKFV-2Fd B5HASln_ Dhm8OmgV FIoL6SsM k9LrLhHj HZzDk7Y0 XtbbSPLL 4w-V_tll YMm97jfJ IwLmXnIG o8S4pDMI xmiOysTl uH93l79j q8hW_gnU ZpvMSsVh QP2TYqf5 ck0rTK5d oxZ0CMVH uU6ssmxA to982Viz U-WHhLNa ttDIeR78 mjLxnABi dPq05ns3 59uZAycE S_GPosvy uam7XmqG IwhWeqWC",
+      "frames": "xtErC4yT 0j7tAnLB ARux-oV_ OeaRurmi TCuXYZZs b5JpuVD7 2_5D5PTG EStIPVE2 vKFV-2Fd B5HASln_ Dhm8OmgV FIoL6SsM k9LrLhHj HZzDk7Y0 XtbbSPLL 4w-V_tll YMm97jfJ IwLmXnIG o8S4pDMI xmiOysTl uH93l79j q8hW_gnU ZpvMSsVh QP2TYqf5 ck0rTK5d oxZ0CMVH uU6ssmxA to982Viz U-WHhLNa ttDIeR78 mjLxnABi dPq05ns3 59uZAycE S_GPosvy uam7XmqG CU6wyExL",
       "canopy": "7lVT9EJq",
       "tiers": [
         "0:0 T2 node-badges theta.grid theta-grid",
@@ -2296,7 +2296,7 @@
       ]
     },
     "replay-regressions/plaque-hold-pockets.json#/cases/1": {
-      "frames": "E9630OCt AX0S9dqO 9_4SVzzm OtLO5eUv OPBu6KSU a-eNex0v 0sXUKHV4 wGtS_ygr WWmSbS9g 1JL-ti6U Ym3XPoVa jZNbmWxf M6sD6tZb D0Vxgidp 80Wiza2H 9OeQJLkt eS38bvpN QCTzgMUK YSdauJ7L 3-4YdVCl KEYszqwj A_lWumJp oewynoyc No5BR4q5 6r4iVR2I KzXl_ehz xkW2xujS kok4ZwcC 9GPJReE4 KG1jLKZa jFNI9CxR l9pkJBrn fu509DVz g6Lfs08q 7slewmDT e4PJi3w5 jcBVPSdg TsGSXKlq MUWftEiz JEQV5xiH ABLRUqIb BtHA0Cw- A97w1HkS ZnDzPvp6 ByR0X2o6 NJeLB8rQ",
+      "frames": "E9630OCt AX0S9dqO 9_4SVzzm OtLO5eUv OPBu6KSU a-eNex0v 0sXUKHV4 wGtS_ygr WWmSbS9g 1JL-ti6U Ym3XPoVa jZNbmWxf M6sD6tZb D0Vxgidp 80Wiza2H 9OeQJLkt eS38bvpN QCTzgMUK YSdauJ7L 3-4YdVCl KEYszqwj A_lWumJp oewynoyc No5BR4q5 6r4iVR2I KzXl_ehz xkW2xujS kok4ZwcC 9GPJReE4 KG1jLKZa jFNI9CxR l9pkJBrn fu509DVz g6Lfs08q 7slewmDT e4PJi3w5 jcBVPSdg TsGSXKlq MUWftEiz JEQV5xiH ABLRUqIb BtHA0Cw- A97w1HkS ZnDzPvp6 ByR0X2o6 MpfHgFiJ",
       "canopy": "03mIA5EE",
       "tiers": [
         "0:0 T2 node-badges theta.grid theta-grid",
@@ -2361,7 +2361,7 @@
       ]
     },
     "replay-regressions/plaque-hold-pockets.json#/cases/3": {
-      "frames": "7GDOElgu SBQNkTVK kaQKdHnY ETMheTdo XzPOyA3z ZoQmObxW 7E2FOL74 COZy3UZK kwxOByRv D0oJ5U9t m7TQIGp3 gkN-5dyk B2cOVZ5w aNOyFFkP B4TM-X1J Ju8Pny3O F9cEjuy1 xf1DHOAQ 85_tqzbH hzZuyh-v WOu3lslN 5GSpGEd0 CIBYLqLQ R7oeRZOI dTDSEtH9 UtjYB0tQ vLZ5eMLY 5MJjuCVH p1M95RVN 98TH4mQn",
+      "frames": "7GDOElgu SBQNkTVK kaQKdHnY ETMheTdo XzPOyA3z ZoQmObxW 7E2FOL74 COZy3UZK kwxOByRv D0oJ5U9t m7TQIGp3 gkN-5dyk B2cOVZ5w aNOyFFkP B4TM-X1J Ju8Pny3O F9cEjuy1 xf1DHOAQ 85_tqzbH hzZuyh-v WOu3lslN 5GSpGEd0 CIBYLqLQ R7oeRZOI dTDSEtH9 UtjYB0tQ vLZ5eMLY 5MJjuCVH p1M95RVN 6nkegs2A",
       "canopy": "UDFc6ESG",
       "tiers": [
         "0:0 T3 fallback",
@@ -2381,7 +2381,7 @@
       ]
     },
     "replay-regressions/plaque-hold-pockets.json#/cases/4": {
-      "frames": "wozvKHk3 XXC5UVxz GLkNSs93 AgAR88Rq fef7U12X sMgMw6ok 7z2RmktR YD1rD6xS ePHAuMFT mXvo0zJQ AaPYEBv6 6SnWCPPZ ysJZVHE0 GIR5rei7 EPoeTbBH pqVNQ1eI kCkP-s2J PUILFUTT 1Y_ladpj ZCNOVsmt SJ16Midg lfmAI3RN VY6JIiJU sPDqO7-Q RNuETzKG 1vq1R4J6 TbtBH2R1 ZfubtORI 062LoRWp",
+      "frames": "wozvKHk3 XXC5UVxz GLkNSs93 AgAR88Rq fef7U12X sMgMw6ok 7z2RmktR YD1rD6xS ePHAuMFT mXvo0zJQ AaPYEBv6 6SnWCPPZ ysJZVHE0 GIR5rei7 EPoeTbBH pqVNQ1eI kCkP-s2J PUILFUTT 1Y_ladpj ZCNOVsmt SJ16Midg lfmAI3RN VY6JIiJU sPDqO7-Q RNuETzKG 1vq1R4J6 TbtBH2R1 ZfubtORI DK4Avtik",
       "canopy": "B5R-cB5D",
       "tiers": [
         "1:0 T3 fallback",
@@ -2406,7 +2406,7 @@
       ]
     },
     "replay-regressions/receiving-head-container.json#": {
-      "frames": "hDh1j685 W4jgwSpQ sb8hzua7 IT9cvfoV MB1BN72e ID7tpgys o_4ABZVZ Y9fLh_wt BA-ZphMV udl_TTvc tWxrWgA- qq0lhfas vLrbdQHX EGr29Zex N99ZGewr IboEaPkS FgdOPF_7 tvwqdiJu c71cxUS6 gJS9LZL7 WUqiYTQp vKakztQz wJR1kDGC OKcOAR5b 4X11enM- XrUOPRda z1Yyfz2H DqCzC-TY br4ARMOs pMH3cU30 EuA4eaNW 7QRxhywK GdAxVflI zQHW5krV HrW2IulE edKVFmwF",
+      "frames": "hDh1j685 W4jgwSpQ sb8hzua7 IT9cvfoV MB1BN72e ID7tpgys o_4ABZVZ Y9fLh_wt BA-ZphMV udl_TTvc tWxrWgA- qq0lhfas vLrbdQHX EGr29Zex N99ZGewr IboEaPkS FgdOPF_7 tvwqdiJu c71cxUS6 gJS9LZL7 WUqiYTQp vKakztQz wJR1kDGC OKcOAR5b 4X11enM- XrUOPRda z1Yyfz2H DqCzC-TY br4ARMOs pMH3cU30 EuA4eaNW 7QRxhywK GdAxVflI zQHW5krV HrW2IulE 3QUwWt_x",
       "canopy": "v_TB7RG2",
       "tiers": [
         "0:0 T2 node-plaque selection.feature selection",
@@ -2430,7 +2430,7 @@
       ]
     },
     "replay-regressions/receiving-head-material.json#": {
-      "frames": "fRxKdp7m LoNb1kJ- ejRX5qIL 9y1HXOSV 6-AuvFfJ Of75vN5L B6eKqAYZ MY9vTXBp 4oDtp416 arQ0KqP_ IY61IJQs Pv7ZpXNw ucxepCjH QXGeXlWh jh-hGoaW F2inrAmw 1nFjMG4J -1rhQ5qf DNXg17jc 45GrW-c5 ZBZjoRST Mn7rYp5t fcopI_GU bBBBH65S Ofl2EWfU zegopE0x HnsgGUWy G-LrX3KN",
+      "frames": "fRxKdp7m LoNb1kJ- ejRX5qIL 9y1HXOSV 6-AuvFfJ Of75vN5L B6eKqAYZ MY9vTXBp 4oDtp416 arQ0KqP_ IY61IJQs Pv7ZpXNw ucxepCjH QXGeXlWh jh-hGoaW F2inrAmw 1nFjMG4J -1rhQ5qf DNXg17jc 45GrW-c5 ZBZjoRST Mn7rYp5t fcopI_GU bBBBH65S Ofl2EWfU zegopE0x HnsgGUWy hU6LgIPO",
       "canopy": "ebJ_57W2",
       "tiers": [
         "0:0 T2 coindex identity.occurrences identity.occurrences",
@@ -2475,7 +2475,7 @@
       ]
     },
     "replay-regressions/receiving-slot-width-control.json#": {
-      "frames": "cUmWyQS9 9QyqX9Gk V_RUuJll b94BvLJK XmFKYtBH lEZrtiuY KvD2ff8L Q_slFZtc NtJet317 d66o1xYQ MGY2Ompt UinRpoab SbPLbyy3 VOpXOYEV 9tzrJhbl MNc2pOvs YtGEqz2s -S3ANQPy 8LUtoZJA f-NAKTmT 5W03_djH tOo7sap7 0mWBthq- OJT-iowX 60YIqnTA huLHLRuc JRk-bSb9 iH62D7Xw GqiMzZow gRRcD3mm M4fA0Izu VJT9N53l 1ynn4rPG soM_kuaW sFknQJ95 m0dk63IA Ce3w2z6w rHXEoz_A si1PZwA8 Kkk4Fzgj T56jn-Bc fPTVwuMB",
+      "frames": "cUmWyQS9 9QyqX9Gk V_RUuJll b94BvLJK XmFKYtBH lEZrtiuY KvD2ff8L Q_slFZtc NtJet317 d66o1xYQ MGY2Ompt UinRpoab SbPLbyy3 VOpXOYEV 9tzrJhbl MNc2pOvs YtGEqz2s -S3ANQPy 8LUtoZJA f-NAKTmT 5W03_djH tOo7sap7 0mWBthq- OJT-iowX 60YIqnTA huLHLRuc JRk-bSb9 iH62D7Xw GqiMzZow gRRcD3mm M4fA0Izu VJT9N53l 1ynn4rPG soM_kuaW sFknQJ95 m0dk63IA Ce3w2z6w rHXEoz_A si1PZwA8 Kkk4Fzgj T56jn-Bc bwxBu69o",
       "canopy": "yIC3wuoO",
       "tiers": [
         "1:0 T2 node-badges theta.grid theta-grid",
@@ -2535,7 +2535,7 @@
       ]
     },
     "replay-regressions/relocated-plaque-anchor.json#": {
-      "frames": "KSpYfaT3 JVlDkc6C hPZ0Lrra pZfYKkcX xQZHYR6V Ja32ndjI cj-E7dTz L29PfxVL gJDClzLd vBHGNMNj ll83RWZk Y7dZQN59 40l8OECE A-yI4Ppj 5OxE1nUO 4P1qrmMT oLVPBi7S cc5Rksw2 0plHKCqF Hr59nNT1 30XiFf27 p6rGI6PA VyI3n-P0 TZFmI254 sq9WtIkc 83YyiqyE A6bM7HvP F7jMl6yq HSUzBh4F",
+      "frames": "KSpYfaT3 JVlDkc6C hPZ0Lrra pZfYKkcX xQZHYR6V Ja32ndjI cj-E7dTz L29PfxVL gJDClzLd vBHGNMNj ll83RWZk Y7dZQN59 40l8OECE A-yI4Ppj 5OxE1nUO 4P1qrmMT oLVPBi7S cc5Rksw2 0plHKCqF Hr59nNT1 30XiFf27 p6rGI6PA VyI3n-P0 TZFmI254 sq9WtIkc 83YyiqyE A6bM7HvP F7jMl6yq 173G6n87",
       "canopy": "eXrN8Qve",
       "tiers": [
         "0:0 T1 node-badges theta.grid",
@@ -2563,7 +2563,7 @@
       ]
     },
     "replay-regressions/renamed-continuing-nominal.json#": {
-      "frames": "7FuH0lyD uTq6KxFg SlIJc9oe OkHxadwA eLe_UknM 6EfrTu3K JI7Mji3c EPalfsCa hrKYjqlU Dvy8zzu7 7sh2HtQn d0apoTUU WjY_Iy4R c1moVrhh lX6PC507 eYxKQrvq _uoRrbWN 7Is_Iwsl _NxNC1aU Bvtfo3Bh fg6p5Mma 4bKQt9P5 hh0px5ER O7B99oMb y2KAs943 fr0RpUiA WF734lER yb5UaXnI PA0sNvnK 0x94N6Pz yKPYbrZv 2joV8x12 23qxQsbP zkQN6FFi 3_hMvYL7 C7itTz9u",
+      "frames": "7FuH0lyD uTq6KxFg SlIJc9oe OkHxadwA eLe_UknM 6EfrTu3K JI7Mji3c EPalfsCa hrKYjqlU Dvy8zzu7 7sh2HtQn d0apoTUU WjY_Iy4R c1moVrhh lX6PC507 eYxKQrvq _uoRrbWN 7Is_Iwsl _NxNC1aU Bvtfo3Bh fg6p5Mma 4bKQt9P5 hh0px5ER O7B99oMb y2KAs943 fr0RpUiA WF734lER yb5UaXnI PA0sNvnK 0x94N6Pz yKPYbrZv 2joV8x12 23qxQsbP zkQN6FFi 3_hMvYL7 JRo_pyMJ",
       "canopy": "o999Lszb",
       "tiers": [
         "0:0 T3 fallback",
@@ -2583,7 +2583,7 @@
       ]
     },
     "replay-regressions/renamed-head-anchors.json#": {
-      "frames": "ZnpgD87K YF6t6It3 0ZIj_16C zfAP_CHa bW5mjfeM K3R98Q8Z QCMts4Vn vEux7CYg 112dNwmw 7STrtzHZ qYtkE-JP rEtkNDgH 3tQSvgof _wosAD_Z V--qmgIp YOMtbtNf V-c5N-Lp eqZ6BONP UcvFZ0vY zAQgFvU7 f0Metg5O UrCV-cSR u-OSkqGU 7YgPQINb sKdbXZQ6 q24pb4sE cFgnKtJ3 ym0Tr-2Y nMRJdpgX xhNzvUcg",
+      "frames": "ZnpgD87K YF6t6It3 0ZIj_16C zfAP_CHa bW5mjfeM K3R98Q8Z QCMts4Vn vEux7CYg 112dNwmw 7STrtzHZ qYtkE-JP rEtkNDgH 3tQSvgof _wosAD_Z V--qmgIp YOMtbtNf V-c5N-Lp eqZ6BONP UcvFZ0vY zAQgFvU7 f0Metg5O UrCV-cSR u-OSkqGU 7YgPQINb sKdbXZQ6 q24pb4sE cFgnKtJ3 ym0Tr-2Y nMRJdpgX V4RqFZ7k",
       "canopy": "h3_FVFje",
       "tiers": [
         "0:0 T1 node-badges theta.grid",
@@ -2639,7 +2639,7 @@
       ]
     },
     "replay-regressions/reserved-wrapper-fork.json#/cases/1": {
-      "frames": "c1MKrLAI 0d6ADxdz 5vKBli_I 7Rch3gvy _aycu3YL 0O9Qjv_j WWZx0ecx 4jP3Hqzb _xuJz6o2 gFd8OvyJ 4OtAbf-B 9YANx-sb 4DP9XFNQ zEg9ToEV Zbnpz59u UCGT-13d uIrHcVN- XfFFTqrX ZVF4fPxw LGGeK_3f Jv8gI1on DAtqqdHs LNXp48e2 XuApO6zc RHDkZkV3 iBJZDG7R",
+      "frames": "c1MKrLAI 0d6ADxdz 5vKBli_I 7Rch3gvy _aycu3YL 0O9Qjv_j WWZx0ecx 4jP3Hqzb _xuJz6o2 gFd8OvyJ 4OtAbf-B 9YANx-sb 4DP9XFNQ zEg9ToEV Zbnpz59u UCGT-13d uIrHcVN- XfFFTqrX ZVF4fPxw LGGeK_3f Jv8gI1on DAtqqdHs LNXp48e2 XuApO6zc RHDkZkV3 HNfxJndG",
       "canopy": "mp4Y167L",
       "tiers": [
         "0:0 T2 directed-path tier2.feature-dependency feature.dependency",
@@ -2687,7 +2687,7 @@
       ]
     },
     "replay-regressions/retained-parent-attachment.json#": {
-      "frames": "fBtI_XKw IB5DNP6g 9c_CN6wG XCQNn4TM T4g_BHTR 4YWhDhHV F4xvbWnf 7pMrm2xt gKFwJn-v 7kxmQGmi dPvO_D45 uoZBeWar yljwerAm MXbrpFC5 F-atLXZn OSegCVET GJeRkSLY cF9tBL3k C7EYJknI lK6Hq_lu w6bxQR51 88GoG8td vHi1FjHt r9_i565o -E2U-oi5 uaC05LX1 z9YTx7i_ ZZnSr4s1 wIjf5e6W g4UjiFzI Ww-LQKlV _VWa-jcK QtXKBN38 5Axsrkxl zfvWd66z zT37TkpH D_0dc-VV WPoDWeXn",
+      "frames": "fBtI_XKw IB5DNP6g 9c_CN6wG XCQNn4TM T4g_BHTR 4YWhDhHV F4xvbWnf 7pMrm2xt gKFwJn-v 7kxmQGmi dPvO_D45 uoZBeWar yljwerAm MXbrpFC5 F-atLXZn OSegCVET GJeRkSLY cF9tBL3k C7EYJknI lK6Hq_lu w6bxQR51 88GoG8td vHi1FjHt r9_i565o -E2U-oi5 uaC05LX1 z9YTx7i_ ZZnSr4s1 wIjf5e6W g4UjiFzI Ww-LQKlV _VWa-jcK QtXKBN38 5Axsrkxl zfvWd66z zT37TkpH D_0dc-VV Mze_Muad",
       "canopy": "3S0lJIG5",
       "tiers": [
         "0:0 T2 node-badges theta.grid theta-grid",
@@ -2743,7 +2743,7 @@
       ]
     },
     "replay-regressions/review-final-framing.json#/cases/0": {
-      "frames": "tiv1gRCc AOVpeStK tZHEKxaq oGvtchVk 6cHBDSZO sNRB5zcQ ARc9QV7r Oxk1gCxG SIb7pGiI NdAKvC05 abA4yWuq uStwcTvP -tTp1Hfy 9hL-eYqy YfAf59vi daO2jXio oyeQ8DGZ jOWWf19K hLJqoOVM CqvJPUdY 2kHtJacK 2LoJBsCg 18Z9IgQ7 8J2uiBTN GFo-AAaY RqxYilpx lAKLqz91 irsw59el SfAHg8lu RJpyfRIl Jp4y8Tfr _vvCjoh8 QL5vn8o1 IcHpjjpT xVQwH8tF -erTtsEf 4Mdh63CA z69W-pmt fFz0nSsm",
+      "frames": "tiv1gRCc AOVpeStK tZHEKxaq oGvtchVk 6cHBDSZO sNRB5zcQ ARc9QV7r Oxk1gCxG SIb7pGiI NdAKvC05 abA4yWuq uStwcTvP -tTp1Hfy 9hL-eYqy YfAf59vi daO2jXio oyeQ8DGZ jOWWf19K hLJqoOVM CqvJPUdY 2kHtJacK 2LoJBsCg 18Z9IgQ7 8J2uiBTN GFo-AAaY RqxYilpx lAKLqz91 irsw59el SfAHg8lu RJpyfRIl Jp4y8Tfr _vvCjoh8 QL5vn8o1 IcHpjjpT xVQwH8tF -erTtsEf 4Mdh63CA z69W-pmt nEJSB9NK",
       "canopy": "2SAowdEf",
       "tiers": [
         "0:0 T3 fallback",
@@ -2758,7 +2758,7 @@
       ]
     },
     "replay-regressions/review-final-framing.json#/cases/1": {
-      "frames": "pDWZuywc 3vb3SMIY mvQSxDqt z2nq9gFk k21reijE wTFzJzmX so_HkJzg jYTZjewD xtj2B56Q XM-rHNKJ foOGXCaV RAOM_D9c 9adfOC_b o75mJseS _pOc2W9O ykHxJDBY z30GRToN 5o7gz0ej mtoA04SH wqyaAhgQ VOCiXfEN bgNswYcG 3pfmxz2y jIDWXaPR B2XBkFes aHgBqNyT 60rTOqDi ESiSs7gv 1v5BlSXZ KwpxMVhl WqNPqzp_ -ELX-XG0 osKJxoNW F61-sLMS 5ZFhjJ4a c8-xlMYt 1iXi3rlN ep0FANph hjeJyW1a j1xsca9p cUHPo29G",
+      "frames": "pDWZuywc 3vb3SMIY mvQSxDqt z2nq9gFk k21reijE wTFzJzmX so_HkJzg jYTZjewD xtj2B56Q XM-rHNKJ foOGXCaV RAOM_D9c 9adfOC_b o75mJseS _pOc2W9O ykHxJDBY z30GRToN 5o7gz0ej mtoA04SH wqyaAhgQ VOCiXfEN bgNswYcG 3pfmxz2y jIDWXaPR B2XBkFes aHgBqNyT 60rTOqDi ESiSs7gv 1v5BlSXZ KwpxMVhl WqNPqzp_ -ELX-XG0 osKJxoNW F61-sLMS 5ZFhjJ4a c8-xlMYt 1iXi3rlN ep0FANph hjeJyW1a j1xsca9p AdUAqSOb",
       "canopy": "wB13-Qk9",
       "tiers": [
         "0:0 T3 fallback",
@@ -2906,7 +2906,7 @@
       ]
     },
     "replay-regressions/reviewed-construction.json#/cases/0": {
-      "frames": "MT5C1Bsf Ifnn4LlK Cyj4gCIR ZazJHtBq Dha3BMVJ YhFNqdCT nyiptEm4 FMy-Fr9u zA_SwPMZ IlSHzjbt -ZJGvYXk zrVA3TW4 01eXD45- eLR5VEmx c_iWMjK7 ZilR4GB3 3HliZHCh fTDoDgxZ SelNC78Y -jj1-mO1 ZwdBy4jO QwS5Y4-M BO2u2A8k NJ5iT9uI f8OTrwcs TKRdcbsF N3RkPLHC lrIJdneW VbgVFxG5 TZ-OQe8e KguZha3V -Yz94ykS yM_bZ5ZY v_gAkQWi JArUyMKF eMrHRqXv xPUNV2dq N1DF-H60 y4M5JZU2 v7V6xenA 8LoyRolM niRNjoU- A6T2Q3Qv aj30MfdO iMndtxrt",
+      "frames": "MT5C1Bsf Ifnn4LlK Cyj4gCIR ZazJHtBq Dha3BMVJ YhFNqdCT nyiptEm4 FMy-Fr9u zA_SwPMZ IlSHzjbt -ZJGvYXk zrVA3TW4 01eXD45- eLR5VEmx c_iWMjK7 ZilR4GB3 3HliZHCh fTDoDgxZ SelNC78Y -jj1-mO1 ZwdBy4jO QwS5Y4-M BO2u2A8k NJ5iT9uI f8OTrwcs TKRdcbsF N3RkPLHC lrIJdneW VbgVFxG5 TZ-OQe8e KguZha3V -Yz94ykS yM_bZ5ZY v_gAkQWi JArUyMKF eMrHRqXv xPUNV2dq N1DF-H60 y4M5JZU2 v7V6xenA 8LoyRolM niRNjoU- A6T2Q3Qv aj30MfdO BlxgiwGy",
       "canopy": "fbEFcwkm",
       "tiers": [
         "10:0 T2 directed-path tier2.feature-dependency feature.dependency",
@@ -2923,7 +2923,7 @@
       ]
     },
     "replay-regressions/reviewed-construction.json#/cases/1": {
-      "frames": "HJrhjuYi YDD5iso7 JhOzcvOB viwP99zl 7NvhIyRW rH5-aCpo CJqmusMT G7Hhk0QF OWDQ-Dss W2XTU6Cr ErWPOr21 TH3n_Ksu Qpy1GHCj iJIJJWBl fuSDc2D2 afOE00OW 0ZaDidgt PwaOBBSm mZ7Cg9lh UG0SldAp aa1O4cT0 p-8xCjZ0 8oPl9eSg Ym5fZlQN EeONxgDI tm6vzacn khgUE4Ye TUbAoyRB FdblhTO5 -6hfCGbe X9bMLYjV lM4-VDQ7 ryt4QO6x p6DirpNE rrOyK7Ez",
+      "frames": "HJrhjuYi YDD5iso7 JhOzcvOB viwP99zl 7NvhIyRW rH5-aCpo CJqmusMT G7Hhk0QF OWDQ-Dss W2XTU6Cr ErWPOr21 TH3n_Ksu Qpy1GHCj iJIJJWBl fuSDc2D2 afOE00OW 0ZaDidgt PwaOBBSm mZ7Cg9lh UG0SldAp aa1O4cT0 p-8xCjZ0 8oPl9eSg Ym5fZlQN EeONxgDI tm6vzacn khgUE4Ye TUbAoyRB FdblhTO5 -6hfCGbe X9bMLYjV lM4-VDQ7 ryt4QO6x p6DirpNE 0XJBT_3P",
       "canopy": "yHipyNcs",
       "tiers": [
         "0:0 T1 node-badges theta.grid",
@@ -2962,7 +2962,7 @@
       ]
     },
     "replay-regressions/reviewed-construction.json#/cases/3": {
-      "frames": "pjDDlnVY XtCwizjQ G_GjfDGN 9N60gyJv XS-ScrIn uffVO-fT 5RdyPav- WcSEihKA BHuf8JtK Rh_q9dXD VcRsoDls H41t-at1 qhbN_vzy ByxBM7Ow j1vXh1tP r71oBOiH Y6rK3R_n TDc2_vmF 90FHUTDe 4tE1hYCb wuVZQ8CZ 67az9FXi 9W5iLlyB wpf-imJU",
+      "frames": "pjDDlnVY XtCwizjQ G_GjfDGN 9N60gyJv XS-ScrIn uffVO-fT 5RdyPav- WcSEihKA BHuf8JtK Rh_q9dXD VcRsoDls H41t-at1 qhbN_vzy ByxBM7Ow j1vXh1tP r71oBOiH Y6rK3R_n TDc2_vmF 90FHUTDe 4tE1hYCb wuVZQ8CZ 67az9FXi 9W5iLlyB YXhdyQIK",
       "canopy": "g8YtbP2f",
       "tiers": [
         "2:0 T2 node-badges theta.grid theta-grid",
@@ -3275,7 +3275,7 @@
       ]
     },
     "replay-regressions/unchanged-witness-container.json#": {
-      "frames": "d3Uf54aA 0H40TDUQ 7ZpbxGaV 8Sx5b51n Pa44vpoB fOCcqWYj Letr1Njr pPguT7ph KAv1w8kM ybkhIMe8 1KD3M4la qadKK5ei J71uafwu 4AADih0X KNy4-x2_ igOBjvi4 ijEroYw9 AWfH7UHV m8E0VJaq 10UCMtiP QlZUAwmj jcLXrk3P 8xhejkLV zzjnkZ86 q31ZHbNj _T9ifD5T HaodPpDu 24ScEA-Y T5O4R8uF rHyU5i3E R4aTzlOs",
+      "frames": "d3Uf54aA 0H40TDUQ 7ZpbxGaV 8Sx5b51n Pa44vpoB fOCcqWYj Letr1Njr pPguT7ph KAv1w8kM ybkhIMe8 1KD3M4la qadKK5ei J71uafwu 4AADih0X KNy4-x2_ igOBjvi4 ijEroYw9 AWfH7UHV m8E0VJaq 10UCMtiP QlZUAwmj jcLXrk3P 8xhejkLV zzjnkZ86 q31ZHbNj _T9ifD5T HaodPpDu 24ScEA-Y T5O4R8uF rHyU5i3E Y8XS8fr2",
       "canopy": "-OHt4vOe",
       "tiers": [
         "1:0 T2 node-badges theta.grid theta-grid",
@@ -3320,7 +3320,7 @@
       ]
     },
     "replay-regressions/unnamed-movement-roles.json#/cases/1": {
-      "frames": "129cq6R4 ImXJkxmT -z4cTtKr SXgSXl8y UNllLLMG ICbNxI2s -Bw4goFy dNQ98oqF T1QdXqe7 _FQbilxu 6E0bzGpi EwaWmu7Z m_gecgP_ yB9wOz-D rHgcw4_Z wl0-gTL4 7zr5DXv2 _tR4xXPr ATQfDwJR qn3D_fs8 estB5ayt SIKGhQnM JXHGb5HQ E5StYcdL SyXkS_e5 ckm2Kwrb n9tQ8i3r AGX9jk_5 WcbFH1ze 4YxQGP5y dyEdT0lE zuMDuEqs GaDQEgzD PbxacEf5 ISZyxTWL C-84Sny3 o1vbi0En NRcJY0Ww kBRkUb99 H4a0K1dO OdW0pcVP I5A8wjhM -_-3Smi_ vsOOahmu mWR_zpHx o3jOw5Is xUjyjBF0",
+      "frames": "129cq6R4 ImXJkxmT -z4cTtKr SXgSXl8y UNllLLMG ICbNxI2s -Bw4goFy dNQ98oqF T1QdXqe7 _FQbilxu 6E0bzGpi EwaWmu7Z m_gecgP_ yB9wOz-D rHgcw4_Z wl0-gTL4 7zr5DXv2 _tR4xXPr ATQfDwJR qn3D_fs8 estB5ayt SIKGhQnM JXHGb5HQ E5StYcdL SyXkS_e5 ckm2Kwrb n9tQ8i3r AGX9jk_5 WcbFH1ze 4YxQGP5y dyEdT0lE zuMDuEqs GaDQEgzD PbxacEf5 ISZyxTWL C-84Sny3 o1vbi0En NRcJY0Ww kBRkUb99 H4a0K1dO OdW0pcVP I5A8wjhM -_-3Smi_ vsOOahmu mWR_zpHx o3jOw5Is eXPtW-ux",
       "canopy": "Suz-R_fh",
       "tiers": [
         "1:0 T2 coindex identity.occurrences identity.occurrences",
@@ -3468,7 +3468,7 @@
       ]
     },
     "replay-regressions/unrecognized-movement.json#/cases/3": {
-      "frames": "Ly7f4r71 I-iqtKEZ lCipsEiX R0CO5mtW NvwchntZ tFSCJEGc yLVj9M0X dKC8Zhyf NyCZh1dv fCvlTkTG NywtN-zl uScQIlm_ Rp1oeCd8 U7pXff8Y TN4KMcsp RHXBEamA PF2YMLv7 mb7UYJMH uZxJ0PMI -kmP90Us ZdtkxPFm m6XEHjtq VpqFsgPA p56LQATi A3WeSLhK 90xMzALk NmxdpGuY ZUT7-jiG WI987vPw o4ahnIpR",
+      "frames": "Ly7f4r71 I-iqtKEZ lCipsEiX R0CO5mtW NvwchntZ tFSCJEGc yLVj9M0X dKC8Zhyf NyCZh1dv fCvlTkTG NywtN-zl uScQIlm_ Rp1oeCd8 U7pXff8Y TN4KMcsp RHXBEamA PF2YMLv7 mb7UYJMH uZxJ0PMI -kmP90Us ZdtkxPFm m6XEHjtq VpqFsgPA p56LQATi A3WeSLhK 90xMzALk NmxdpGuY ZUT7-jiG WI987vPw 19WlQ283",
       "canopy": "L3KXWG7A",
       "tiers": [
         "0:0 T1 node-badges theta.grid",
@@ -3493,7 +3493,7 @@
       ]
     },
     "replay-regressions/unrecognized-movement.json#/cases/4": {
-      "frames": "wtldBFQv iFSI57JY 0EVFUT4O 2js3mYRa xprTiA6t 8ThSrPzM 7hSkARaK SwUDtDqJ vc93RRer uLj08L10 ap-JVZJ- opmR6TMi FmYAnFpM t4Rz5CDh i1H8Eh3w jsI3GIzD ohc8OMEP tK76MlBk jxhnxUQE Q4SnyMgq y-yRIzpE dMiNvOUM -zOd-ov6 djtnUN8L t3O-sx4O zMRWR4jc 0_O_Hzpj jwatqRl5 nkWn3JGe 6FE7Z9SN r-q_kfae _pOuARyG ndblwdEa QegN3wgi y__mNHAm sWIOsC2J 8fr5cRb_ 62WTe8NZ dot4jqGo LlRhRM6f 0g14klQj mmUyn3NW pBI4V4sL 4cABw9Rn Wud3rzOF u9vjrdLp hn9UnMMn 2EgSBSvR Ig5S5v1C ltEem0s3 GOSqIY_Z",
+      "frames": "wtldBFQv iFSI57JY 0EVFUT4O 2js3mYRa xprTiA6t 8ThSrPzM 7hSkARaK SwUDtDqJ vc93RRer uLj08L10 ap-JVZJ- opmR6TMi FmYAnFpM t4Rz5CDh i1H8Eh3w jsI3GIzD ohc8OMEP tK76MlBk jxhnxUQE Q4SnyMgq y-yRIzpE dMiNvOUM -zOd-ov6 djtnUN8L t3O-sx4O zMRWR4jc 0_O_Hzpj jwatqRl5 nkWn3JGe 6FE7Z9SN r-q_kfae _pOuARyG ndblwdEa QegN3wgi y__mNHAm sWIOsC2J 8fr5cRb_ 62WTe8NZ dot4jqGo LlRhRM6f 0g14klQj mmUyn3NW pBI4V4sL 4cABw9Rn Wud3rzOF u9vjrdLp hn9UnMMn 2EgSBSvR Ig5S5v1C ltEem0s3 C7Q7761X",
       "canopy": "RxdzTfq8",
       "tiers": [
         "1:0 T2 node-badges theta.grid theta-grid",
@@ -3530,7 +3530,7 @@
       ]
     },
     "replay-regressions/unrecognized-movement.json#/cases/5": {
-      "frames": "pvZBDZVh nFCuXTgO X0jkBmbS _k_rL5Ia Gc0BbROs 9R0MRYZm G2QQQOou C0RfDQ4i hU1j4RMm WE3ErYcI MXJ1oHzR 4YvlCW59 l5xnKb12 4jktJ_xD 0EHQzyHv rXPy-t55 dy6e6BgQ K20wySmM 30xROijX PtgYfTxB 230o4fXF oX3w4p9v g1ce1qOH qJ6qB5P7 SDOLxNyS 9pqbV314 JsWQIcqN 4CLSmP35 apLoL__- 5_gzq_c9 gM3k2xHW",
+      "frames": "pvZBDZVh nFCuXTgO X0jkBmbS _k_rL5Ia Gc0BbROs 9R0MRYZm G2QQQOou C0RfDQ4i hU1j4RMm WE3ErYcI MXJ1oHzR 4YvlCW59 l5xnKb12 4jktJ_xD 0EHQzyHv rXPy-t55 dy6e6BgQ K20wySmM 30xROijX PtgYfTxB 230o4fXF oX3w4p9v g1ce1qOH qJ6qB5P7 SDOLxNyS 9pqbV314 JsWQIcqN 4CLSmP35 apLoL__- 5_gzq_c9 f5KuVjo0",
       "canopy": "-fO06sFo",
       "tiers": [
         "0:0 T3 fallback",
@@ -3547,7 +3547,7 @@
       ]
     },
     "replay-regressions/unrecognized-movement.json#/cases/6": {
-      "frames": "FMZHBg7n Dr6ORzyH Pvw34F3B mrxE27q8 l4Nn32Jz ONB_by_W wDWD4Nq1 NnG0Hd46 ilxUQBye CewytORR Xo-oZ9XN sqcTNbBT yG00nX-a osH82yml xu9022vP O6axMiWZ K_laGyl9 ktOJX-Fp CQ78ZlgC cAJR5Y2v g9YlCgJT XFOhGM21 HQXx0n4s SwtIyaZK 0RczuL4i 63GpN62D rDfJGJt2 BqCWOxkS KYwvkhnh pBg9AzVO DQU-b8t3 3N9YrC3y 8aw7kBa9",
+      "frames": "FMZHBg7n Dr6ORzyH Pvw34F3B mrxE27q8 l4Nn32Jz ONB_by_W wDWD4Nq1 NnG0Hd46 ilxUQBye CewytORR Xo-oZ9XN sqcTNbBT yG00nX-a osH82yml xu9022vP O6axMiWZ K_laGyl9 ktOJX-Fp CQ78ZlgC cAJR5Y2v g9YlCgJT XFOhGM21 HQXx0n4s SwtIyaZK 0RczuL4i 63GpN62D rDfJGJt2 BqCWOxkS KYwvkhnh pBg9AzVO DQU-b8t3 3N9YrC3y B7wo34xz",
       "canopy": "BIFvu3ZI",
       "tiers": [
         "1:0 T3 fallback",
@@ -3604,7 +3604,7 @@
       ]
     },
     "replay-regressions/unrendered-head-movement.json#": {
-      "frames": "lyF89Lir ExXaFnZO EBALT5K- -4icxfDM nSmV38m4 nP5nJLcZ Mtl9_2UJ Mv-dwEBZ LBBcHA-u -AS_lCNe oAa4eAqV OVEcTvcy mqlVif6X 1HsxsqHX yJaYlX4T fbDyubrT XGrKKZgU R66yDwUZ 2uDwYYbF 529h0U6v R3tBoZOS n9Xkdg16 h8TglQyX mwi6NBjf rRaA3mDp gHLTiHFA etpAbBp1 ML2BzzsO djPWBwpo SuXLwHJ2 GzEVj8li tnfQ7jS4 G3aKu92k CEcysQ4H TMBqtWG9 LwRa7-19 MW9zU8eo 8Yz-odYN a2GQzaU6 AYfNKSi5 sDv7S2Jy",
+      "frames": "lyF89Lir ExXaFnZO EBALT5K- -4icxfDM nSmV38m4 nP5nJLcZ Mtl9_2UJ Mv-dwEBZ LBBcHA-u -AS_lCNe oAa4eAqV OVEcTvcy mqlVif6X 1HsxsqHX yJaYlX4T fbDyubrT XGrKKZgU R66yDwUZ 2uDwYYbF 529h0U6v R3tBoZOS n9Xkdg16 h8TglQyX mwi6NBjf rRaA3mDp gHLTiHFA etpAbBp1 ML2BzzsO djPWBwpo SuXLwHJ2 GzEVj8li tnfQ7jS4 G3aKu92k CEcysQ4H TMBqtWG9 LwRa7-19 MW9zU8eo 8Yz-odYN a2GQzaU6 AYfNKSi5 lfcFL8HH",
       "canopy": "acbj1Tj4",
       "tiers": [
         "0:0 T3 fallback",
@@ -3631,7 +3631,7 @@
       ]
     },
     "replay-regressions/visual-human-catalog.json#/cases/0/analyses/0": {
-      "frames": "JG3FqdGO 4N0M1uH_ S-YuQppz NR3-J5bL ZMmS1BEE Q5qxCr5D 6Nzmtb3v iQP-suWI GgqcEaNo V5cGpWB- 80xsCwDd 6VpOVjiG 3d34feZc X8oLXvKL q8I1JjFj 9XmN-AFk oJ9Z_4MF ghdBd3cu 4mD2WpHP ogN8kd9C Vq9UQfFx 45WKFgSt jeMtF1Vi vMieSlcl QkNW9mnn WD2fxhoK hCB5plfV DKviLEsA RBktU5ni bmHBshrB O1KM0Rgo D6spmcFH G3ur9_a5 1yAhXrhq MNw4Hyv3 cOI29a-r p8QQkcDt 4kqbk-uv ia4N9IZr",
+      "frames": "JG3FqdGO 4N0M1uH_ S-YuQppz NR3-J5bL ZMmS1BEE Q5qxCr5D 6Nzmtb3v iQP-suWI GgqcEaNo V5cGpWB- 80xsCwDd 6VpOVjiG 3d34feZc X8oLXvKL q8I1JjFj 9XmN-AFk oJ9Z_4MF ghdBd3cu 4mD2WpHP ogN8kd9C Vq9UQfFx 45WKFgSt jeMtF1Vi vMieSlcl QkNW9mnn WD2fxhoK hCB5plfV DKviLEsA RBktU5ni bmHBshrB O1KM0Rgo D6spmcFH G3ur9_a5 1yAhXrhq MNw4Hyv3 cOI29a-r p8QQkcDt 4kqbk-uv 5O8b_SfF",
       "canopy": "y9dCzEHO",
       "tiers": [
         "1:0 T2 node-badges theta.grid theta-grid",
@@ -3657,7 +3657,7 @@
       ]
     },
     "replay-regressions/visual-human-catalog.json#/cases/1/analyses/0": {
-      "frames": "KSpYfaT3 JVlDkc6C hPZ0Lrra pZfYKkcX xQZHYR6V Ja32ndjI cj-E7dTz L29PfxVL gJDClzLd vBHGNMNj ll83RWZk Y7dZQN59 40l8OECE A-yI4Ppj 5OxE1nUO 4P1qrmMT oLVPBi7S cc5Rksw2 0plHKCqF Hr59nNT1 30XiFf27 p6rGI6PA VyI3n-P0 TZFmI254 sq9WtIkc 83YyiqyE A6bM7HvP F7jMl6yq HSUzBh4F",
+      "frames": "KSpYfaT3 JVlDkc6C hPZ0Lrra pZfYKkcX xQZHYR6V Ja32ndjI cj-E7dTz L29PfxVL gJDClzLd vBHGNMNj ll83RWZk Y7dZQN59 40l8OECE A-yI4Ppj 5OxE1nUO 4P1qrmMT oLVPBi7S cc5Rksw2 0plHKCqF Hr59nNT1 30XiFf27 p6rGI6PA VyI3n-P0 TZFmI254 sq9WtIkc 83YyiqyE A6bM7HvP F7jMl6yq 173G6n87",
       "canopy": "eXrN8Qve",
       "tiers": [
         "0:0 T1 node-badges theta.grid",
@@ -3685,7 +3685,7 @@
       ]
     },
     "replay-regressions/visual-human-catalog.json#/cases/2/analyses/0": {
-      "frames": "4wWByHuU gydEwf3_ 4TUhbdQZ bx3WGRuO HgNKy5y1 y6bIYz74 spI2rE_J yR-xWKCc cmbyY8FA QkULmnQa 01svbCXL lHGQLq6u MkPVhaiW Uf6UIHdl jvXYhikA bcTZdWzp g1UTGigg Rd5U263p oCOxwD3E eCBuoFpp tG2JUZ4w Mo6wDCYE vr2SXwYv QNW3lO-G boMdkrex H4nj_ypL c2eCB4WC sJ4PVZrY CgdTafja NsCJHvcu _wE0Ubi2 FdMvq7Y4 PpuW6BsM Ed-okkI4 VId7v1yy yFnknUnC syXrfrHf dze2p4vk XdTmhcZV F7a4qUcW _sntsLy2 hg6sI3fm vv-njlbw O7x4ndH1 SMphZ_i2 qz3tYERH FZNOpSK8 1IqpyBbD u9MNwJHy jTzxeHCx OryImTuR ur2KL6E1 8YLIhG_P GUDY63ja iFzeCoHg qS15YaTD",
+      "frames": "4wWByHuU gydEwf3_ 4TUhbdQZ bx3WGRuO HgNKy5y1 y6bIYz74 spI2rE_J yR-xWKCc cmbyY8FA QkULmnQa 01svbCXL lHGQLq6u MkPVhaiW Uf6UIHdl jvXYhikA bcTZdWzp g1UTGigg Rd5U263p oCOxwD3E eCBuoFpp tG2JUZ4w Mo6wDCYE vr2SXwYv QNW3lO-G boMdkrex H4nj_ypL c2eCB4WC sJ4PVZrY CgdTafja NsCJHvcu _wE0Ubi2 FdMvq7Y4 PpuW6BsM Ed-okkI4 VId7v1yy yFnknUnC syXrfrHf dze2p4vk XdTmhcZV F7a4qUcW _sntsLy2 hg6sI3fm vv-njlbw O7x4ndH1 SMphZ_i2 qz3tYERH FZNOpSK8 1IqpyBbD u9MNwJHy jTzxeHCx OryImTuR ur2KL6E1 8YLIhG_P GUDY63ja iFzeCoHg he4mxKgu",
       "canopy": "v8ZO-w3V",
       "tiers": [
         "0:0 T2 node-badges theta.grid theta-grid",
@@ -3725,7 +3725,7 @@
       ]
     },
     "replay-regressions/visual-human-catalog.json#/cases/3/analyses/0": {
-      "frames": "OVxFUm_9 z--vXnHP sDG5XtTn jBe15Szb V---RPBr -r411S__ WHIkrYnJ _9CIBeBZ Q30Mpna6 gB6vB_ed yja7iKcG dLUGOLSQ -5Qcog8k qmicpzO5 Q47xpFKQ ghKrMtPV hyPS4axg Ljnmt3ML MFw1Hp7T PlN8cjqG 1BDebWPw BvMzkPBw j7TxXdM6 fcCo9q_Q ZtlLNq85 682WoNbZ 1LttBpIh LYVJut7C _nvHSx9c f_zYdHo2 pUlwgp8I vF4EHiMK ZDf0nmZd lb2bM0Pz J57SLMzM 5K4CN-77 Ohxxc0KD tGwz0pb- ev4ZS4gK w_NVk4qO VS6v48Hn ooaxidgd 74iwynMX JnIlykE1 d46wW1zY oiy9lBY1 CcAcP3AU tt8SfodT Jtg1cYOT iYwEnaXR nccznOPP 73AdFHBK XZW-iNp8 C3pAHvoP Z14Nq6oW iRCh_Grf PSVlWME- 3Ee3WvAn F494OLPb",
+      "frames": "OVxFUm_9 z--vXnHP sDG5XtTn jBe15Szb V---RPBr -r411S__ WHIkrYnJ _9CIBeBZ Q30Mpna6 gB6vB_ed yja7iKcG dLUGOLSQ -5Qcog8k qmicpzO5 Q47xpFKQ ghKrMtPV hyPS4axg Ljnmt3ML MFw1Hp7T PlN8cjqG 1BDebWPw BvMzkPBw j7TxXdM6 fcCo9q_Q ZtlLNq85 682WoNbZ 1LttBpIh LYVJut7C _nvHSx9c f_zYdHo2 pUlwgp8I vF4EHiMK ZDf0nmZd lb2bM0Pz J57SLMzM 5K4CN-77 Ohxxc0KD tGwz0pb- ev4ZS4gK w_NVk4qO VS6v48Hn ooaxidgd 74iwynMX JnIlykE1 d46wW1zY oiy9lBY1 CcAcP3AU tt8SfodT Jtg1cYOT iYwEnaXR nccznOPP 73AdFHBK XZW-iNp8 C3pAHvoP Z14Nq6oW iRCh_Grf PSVlWME- 3Ee3WvAn FStPvkjE",
       "canopy": "dWWra1dw",
       "tiers": [
         "0:0 T3 fallback",
@@ -3764,7 +3764,7 @@
       ]
     },
     "replay-regressions/visual-human-catalog.json#/cases/4/analyses/0": {
-      "frames": "26ow1vrM E3iKI3gu 5bWglUsR f522ZZpb qF3Pb0rl aPAukjbv zboJWM5j Q9GKvtj4 FrG6BXSg uKCbQnUL gANcH775 fuc7nW52 1rhBUwZc pC_bpwsr UofExJac _HsT-Kxk jbigtcxH NekxsUaJ f22notsZ P14B5YCn m6rHsdK5 KsLa8lUM eQuiThKP 7PSBoofU m63D1VLT mWVI83lG jKQbBDRN 47Zp-mxq J3q4IaNK 18Po5J4- Z8w3u7-r Jdrg1PU7 tm64AnLa 6aETYAnn",
+      "frames": "26ow1vrM E3iKI3gu 5bWglUsR f522ZZpb qF3Pb0rl aPAukjbv zboJWM5j Q9GKvtj4 FrG6BXSg uKCbQnUL gANcH775 fuc7nW52 1rhBUwZc pC_bpwsr UofExJac _HsT-Kxk jbigtcxH NekxsUaJ f22notsZ P14B5YCn m6rHsdK5 KsLa8lUM eQuiThKP 7PSBoofU m63D1VLT mWVI83lG jKQbBDRN 47Zp-mxq J3q4IaNK 18Po5J4- Z8w3u7-r Jdrg1PU7 tm64AnLa 9RsFZLeN",
       "canopy": "bX2igtQK",
       "tiers": [
         "0:0 T2 node-badges theta.grid theta-grid",
@@ -3885,7 +3885,7 @@
       ]
     },
     "replay-regressions/workspace-arabic-continuity.json#/cases/0": {
-      "frames": "99VhXgDq fZB-ydFc xmD4wkVu pnKcx1ko CBv-NDsS szBPVkkP 1WDpNtpX Rh8zRQkd O0mbE5Q- E5BCccUO pEzVID1h hWgb3a49 Ob_28J_l 25HZMXtW TtMsUbFY 6r5qClWw 0jhE079d TKEXSUfK -VbAcT0l jJI8FnFe ciQOrmmW GAPBHSc3 gdJiAA5F peEsJEFa eBUpPyD4 iqFkBoWG jvPUh4k2 xUYXVppm ESkEPuCl qVz6aqBv liLQ5DYy xhoh3VQv 8ppIoSoW _9wkirHK JH5j_48A Kwt-eE9B gRoCcsHi 7wJ6xMTT SMuLB5ED",
+      "frames": "99VhXgDq fZB-ydFc xmD4wkVu pnKcx1ko CBv-NDsS szBPVkkP 1WDpNtpX Rh8zRQkd O0mbE5Q- E5BCccUO pEzVID1h hWgb3a49 Ob_28J_l 25HZMXtW TtMsUbFY 6r5qClWw 0jhE079d TKEXSUfK -VbAcT0l jJI8FnFe ciQOrmmW GAPBHSc3 gdJiAA5F peEsJEFa eBUpPyD4 iqFkBoWG jvPUh4k2 xUYXVppm ESkEPuCl qVz6aqBv liLQ5DYy xhoh3VQv 8ppIoSoW _9wkirHK JH5j_48A Kwt-eE9B gRoCcsHi 7wJ6xMTT fYdMYxU8",
       "canopy": "Z-IApENh",
       "tiers": [
         "0:0 T1 node-badges theta.grid",
@@ -3923,7 +3923,7 @@
       ]
     },
     "replay-regressions/workspace-arabic-continuity.json#/cases/2": {
-      "frames": "99VhXgDq fZB-ydFc xmD4wkVu pnKcx1ko CBv-NDsS szBPVkkP 1WDpNtpX Rh8zRQkd O0mbE5Q- E5BCccUO pEzVID1h shgkqqg7 BO3TpgiU u50FjomR fee5NUrv wlrgSAHM xcu0wRtz nOS5pj7f 7677FdK9 bH_anidJ 96fgdKU3 O627eXXn rP1N9mbY WxvbuBjO 5s0z3enN 3c44AIOV G-WNYe3T QVnbzdl- rX6cFywl 4-0-mJ2o bQQW9Cwu OEDiOnGT -HZZklIy oo6J0QjK kqiFHopy g3bj5wLS rULWsNa3 SmZ7BBUM iCSvden2",
+      "frames": "99VhXgDq fZB-ydFc xmD4wkVu pnKcx1ko CBv-NDsS szBPVkkP 1WDpNtpX Rh8zRQkd O0mbE5Q- E5BCccUO pEzVID1h shgkqqg7 BO3TpgiU u50FjomR fee5NUrv wlrgSAHM xcu0wRtz nOS5pj7f 7677FdK9 bH_anidJ 96fgdKU3 O627eXXn rP1N9mbY WxvbuBjO 5s0z3enN 3c44AIOV G-WNYe3T QVnbzdl- rX6cFywl 4-0-mJ2o bQQW9Cwu OEDiOnGT -HZZklIy oo6J0QjK kqiFHopy g3bj5wLS rULWsNa3 SmZ7BBUM 6kQJx22x",
       "canopy": "L4FnJbWo",
       "tiers": [
         "0:0 T1 node-badges theta.grid",
@@ -4105,7 +4105,7 @@
       ]
     },
     "replay-regressions/workspace-component-lifetime.json#/cases/0": {
-      "frames": "LGZGO_Zb EdE0MDCa YbeKQdiO dPw0A6Qb SiRwzh_Y q1qeBnVy VvqjHh52 pySJuoVQ UZywa7AB qDEq0Xq- Ty7CKR9o JC16PVto PAEXbFMJ hIOrE-IY XmkwjwFR Y2mGTxh5 WnESwkIT 8jl_Wl-U QjRd5uo3 PFoBGHm_ flXDK15H 0mJWR_9d tKqj4gUf ORvlZCVC CGaHktsC pegX31mo Ny9AqK5m S7AweurC WoukePU_ jQKzH1Gj azVZlepg x_9bSgb7 KD8dEoks Si1bGO44 OxATEvgY CCV4HXb3 cysJn1br h5GQ9X5v FwUADQ6J zLky9K-p UdR8jFGS qzJoPwbr Ymx9M517 ESfwao1j MkBi6fUG BJwVBAPI sE18su7k zJYXTcXD pvV93_ur eMR6V2T5 OyUXZK0C ve23CFQ0",
+      "frames": "LGZGO_Zb EdE0MDCa YbeKQdiO dPw0A6Qb SiRwzh_Y q1qeBnVy VvqjHh52 pySJuoVQ UZywa7AB qDEq0Xq- Ty7CKR9o JC16PVto PAEXbFMJ hIOrE-IY XmkwjwFR Y2mGTxh5 WnESwkIT 8jl_Wl-U QjRd5uo3 PFoBGHm_ flXDK15H 0mJWR_9d tKqj4gUf ORvlZCVC CGaHktsC pegX31mo Ny9AqK5m S7AweurC WoukePU_ jQKzH1Gj azVZlepg x_9bSgb7 KD8dEoks Si1bGO44 OxATEvgY CCV4HXb3 cysJn1br h5GQ9X5v FwUADQ6J zLky9K-p UdR8jFGS qzJoPwbr Ymx9M517 ESfwao1j MkBi6fUG BJwVBAPI sE18su7k zJYXTcXD pvV93_ur eMR6V2T5 OyUXZK0C K4fJqYfv",
       "canopy": "qL2SNmw0",
       "tiers": [
         "0:0 T2 node-badges theta.grid theta-grid",
@@ -4129,7 +4129,7 @@
       ]
     },
     "replay-regressions/workspace-component-lifetime.json#/cases/1": {
-      "frames": "Xa7dYiqc KnZxin5N wh-58EXZ uhtLvrVx JSbb_NJ4 M02VXtBr kH4Uy2NB 1NALxOi2 re-Eq9qD FSISjnCu 2hTawxbA oLn6l9Yw fjXHrc2U YA5mKIOt wmTXyMsA eh2rWn_g gztxugbW Zpx83bxl cK2jXOLU rXlagmTn 9vInE3nQ W536i8Do DrxnrTir QtyOi-w0 mqLzljJS mgPRm9wH PEm-Wi5N zOq_q7UU At4TRUUt fMXBBgZW QKXyfbAV qrRTI_A3 YwA5GuPf nSBvq_Nn UKLvCUw- O8vk1Uic -0pYgjIN eatx0O6r b75YQaW8 s7NckD5n c1rs3xRP hGDJJq5u CvoDVJQa vZHqd-dY WJYNZtWs NimqXdSv Ze2YLGAS HV17rHe6 _UoerbeO",
+      "frames": "Xa7dYiqc KnZxin5N wh-58EXZ uhtLvrVx JSbb_NJ4 M02VXtBr kH4Uy2NB 1NALxOi2 re-Eq9qD FSISjnCu 2hTawxbA oLn6l9Yw fjXHrc2U YA5mKIOt wmTXyMsA eh2rWn_g gztxugbW Zpx83bxl cK2jXOLU rXlagmTn 9vInE3nQ W536i8Do DrxnrTir QtyOi-w0 mqLzljJS mgPRm9wH PEm-Wi5N zOq_q7UU At4TRUUt fMXBBgZW QKXyfbAV qrRTI_A3 YwA5GuPf nSBvq_Nn UKLvCUw- O8vk1Uic -0pYgjIN eatx0O6r b75YQaW8 s7NckD5n c1rs3xRP hGDJJq5u CvoDVJQa vZHqd-dY WJYNZtWs NimqXdSv Ze2YLGAS HV17rHe6 0Vfe-8I5",
       "canopy": "5lh3tv8J",
       "tiers": [
         "0:0 T2 node-badges theta.grid theta-grid",
@@ -4200,7 +4200,7 @@
       ]
     },
     "replay-regressions/workspace-component-lifetime.json#/cases/3": {
-      "frames": "Ez4tZfO7 LlhVXCmZ OW5Brd-m dI7tw0qV weu0R4H2 bR3axgSH 6KULMJDH zDZL-fgH 83XI8M7K BhoGUgXS HiLH83j0 2zVvkEco yX-DqGDt mTEgbMes VEsIi7lL 8VzIot1C rK3MdgIV PHJ_tIA3 6XHNnE2V fT_bfUPh UVL45Dn6 YUgHiDPm sw0Jr5CG 9debqE_o DHemFNF1 jKXLljkv X1Rxc4AY RJcH13cI 4Zopgh-X VRNGcnGK 4--9Grvd 1VLLArYn 9zzhFISS OcCzlrFg 9zPN2xCF tKDxcNmq u_gpBVU0 HsHfyfH- J-iRagYn TG_tePPX Eb8knz8G 3L_6Zt6F",
+      "frames": "Ez4tZfO7 LlhVXCmZ OW5Brd-m dI7tw0qV weu0R4H2 bR3axgSH 6KULMJDH zDZL-fgH 83XI8M7K BhoGUgXS HiLH83j0 2zVvkEco yX-DqGDt mTEgbMes VEsIi7lL 8VzIot1C rK3MdgIV PHJ_tIA3 6XHNnE2V fT_bfUPh UVL45Dn6 YUgHiDPm sw0Jr5CG 9debqE_o DHemFNF1 jKXLljkv X1Rxc4AY RJcH13cI 4Zopgh-X VRNGcnGK 4--9Grvd 1VLLArYn 9zzhFISS OcCzlrFg 9zPN2xCF tKDxcNmq u_gpBVU0 HsHfyfH- J-iRagYn TG_tePPX Eb8knz8G V4-KrBgu",
       "canopy": "-pjoL-K3",
       "tiers": [
         "0:0 T3 fallback",
@@ -4229,7 +4229,7 @@
       ]
     },
     "replay-regressions/workspace-historical-continuity.json#/cases/0": {
-      "frames": "Av8UksFC ZfrQaafq lvvmkTjY 8c_Ie1vL _y_obXNi liPb4aXt -RzGyWNG bw_GfjZ9 6baQ26OI jJpcLeUh 8XX8Pl0g t_wEtf90 Ywt347uO 7L2DfCmf NOo7R0-B w9fsEptx AHy0Cwne YLV47ZKN gQQwIigh tPKTtD1Q o792nQN_ 5_JKZKYF YYNhDv-r -GuQ2qVX KvsqTENm VdcBJrrc ikLOjXwX ae_urcLa nPn1DFKN ms_PqbwB yGim5K0j UNoLUkvg LEKo4RxG gBr9C5NI jVsGB9Uk mFzV6hvP 4dxcwG8N",
+      "frames": "Av8UksFC ZfrQaafq lvvmkTjY 8c_Ie1vL _y_obXNi liPb4aXt -RzGyWNG bw_GfjZ9 6baQ26OI jJpcLeUh 8XX8Pl0g t_wEtf90 Ywt347uO 7L2DfCmf NOo7R0-B w9fsEptx AHy0Cwne YLV47ZKN gQQwIigh tPKTtD1Q o792nQN_ 5_JKZKYF YYNhDv-r -GuQ2qVX KvsqTENm VdcBJrrc ikLOjXwX ae_urcLa nPn1DFKN ms_PqbwB yGim5K0j UNoLUkvg LEKo4RxG gBr9C5NI jVsGB9Uk mFzV6hvP gxA-ONbJ",
       "canopy": "-cXkQ8jl",
       "tiers": [
         "1:0 T1 node-badges theta.grid",
@@ -4541,7 +4541,7 @@
       ]
     },
     "replay-regressions/workspace-reservation.json#/cases/2": {
-      "frames": "9GLpdVHo tBP6k8k3 mS5lEcJI yJf4A3iI 9BA33IQ8 Gnne2Fc0 p1x1nndg -WY1jDCG pc2Ul5Iy S4tGj2Hj f1jDZCus 4CibcFHg 2ujBmceV j4frZUhl Ow_y2tIy dhOSeglV cW4fMVgW VAvLIZOt k0YUw85F 4ctjQ9H- yCpbawbJ BfHHHDWb PF6vkHcw cLV5XP9p JHknEQWb 9Twwhnug 44F-_ccM BhpPGFtb pJhSDDSy E7NDRURC X4EB9Jga DrU3XNsv RyEkkocv maXz7cwU efCUtqBB Q3mvEkqp Zm6gMFEl k2s5pKk9 4h4slXUu",
+      "frames": "9GLpdVHo tBP6k8k3 mS5lEcJI yJf4A3iI 9BA33IQ8 Gnne2Fc0 p1x1nndg -WY1jDCG pc2Ul5Iy S4tGj2Hj f1jDZCus 4CibcFHg 2ujBmceV j4frZUhl Ow_y2tIy dhOSeglV cW4fMVgW VAvLIZOt k0YUw85F 4ctjQ9H- yCpbawbJ BfHHHDWb PF6vkHcw cLV5XP9p JHknEQWb 9Twwhnug 44F-_ccM BhpPGFtb pJhSDDSy E7NDRURC X4EB9Jga DrU3XNsv RyEkkocv maXz7cwU efCUtqBB Q3mvEkqp Zm6gMFEl k2s5pKk9 SrsICSN-",
       "canopy": "oYsUImH3",
       "tiers": [
         "0:0 T2 node-badges theta.grid theta-grid",
@@ -4566,7 +4566,7 @@
       ]
     },
     "replay-regressions/workspace-source-continuity.json#/cases/0": {
-      "frames": "bQY1Beqv 8b8iLMfl pq3QuCMG GZje08JU AZVoJkUN 6ckEePwD 2dI-DjSt qcnLWt8H p4zviFa- PYjTZrKq QQEIZcjx O_YiXxUS mJXXWow9 Ip_d_RrM MJkt9O15 Iaru8-an p4CTcwKL ZstTVGDJ YNUwlnw3 0qB2x3Qn rl2hBKY7 xZQKGRRG 5lzGKgyh goawCu97 AEn9dH5U Vqi6uK9W zf3OsIVK RNAqoEes QZUbnkjR 6sgBJ3oC R8IYmJWo XAvsTA4p EGxYmz_n QCbR7jJk yJqWmLAe Zg-a4gDg quSLeI5q Cet0yhIN mdSSBNfm eG_3ffqH kzuHYNNF w5cyPihD Ck-2c9x4 2uddqWo5 5LQbvkux zNT4b66X fDU5OWnE 3tnSMU5P IW4IwgjD GAFgcSvx CR7Bq5oO _ftPRuiu",
+      "frames": "bQY1Beqv 8b8iLMfl pq3QuCMG GZje08JU AZVoJkUN 6ckEePwD 2dI-DjSt qcnLWt8H p4zviFa- PYjTZrKq QQEIZcjx O_YiXxUS mJXXWow9 Ip_d_RrM MJkt9O15 Iaru8-an p4CTcwKL ZstTVGDJ YNUwlnw3 0qB2x3Qn rl2hBKY7 xZQKGRRG 5lzGKgyh goawCu97 AEn9dH5U Vqi6uK9W zf3OsIVK RNAqoEes QZUbnkjR 6sgBJ3oC R8IYmJWo XAvsTA4p EGxYmz_n QCbR7jJk yJqWmLAe Zg-a4gDg quSLeI5q Cet0yhIN mdSSBNfm eG_3ffqH kzuHYNNF w5cyPihD Ck-2c9x4 2uddqWo5 5LQbvkux zNT4b66X fDU5OWnE 3tnSMU5P IW4IwgjD GAFgcSvx CR7Bq5oO R2JBLYik",
       "canopy": "nfw74b_f",
       "tiers": [
         "0:0 T2 directed-path tier2.feature-dependency feature.dependency",
@@ -4627,7 +4627,7 @@
       ]
     },
     "replay-regressions/workspace-source-continuity.json#/cases/2": {
-      "frames": "3Dph0nI9 VZi5cYW6 V253OLQE ZrXMiBaL fmuII02P 5No_xroP gdPxnd28 nYIHS27B Lo2J30Tc YN1G5d_x iGqNNd02 9JYPsaIw fTOwooy7 o3o6RM3f TMxfkzAd HCQSuxmv 699CG4oQ qg4peaQ5 YSODdKiV 79eCOUr2 kZxHfzCy OLiEO_H8 uQk9G8NM 1d8CnHvV BXuK5eGa Q3gMrDZS oG7s4gVk mnXvJaam AWfnm0LO 9d3KSXVp _OesjEGX du85TA6A QTCF9hDa 32LCfgHH N6HH9V7j M2HXzynF 5DrjGLd1 y_PZMb67 Z6wK3k9c hb5s25yE R2HI9LlO YVQXg7js dKPllMIp",
+      "frames": "3Dph0nI9 VZi5cYW6 V253OLQE ZrXMiBaL fmuII02P 5No_xroP gdPxnd28 nYIHS27B Lo2J30Tc YN1G5d_x iGqNNd02 9JYPsaIw fTOwooy7 o3o6RM3f TMxfkzAd HCQSuxmv 699CG4oQ qg4peaQ5 YSODdKiV 79eCOUr2 kZxHfzCy OLiEO_H8 uQk9G8NM 1d8CnHvV BXuK5eGa Q3gMrDZS oG7s4gVk mnXvJaam AWfnm0LO 9d3KSXVp _OesjEGX du85TA6A QTCF9hDa 32LCfgHH N6HH9V7j M2HXzynF 5DrjGLd1 y_PZMb67 Z6wK3k9c hb5s25yE R2HI9LlO YVQXg7js vYXLw7yW",
       "canopy": "ebJ_57W2",
       "tiers": [
         "0:0 T2 node-plaque feature-bundle.plaque plaque.structured",
@@ -4659,7 +4659,7 @@
       ]
     },
     "replay-regressions/workspace-spanish-continuity.json#": {
-      "frames": "L0dPBPpG Q-NxR2a- 7x6ZB3gY eYfOmLK1 MPgl6ruo BAKwKPii R57OuSRq h5n5NcMe vK9JhoEA hRlWQ3Zm imI6gJ0v PdS3-uzh ookZ2qud rZWObSNs ZJFecXtC ikyCizwc exo4OBJO DCQROTNg dTELb61_ tVrNyOeU GHPRrj6G xQJzijkl Oex79XKc 0auVUAxA On3hN17D 4n4IRnAH F-USrYM0 m7GKdfdh 9YeW6piV 2F7xhEfO hlFwja3z 4j1Zeo1H vB35u_mf FVaprDXL",
+      "frames": "L0dPBPpG Q-NxR2a- 7x6ZB3gY eYfOmLK1 MPgl6ruo BAKwKPii R57OuSRq h5n5NcMe vK9JhoEA hRlWQ3Zm imI6gJ0v PdS3-uzh ookZ2qud rZWObSNs ZJFecXtC ikyCizwc exo4OBJO DCQROTNg dTELb61_ tVrNyOeU GHPRrj6G xQJzijkl Oex79XKc 0auVUAxA On3hN17D 4n4IRnAH F-USrYM0 m7GKdfdh 9YeW6piV 2F7xhEfO hlFwja3z 4j1Zeo1H vB35u_mf qRknhJwT",
       "canopy": "47GM4cz0",
       "tiers": [
         "1:0 T1 trajectory trajectory.head",
@@ -4711,7 +4711,7 @@
       ]
     },
     "replay-regressions/wrapper-contour-reservation.json#": {
-      "frames": "xbIm4awn eAp894nI w8YezUdh ueonPwMu kwP9sYk5 _fG7-Ejg 2MKDEip2 qnKVmAFJ 5Tcf1FBt zSdijvte T_AhihPk m2rXRrCP UNHl7PlC aiNz0no2 50cZV5Ai DGzIeR-f FXxORWkA h5Fy-bgk ho2uAylS MNXsz69I S-Vb_TSw YB77b0hF TnCKEU4R b1Un0XCx NE08qmPn G0-5s5Ho mRw1Yi8i ByT2njmu OFVR5ZsZ MMDPSes5 L-hQIo7k iRvu_b87 R45oe9Dd 6eqCVzF3 v_Ekq3mp UTQiJpyT",
+      "frames": "xbIm4awn eAp894nI w8YezUdh ueonPwMu kwP9sYk5 _fG7-Ejg 2MKDEip2 qnKVmAFJ 5Tcf1FBt zSdijvte T_AhihPk m2rXRrCP UNHl7PlC aiNz0no2 50cZV5Ai DGzIeR-f FXxORWkA h5Fy-bgk ho2uAylS MNXsz69I S-Vb_TSw YB77b0hF TnCKEU4R b1Un0XCx NE08qmPn G0-5s5Ho mRw1Yi8i ByT2njmu OFVR5ZsZ MMDPSes5 L-hQIo7k iRvu_b87 R45oe9Dd 6eqCVzF3 v_Ekq3mp HvVvOS9o",
       "canopy": "-jOfXizb",
       "tiers": []
     },
@@ -4742,7 +4742,7 @@
       ]
     },
     "showcase/agreement-and-case.json#/cases/1": {
-      "frames": "rpB8IKAu 8EjFEp3c izakX7HO _mt3pDf1 xzLA99iV mebrs6SE p2ilNZ-3 0W3A6-xD hUDxZ1CC Ftq4zXSx SaxTqhbT ug75g90- c-VKDGKu MRu0nRZz x3LZ8Y4M -DB7eCqM jIhc2U-L gdhtpOFu JoNJaB2c 9xbVbwBs Y7EnX79y 9did004W 9iXNAQDK b9pfNyRo I5exwW8X XQMd2MjI Y875ViiS lbRblvvE Yk8ouJ2Z 9Gebhvv7 mJad9YbM m9vBocDS 7pyiEwWr nQ3-H40q",
+      "frames": "rpB8IKAu 8EjFEp3c izakX7HO _mt3pDf1 xzLA99iV mebrs6SE p2ilNZ-3 0W3A6-xD hUDxZ1CC Ftq4zXSx SaxTqhbT ug75g90- c-VKDGKu MRu0nRZz x3LZ8Y4M -DB7eCqM jIhc2U-L gdhtpOFu JoNJaB2c 9xbVbwBs Y7EnX79y 9did004W 9iXNAQDK b9pfNyRo I5exwW8X XQMd2MjI Y875ViiS lbRblvvE Yk8ouJ2Z 9Gebhvv7 mJad9YbM m9vBocDS 7pyiEwWr XCabQkzF",
       "canopy": "Fur9bhCG",
       "tiers": [
         "0:0 T2 directed-path tier2.feature-dependency feature.dependency",
@@ -4767,7 +4767,7 @@
       ]
     },
     "showcase/agreement-and-case.json#/cases/2": {
-      "frames": "7OhwnoUJ cAVQN_yo b36JuIvU 0EeXwWTF QmmGA-AJ 18cRTSbA U8IbXpEU UiFLlEMf yxWjFLer UM4VlR55 i6mC-1oA 05YlDrku ElfFbORy O2fpsZYH 5-VVaBnP E3W2xbCE xzTnvJA8 RaE4wGFw eK-huDaV 7LjN1hnT U1L35znA dQz4eS_R Y-PGz732 9wGKBtnc 62B-uBQB s6PI4gad A9xuKWcv 2PhGJOmO jbWCL6gZ hrAuD1Ej tztRFAtA PTrCCVjg oB5ZWjPm s4iivyck",
+      "frames": "7OhwnoUJ cAVQN_yo b36JuIvU 0EeXwWTF QmmGA-AJ 18cRTSbA U8IbXpEU UiFLlEMf yxWjFLer UM4VlR55 i6mC-1oA 05YlDrku ElfFbORy O2fpsZYH 5-VVaBnP E3W2xbCE xzTnvJA8 RaE4wGFw eK-huDaV 7LjN1hnT U1L35znA dQz4eS_R Y-PGz732 9wGKBtnc 62B-uBQB s6PI4gad A9xuKWcv 2PhGJOmO jbWCL6gZ hrAuD1Ej tztRFAtA PTrCCVjg oB5ZWjPm Z1f7BaS7",
       "canopy": "hJwBqtml",
       "tiers": [
         "0:0 T2 node-badges theta.grid theta-grid",
@@ -4797,7 +4797,7 @@
       ]
     },
     "showcase/agreement-and-case.json#/cases/3": {
-      "frames": "2r2gLsiF _ZJKMelV lilt8OhB O3aDAKVZ 7AKQYq2A -_Y_-hhv JZZU1STG wWNUsExW Un88J8lu TKYuTQHP owdAsnxW SOpAQgQC gf5AP6EL twUwTta5 HB1P4YGy P8SEbPUT MK_aNMgc RxcIX5is 0wL4GQQp EiBbvJje K_z4LZld Iw0aByH-",
+      "frames": "2r2gLsiF _ZJKMelV lilt8OhB O3aDAKVZ 7AKQYq2A -_Y_-hhv JZZU1STG wWNUsExW Un88J8lu TKYuTQHP owdAsnxW SOpAQgQC gf5AP6EL twUwTta5 HB1P4YGy P8SEbPUT MK_aNMgc RxcIX5is 0wL4GQQp EiBbvJje K_z4LZld oTxTthbb",
       "canopy": "GVM8f4D6",
       "tiers": [
         "1:0 T3 fallback",
@@ -4814,7 +4814,7 @@
       ]
     },
     "showcase/agreement-and-case.json#/cases/4": {
-      "frames": "V9eHs7be -GLbVfZK wOk4zIYC 7F6fck_d 3KqmGq7M NASuPLme 1PIbehcn QMGavy5u TR3POvDy UOdXze04 ltsBUi8L jfjdBWDi ReGW_aZv y9gIEuKd E1vB1fJa bXBOpzbu tqZoAPYR f6JHSW0d BiWDf3kb Q2cnYRsb fpcfrGHR x5KfaKnw 3nDE4qOw unPffEMd",
+      "frames": "V9eHs7be -GLbVfZK wOk4zIYC 7F6fck_d 3KqmGq7M NASuPLme 1PIbehcn QMGavy5u TR3POvDy UOdXze04 ltsBUi8L jfjdBWDi ReGW_aZv y9gIEuKd E1vB1fJa bXBOpzbu tqZoAPYR f6JHSW0d BiWDf3kb Q2cnYRsb fpcfrGHR x5KfaKnw 3nDE4qOw Bgs6aeZV",
       "canopy": "PMH_ahOy",
       "tiers": [
         "0:0 T2 node-badges theta.grid theta-grid",
@@ -4874,7 +4874,7 @@
       ]
     },
     "showcase/agreement-and-case.json#/cases/6": {
-      "frames": "30AtTQaF jnQixf7k Sc_2QV98 QDBi9VQO JH9fjMA9 JVDCBI9K hyKyJGdo ot_fuobO 82qPvII9 gLQXCIyH VvkYKTly zZHlBxi5 s4avIAmk pi5NwDR5 vPAJo92G fJwRlKvW pd25fGFb vw6fAvSP KB2o2ApQ WbrCYsMp 4NoA_ZQh aToTC7xs 9mFsc6h1 ZK4VoVSg VW3yGO7N 6o2sj4Z2 8X_WKgpX Ucre62Zb EcPUOp7w 7Pi3UrjH x3Plv3Ky PDMrGvGd dn0L2VCz Tryr2o3Q 999nUZTn 3Hec36PR -_wq0KCV",
+      "frames": "30AtTQaF jnQixf7k Sc_2QV98 QDBi9VQO JH9fjMA9 JVDCBI9K hyKyJGdo ot_fuobO 82qPvII9 gLQXCIyH VvkYKTly zZHlBxi5 s4avIAmk pi5NwDR5 vPAJo92G fJwRlKvW pd25fGFb vw6fAvSP KB2o2ApQ WbrCYsMp 4NoA_ZQh aToTC7xs 9mFsc6h1 ZK4VoVSg VW3yGO7N 6o2sj4Z2 8X_WKgpX Ucre62Zb EcPUOp7w 7Pi3UrjH x3Plv3Ky PDMrGvGd dn0L2VCz Tryr2o3Q 999nUZTn 3Hec36PR dCeHOqsz",
       "canopy": "NsOowdeC",
       "tiers": [
         "0:0 T2 directed-path tier2.feature-dependency feature.dependency",
@@ -4895,7 +4895,7 @@
       ]
     },
     "showcase/agreement-and-case.json#/cases/7": {
-      "frames": "XqJuYBhJ n1zuqLne ElzuISuD bL-5TQPK evvSiH5f BDsaZULt VdUGkBzY CkBc5Q1W hxUx3sWh F_hoEPxx 8JGfuI92 y2UAsfMb XGpZKmXl ahkL4yVz XeSHqYV0 C_G7oZ3m m4m7tomi Eg7nWwLn 6qBGcazA g6PRPvwJ 17rg4PH- j2K9llhp _ef8CtbY zYw4xHP2 u1RQ5Z3z ES52Syae dRduTTfV kMLpzS2I aJetFn1x vt_zx4Jw YWDCgX1P PVaDGU0L moA_aalu oVWsxrya _SO9RXuh zTswL1EK 8G22YkaJ 8kaHt9ob MISmXIX9 91BrTpgc 7X7nE_Hu Ezkf_1Iv 4k7b4ed7 kaiybc_9 3F0QSWVH 4UxylKjw",
+      "frames": "XqJuYBhJ n1zuqLne ElzuISuD bL-5TQPK evvSiH5f BDsaZULt VdUGkBzY CkBc5Q1W hxUx3sWh F_hoEPxx 8JGfuI92 y2UAsfMb XGpZKmXl ahkL4yVz XeSHqYV0 C_G7oZ3m m4m7tomi Eg7nWwLn 6qBGcazA g6PRPvwJ 17rg4PH- j2K9llhp _ef8CtbY zYw4xHP2 u1RQ5Z3z ES52Syae dRduTTfV kMLpzS2I aJetFn1x vt_zx4Jw YWDCgX1P PVaDGU0L moA_aalu oVWsxrya _SO9RXuh zTswL1EK 8G22YkaJ 8kaHt9ob MISmXIX9 91BrTpgc 7X7nE_Hu Ezkf_1Iv 4k7b4ed7 kaiybc_9 3F0QSWVH _1SHoccl",
       "canopy": "5XQEf0jh",
       "tiers": [
         "0:0 T2 node-plaque feature-bundle.plaque plaque.structured",
@@ -4949,7 +4949,7 @@
       ]
     },
     "showcase/movement.json#/cases/1": {
-      "frames": "D2bxcSX5 3SOYp9Ht 8ZOwy7FJ KU03e7Aq tHHFwT6_ KD_EH9Zh eT_jV7Yz iBSI0Hlo 9eh6w4fc BknXX8Oq yJcLV73l DJY8J4sT 5p5tlvyY Qc_aviGE uvKpp4bM WG-Q2dTU wTvF5Uos gbSC7QzX wpSzQFOm PsVrsED0 O-hjIBi7 HLqlwgRZ aNZGNDTL Z9grjubB VQEUIxsR hzVQaiq2 Q5D2AhY8 7KTqVQrR xlzNAJm0 ujy4wEyn ZWubU0z3 66giazZ5 cAYeIYA- kObvupLO Y9Pv-1tI SrVRodM3 wTgGpNOK vACYNR19 S-S1M8eG j_uxHfUG",
+      "frames": "D2bxcSX5 3SOYp9Ht 8ZOwy7FJ KU03e7Aq tHHFwT6_ KD_EH9Zh eT_jV7Yz iBSI0Hlo 9eh6w4fc BknXX8Oq yJcLV73l DJY8J4sT 5p5tlvyY Qc_aviGE uvKpp4bM WG-Q2dTU wTvF5Uos gbSC7QzX wpSzQFOm PsVrsED0 O-hjIBi7 HLqlwgRZ aNZGNDTL Z9grjubB VQEUIxsR hzVQaiq2 Q5D2AhY8 7KTqVQrR xlzNAJm0 ujy4wEyn ZWubU0z3 66giazZ5 cAYeIYA- kObvupLO Y9Pv-1tI SrVRodM3 wTgGpNOK vACYNR19 S-S1M8eG 2ze0VOU5",
       "canopy": "fG1Tlb3Q",
       "tiers": [
         "1:0 T1 node-badges theta.grid",
@@ -5023,7 +5023,7 @@
       ]
     },
     "showcase/movement.json#/cases/3": {
-      "frames": "MVIjclct D5nW-vNQ lKbuPnMd OrJ1OQsN vi0SFiYU D03doWng j88okkpp Qcvg-h17 -rdQdZXs 1QpQ91X3 Tw7Ap6G0 ZObRYDlX XHFrFyur UtkdFGzC _Nj9qBRc phA65LZA WVpxZt9l WcoIC6E7 e6V_6uXr avFx959l Yd_FzChO dzTla2cO Msu9pvkx XpwjTwVW",
+      "frames": "MVIjclct D5nW-vNQ lKbuPnMd OrJ1OQsN vi0SFiYU D03doWng j88okkpp Qcvg-h17 -rdQdZXs 1QpQ91X3 Tw7Ap6G0 ZObRYDlX XHFrFyur UtkdFGzC _Nj9qBRc phA65LZA WVpxZt9l WcoIC6E7 e6V_6uXr avFx959l Yd_FzChO dzTla2cO Msu9pvkx g8iLotwa",
       "canopy": "sDrT6Hpu",
       "tiers": [
         "0:0 T2 node-badges theta.grid theta-grid",
@@ -5043,7 +5043,7 @@
       ]
     },
     "showcase/movement.json#/cases/4": {
-      "frames": "H7GK4WSP D7mdrEnk M-KbiT0o QhPan7SQ Y0kEEMqd BLc4yS0c -SaE8D3p A91BJbzh RZVvUvuR vys8RIRb xLoHi7R7 by7iSOl0 -kbIglTC Jwi4DE7f nXZEtlne QK9rVkWD tFU7v1ij uS5pn-GE oxnPXLJN fVoGC2aU WoIkya8U eU1TPKY3 r2Jt-LE6 EL3MUorM _ZBpP4Pv 6f2S5igW TrvAxJUG N74wgL7K Q5u0C31f 2BDA2sNN R4q9OlgW Rs09RBki uKl88Uld KwPEakeQ TiXQuiw6",
+      "frames": "H7GK4WSP D7mdrEnk M-KbiT0o QhPan7SQ Y0kEEMqd BLc4yS0c -SaE8D3p A91BJbzh RZVvUvuR vys8RIRb xLoHi7R7 by7iSOl0 -kbIglTC Jwi4DE7f nXZEtlne QK9rVkWD tFU7v1ij uS5pn-GE oxnPXLJN fVoGC2aU WoIkya8U eU1TPKY3 r2Jt-LE6 EL3MUorM _ZBpP4Pv 6f2S5igW TrvAxJUG N74wgL7K Q5u0C31f 2BDA2sNN R4q9OlgW Rs09RBki uKl88Uld KwPEakeQ VKpS0fnT",
       "canopy": "21wOBJrB",
       "tiers": [
         "1:0 T2 node-badges theta.grid theta-grid",
@@ -5070,7 +5070,7 @@
       ]
     },
     "showcase/movement.json#/cases/5": {
-      "frames": "sE_7L6-d 92cuYh9z ZX0oCDoL SgOLYDGr SChbxXjJ LuIuwY_N igZjGJbF g9ybNauY m2nUN0bd EjOpz4J- -6y8LicR F3zKnWDM nnHBiSel kBgE9ksI rkzUtQGl pJ-Yi0rM BFaeLc-2 B8At9eDF SL5kiIbk oHCO2M38 u3deYgvP P3fopZIq O6jMaA99 z49uQBPk yU3JCVRo C6VkSnou h14JyVHu",
+      "frames": "sE_7L6-d 92cuYh9z ZX0oCDoL SgOLYDGr SChbxXjJ LuIuwY_N igZjGJbF g9ybNauY m2nUN0bd EjOpz4J- -6y8LicR F3zKnWDM nnHBiSel kBgE9ksI rkzUtQGl pJ-Yi0rM BFaeLc-2 B8At9eDF SL5kiIbk oHCO2M38 u3deYgvP P3fopZIq O6jMaA99 z49uQBPk yU3JCVRo C6VkSnou TYbzRSb2",
       "canopy": "e-S-SAXZ",
       "tiers": [
         "0:0 T2 node-plaque feature-bundle.plaque plaque.structured",
@@ -5122,7 +5122,7 @@
       ]
     },
     "showcase/movement.json#/cases/7": {
-      "frames": "W6Ea7nut GgyV4Su_ cCGVIBmf 6jvC84ps IwoEfxHL 1H1rpCZt E8SZAISc m-eP5Moa pCABUz2b NV8lmLnD mJTQddjT AnaKkOPc IiQdafEC -IZauOfi hZDcAoPa r316R-h0 hGsMxJdH DiCzLzif z8ndtWWv Tq86f1Li 5P6BMl7B Zp1XVWyl tyvsKhBL DDtet-Ap oJJPg0K9 7GUmzmTv v2OoReLY VzCK5waa NrTxo7S0 m0tvRzWY qD42xOtA hrPeMlIE ntj5orHL rcFbo4dJ 2DC41pcD fTjIRqlT",
+      "frames": "W6Ea7nut GgyV4Su_ cCGVIBmf 6jvC84ps IwoEfxHL 1H1rpCZt E8SZAISc m-eP5Moa pCABUz2b NV8lmLnD mJTQddjT AnaKkOPc IiQdafEC -IZauOfi hZDcAoPa r316R-h0 hGsMxJdH DiCzLzif z8ndtWWv Tq86f1Li 5P6BMl7B Zp1XVWyl tyvsKhBL DDtet-Ap oJJPg0K9 7GUmzmTv v2OoReLY VzCK5waa NrTxo7S0 m0tvRzWY qD42xOtA hrPeMlIE ntj5orHL rcFbo4dJ 2DC41pcD VzfBNnnO",
       "canopy": "KjRoB92n",
       "tiers": [
         "0:0 T3 fallback",
@@ -5148,7 +5148,7 @@
       ]
     },
     "showcase/movement.json#/cases/8": {
-      "frames": "OTP_mHOC YjX8t9lI lWXA1FcM QAtNV6m9 IdgRzOrr draHUj7O g4i2mgPe gOVdd2B9 iRnlfnd_ NrxzUiPY s40w-iF4 6hiDHwf0 nr1d5uuH 6s7kCEwD i4cfVRML 9O-rhFmY 9RHNUSxQ z-Jj7EE1 IG__pfjw jAsgIW4m 6Z1Dzv2i XICtQ-Zi Y_Em74aA _MZl4b8m iy3fTy1t tgU1PUbI Yyot5hfB iLtdNkLP Eot88R75 NMZW00ab cRlwuH23 sLa3N9t7",
+      "frames": "OTP_mHOC YjX8t9lI lWXA1FcM QAtNV6m9 IdgRzOrr draHUj7O g4i2mgPe gOVdd2B9 iRnlfnd_ NrxzUiPY s40w-iF4 6hiDHwf0 nr1d5uuH 6s7kCEwD i4cfVRML 9O-rhFmY 9RHNUSxQ z-Jj7EE1 IG__pfjw jAsgIW4m 6Z1Dzv2i XICtQ-Zi Y_Em74aA _MZl4b8m iy3fTy1t tgU1PUbI Yyot5hfB iLtdNkLP Eot88R75 NMZW00ab cRlwuH23 EjD4eiP7",
       "canopy": "P_gBFtgX",
       "tiers": [
         "0:0 T2 directed-path tier2.feature-dependency feature.dependency",
@@ -5174,7 +5174,7 @@
       ]
     },
     "showcase/movement.json#/cases/9": {
-      "frames": "S__MN9G4 xvREg9Or DDC_uUIb cZ-vUtA6 bTzIfwVo g3yNpiFy nNXC_bhL SEexskIq p8TRsWUk lVoVCrh7 MsCN-NlO upQbDAQ6 C5-5MNey ShhMUVeq Y24ZQX0a Z5vHBTJ4 pNXjlBKb kufLXMF3 FXms6K5q s83Bi9R7 vQPdQhoR M0_ENv8N bzhk8F30 XPITafrv -ILWfhOH GyAEk3nU w05HK-0o mMxrFeTo 3ZgPjYEI MzZqYpQs E3Ikmwzs T03hNZ6A XOMBu7Sy 5SqV5toK",
+      "frames": "S__MN9G4 xvREg9Or DDC_uUIb cZ-vUtA6 bTzIfwVo g3yNpiFy nNXC_bhL SEexskIq p8TRsWUk lVoVCrh7 MsCN-NlO upQbDAQ6 C5-5MNey ShhMUVeq Y24ZQX0a Z5vHBTJ4 pNXjlBKb kufLXMF3 FXms6K5q s83Bi9R7 vQPdQhoR M0_ENv8N bzhk8F30 XPITafrv -ILWfhOH GyAEk3nU w05HK-0o mMxrFeTo 3ZgPjYEI MzZqYpQs E3Ikmwzs T03hNZ6A XOMBu7Sy mnN1HUkw",
       "canopy": "-a6aqpXx",
       "tiers": [
         "0:0 T2 node-plaque selection.feature selection",
@@ -5262,7 +5262,7 @@
       ]
     },
     "showcase/relatives-and-clitics.json#/cases/2": {
-      "frames": "-1AfZcaT vumtKWiA 2FtaFA-8 wl1cYUE2 CNZPfemC fyu1_uc5 C1SZguhX wPfXkuaa TeHMNxBI ucloV9j9 gEobXan9 j29f8FaS Ug5mksQX T6BsJ4Hi HtleTAnW B-uX1hty MFz1lGg2 w5VcMbX2 s5AAJYki ZEBZVc_b OqA9Y9PH 9IZ_OVOE i81c6DYB YJv42TE4 0P0a2pMH KpOL4H9L U5Bx7kPT U8wlIOE3 ZJ-3cFHa 47hfZy_w y6y-DhAo",
+      "frames": "-1AfZcaT vumtKWiA 2FtaFA-8 wl1cYUE2 CNZPfemC fyu1_uc5 C1SZguhX wPfXkuaa TeHMNxBI ucloV9j9 gEobXan9 j29f8FaS Ug5mksQX T6BsJ4Hi HtleTAnW B-uX1hty MFz1lGg2 w5VcMbX2 s5AAJYki ZEBZVc_b OqA9Y9PH 9IZ_OVOE i81c6DYB YJv42TE4 0P0a2pMH KpOL4H9L U5Bx7kPT U8wlIOE3 ZJ-3cFHa 47hfZy_w xkdmuvBm",
       "canopy": "veylEnK4",
       "tiers": [
         "0:0 T2 undirected-link feature-sharing.vines feature-sharing",
@@ -5288,7 +5288,7 @@
       ]
     },
     "showcase/relatives-and-clitics.json#/cases/3": {
-      "frames": "WWHJkP4o l_DTfhrX 9z-YDOxJ 4HCGFKtG rksbz10E IzukjzWD 1jGS4yXP fTVmh1QO 2krl7CWD FsZHfxKl DKjjS5fj 6BmbNfrd AWXMffB_ lfh3fqF6 pYys5D8x GJ0AjFWD UVQDCVVS d_uRvaX2 5M14xOOk njdeCw-C qqlqXXzx YSAuScih biEusTbV XaqjXqyN PG5KIUSB 6-rQqLA4 1zz_OTLQ CN2QwN1S eh6CQ_OK ddz2Zzyo DWgdfKun",
+      "frames": "WWHJkP4o l_DTfhrX 9z-YDOxJ 4HCGFKtG rksbz10E IzukjzWD 1jGS4yXP fTVmh1QO 2krl7CWD FsZHfxKl DKjjS5fj 6BmbNfrd AWXMffB_ lfh3fqF6 pYys5D8x GJ0AjFWD UVQDCVVS d_uRvaX2 5M14xOOk njdeCw-C qqlqXXzx YSAuScih biEusTbV XaqjXqyN PG5KIUSB 6-rQqLA4 1zz_OTLQ CN2QwN1S eh6CQ_OK ddz2Zzyo kt71OkOs",
       "canopy": "sagLM29x",
       "tiers": [
         "0:0 T2 node-badges theta.grid theta-grid",
@@ -5315,7 +5315,7 @@
       ]
     },
     "showcase/relatives-and-clitics.json#/cases/4": {
-      "frames": "f35AIfMW XA7vJhFZ -n63g2Fc CiA4DcOt hQ8TW-uq oZkUBpN0 GmYtzY_Y bfRFGjr7 84lGk0h3 _aY1qrGV umsYsCK1 RMIeK4DS HsIThLCm O92QF0qV xSFAAzoA aZB4QThB a18u0p0t nDqt_Qln Sao1KtvJ rEgnwSEC QkHVTpuX U36mRNoU vAItLjxD 5VjQYFIb xZRW_ACd M2-Lrzyi 1z5Gtr4m gq5CARsq ew8A4ncM IwnJ4v1L DWiLgt2h WfT7BrjJ 6mB4WBmn 0fDcXdGa G6Q_LPeJ KE7NhSHX",
+      "frames": "f35AIfMW XA7vJhFZ -n63g2Fc CiA4DcOt hQ8TW-uq oZkUBpN0 GmYtzY_Y bfRFGjr7 84lGk0h3 _aY1qrGV umsYsCK1 RMIeK4DS HsIThLCm O92QF0qV xSFAAzoA aZB4QThB a18u0p0t nDqt_Qln Sao1KtvJ rEgnwSEC QkHVTpuX U36mRNoU vAItLjxD 5VjQYFIb xZRW_ACd M2-Lrzyi 1z5Gtr4m gq5CARsq ew8A4ncM IwnJ4v1L DWiLgt2h WfT7BrjJ 6mB4WBmn 0fDcXdGa G6Q_LPeJ N-VJ1rZm",
       "canopy": "VLMrh6uA",
       "tiers": [
         "0:0 T2 node-badges theta.grid theta-grid",
@@ -5438,7 +5438,7 @@
       ]
     },
     "showcase/scope-ellipsis-coordination.json#/cases/2/analyses/0": {
-      "frames": "e4adKAoB bsV-IhTX 7pSSiXny 7reqZmcb NHIrP0_B nETjgqSp meFbou6- CpPNfo3U G_9z5_3P jWFSJ3vp mViIQXjZ W8CRCogB 49jOClll pqOY_CmV iARE5xBR YDl6kC8w qXMtreGd PHiOr9HF ppJ0L1yt pOPjJFwf Ow1inwQ6 s0E6gdlF NP9SXItJ J1cIJ-OO gbA7lEC9 m6tuTeVu 0G2V9wQ8 aWFWkI9D ReewjCcT mWkii9l0 GWbgd4yt R32ptDC3 0zXhJyaN Iqfn15yq omUxOrF6 IZXa-n4I v4FPRilr eNYXxqmC VOyCGYgA Ah3qgknb",
+      "frames": "e4adKAoB bsV-IhTX 7pSSiXny 7reqZmcb NHIrP0_B nETjgqSp meFbou6- CpPNfo3U G_9z5_3P jWFSJ3vp mViIQXjZ W8CRCogB 49jOClll pqOY_CmV iARE5xBR YDl6kC8w qXMtreGd PHiOr9HF ppJ0L1yt pOPjJFwf Ow1inwQ6 s0E6gdlF NP9SXItJ J1cIJ-OO gbA7lEC9 m6tuTeVu 0G2V9wQ8 aWFWkI9D ReewjCcT mWkii9l0 GWbgd4yt R32ptDC3 0zXhJyaN Iqfn15yq omUxOrF6 IZXa-n4I v4FPRilr eNYXxqmC VOyCGYgA 7imYphEB",
       "canopy": "2xjA3jA5",
       "tiers": [
         "0:0 T3 fallback",
@@ -5458,7 +5458,7 @@
       ]
     },
     "showcase/scope-ellipsis-coordination.json#/cases/2/analyses/1": {
-      "frames": "d1qguCgk UbPjCb9J zXnbT-01 Kp3EHLC4 QfVC7VB6 B7fb9Dxl jY9dEDsz CkJ18AdI d6bzU5Ip S1RQuLo0 mwTa_dvA J3KZmS4d QKTCzgCF BUiAFQZi CFBWEABP YDP3zQZU azKdAIfA kXN3joir 6kFGYcS1 IBmX8rOv f68585A_ Iin9mfEr OB69q4Sl 4k1p_0KG hJOnVizt Hvwop1kV 5CRMJy8x AESOp7s8 EbeUPd2N 1-WqLVW4 8L2zyGrj QdfVeVHj BdXQREEF zeFkrJXu Puf1LInB L9Gh9eYB fenvfSqS fc_C-pDE l-OSCeuz B5cEw21w",
+      "frames": "d1qguCgk UbPjCb9J zXnbT-01 Kp3EHLC4 QfVC7VB6 B7fb9Dxl jY9dEDsz CkJ18AdI d6bzU5Ip S1RQuLo0 mwTa_dvA J3KZmS4d QKTCzgCF BUiAFQZi CFBWEABP YDP3zQZU azKdAIfA kXN3joir 6kFGYcS1 IBmX8rOv f68585A_ Iin9mfEr OB69q4Sl 4k1p_0KG hJOnVizt Hvwop1kV 5CRMJy8x AESOp7s8 EbeUPd2N 1-WqLVW4 8L2zyGrj QdfVeVHj BdXQREEF zeFkrJXu Puf1LInB L9Gh9eYB fenvfSqS fc_C-pDE l-OSCeuz OAgRDANB",
       "canopy": "ZjevuLE4",
       "tiers": [
         "0:0 T3 fallback",
@@ -5478,7 +5478,7 @@
       ]
     },
     "showcase/scope-ellipsis-coordination.json#/cases/2/analyses/10": {
-      "frames": "HxbZ7K5s NoKp6v4o JAH4Z9FC aKGfN_bA wsjCOasn RA5ik0lP Hc2fQARA By-Ur73K eOsQAjUt fzTapb1o D75BJ94f YH4eDxOX fxQbT9mv 3Hw81rAb cGsHEhym QgmcuDm7 XzHx82cW rryUeHXr ZdXWHVrD qZAmkCf3 9PnH5lQa JLCaMQ6l Q6ScoyiU ylF-yaff U6uJ3vgQ bIAl6gFE 7Bqz03cU _anh0RSJ c0a3HxoS ikNVkskL xncUekAG U_GCiHUz tgccAfKZ Wnwupv0w pP85ChRw 3oXIFPzI 8Axfvg-z xmv1niAs T6E4vIoG Cqe_RdMJ",
+      "frames": "HxbZ7K5s NoKp6v4o JAH4Z9FC aKGfN_bA wsjCOasn RA5ik0lP Hc2fQARA By-Ur73K eOsQAjUt fzTapb1o D75BJ94f YH4eDxOX fxQbT9mv 3Hw81rAb cGsHEhym QgmcuDm7 XzHx82cW rryUeHXr ZdXWHVrD qZAmkCf3 9PnH5lQa JLCaMQ6l Q6ScoyiU ylF-yaff U6uJ3vgQ bIAl6gFE 7Bqz03cU _anh0RSJ c0a3HxoS ikNVkskL xncUekAG U_GCiHUz tgccAfKZ Wnwupv0w pP85ChRw 3oXIFPzI 8Axfvg-z xmv1niAs T6E4vIoG yxafTjq0",
       "canopy": "Zrun1cWC",
       "tiers": [
         "0:0 T3 fallback",
@@ -5498,7 +5498,7 @@
       ]
     },
     "showcase/scope-ellipsis-coordination.json#/cases/2/analyses/11": {
-      "frames": "KEDukfHr iHl1v-7v d9JUlI2y FAOpXZPb Ta6J6rjE 8t6yqrq6 kItZRyE5 mirUjrUM ly6LXz7a 3JeprbP0 II8CB1Kc SrmMklwj fd8mZp6T YfJFEs-z J-fLmeps wnIjLB9e gdpMYh1m NJzRuLND IRfcOZ-o LMTJxhlN NrHwrnJk kPPNuUuo 0joPKOx3 sLewpRjn ce2zlTGm kvSWMO0m 9pbbElTW vgpsQKxM MD3WKzUE 8xvV8r0b QuX9S-85 QMvcxAT- 671QLxNO AA03Mp8r LwPqzhvE uFF4mXCz i2qsgkse HTE4Punk 5kndJ1H4 zgmxLf76",
+      "frames": "KEDukfHr iHl1v-7v d9JUlI2y FAOpXZPb Ta6J6rjE 8t6yqrq6 kItZRyE5 mirUjrUM ly6LXz7a 3JeprbP0 II8CB1Kc SrmMklwj fd8mZp6T YfJFEs-z J-fLmeps wnIjLB9e gdpMYh1m NJzRuLND IRfcOZ-o LMTJxhlN NrHwrnJk kPPNuUuo 0joPKOx3 sLewpRjn ce2zlTGm kvSWMO0m 9pbbElTW vgpsQKxM MD3WKzUE 8xvV8r0b QuX9S-85 QMvcxAT- 671QLxNO AA03Mp8r LwPqzhvE uFF4mXCz i2qsgkse HTE4Punk 5kndJ1H4 9-1SX0xD",
       "canopy": "YyUvmyGx",
       "tiers": [
         "0:0 T3 fallback",
@@ -5558,7 +5558,7 @@
       ]
     },
     "showcase/scope-ellipsis-coordination.json#/cases/2/analyses/2": {
-      "frames": "T60DLLf3 odOlgMgZ XjdXSE8z hGHXg_C8 JdK0UZEY s0KgKiqa -AG7kfrm 1UNbA3BQ m0mf_avI fIUKTW8j _9kxvTrV 8JhYiHea cGHCVG5d CBXruo_7 YNaLmBhH WtsVXkIo q8bNf8ZZ o1O4M8VB YbNXI3Tb hkixEsni TL1Y0aCz 9zm9HzO- caw7lqYG hY0dUE3D Ma50dIK3 0CQATP-9 Kely-HNI txPsxYZ- 3Bi0Y3QW UF_11dvY fuwjiCFQ styFQyhZ wR1_lrid vk7rKPi8 Wh1aLO8h V1LkUdQH yQeDZGkK lCBe_Uy4 IC-sup2W xJ2tyI63",
+      "frames": "T60DLLf3 odOlgMgZ XjdXSE8z hGHXg_C8 JdK0UZEY s0KgKiqa -AG7kfrm 1UNbA3BQ m0mf_avI fIUKTW8j _9kxvTrV 8JhYiHea cGHCVG5d CBXruo_7 YNaLmBhH WtsVXkIo q8bNf8ZZ o1O4M8VB YbNXI3Tb hkixEsni TL1Y0aCz 9zm9HzO- caw7lqYG hY0dUE3D Ma50dIK3 0CQATP-9 Kely-HNI txPsxYZ- 3Bi0Y3QW UF_11dvY fuwjiCFQ styFQyhZ wR1_lrid vk7rKPi8 Wh1aLO8h V1LkUdQH yQeDZGkK lCBe_Uy4 IC-sup2W AAFK3Jr1",
       "canopy": "VD84qbVK",
       "tiers": [
         "0:0 T3 fallback",
@@ -5578,7 +5578,7 @@
       ]
     },
     "showcase/scope-ellipsis-coordination.json#/cases/2/analyses/3": {
-      "frames": "Kyu6ZnVj ow24mNhd iffxjS4T 7Zllw1Ff kG_VUuE- gitmYvvc N6tSHjl7 PKU-bSoo b_TcNWsV dMEsbkUe h91efBfG -Zw_qzOv UKj62pWz 4NknkzSw Mw0CsnY7 s_zl5hJR bWEjPlrE ZEENyzgN 6fBXNb0m 1_BWstrX _eK-he2Z YKiFN-D3 hxKuBXYC HNJgDsj7 _ycsNNkE yu-tjDCb Yp44gDx4 _lGVYy-f SrnTIimv MGBJXyMj RWoBNX-8 _pVmFUps NQlJVboq yPh5gGBT hoSsC4eO hwJ0DXcP iyZV3H6T ypsa6WMh ARmcZubT akgJgNro",
+      "frames": "Kyu6ZnVj ow24mNhd iffxjS4T 7Zllw1Ff kG_VUuE- gitmYvvc N6tSHjl7 PKU-bSoo b_TcNWsV dMEsbkUe h91efBfG -Zw_qzOv UKj62pWz 4NknkzSw Mw0CsnY7 s_zl5hJR bWEjPlrE ZEENyzgN 6fBXNb0m 1_BWstrX _eK-he2Z YKiFN-D3 hxKuBXYC HNJgDsj7 _ycsNNkE yu-tjDCb Yp44gDx4 _lGVYy-f SrnTIimv MGBJXyMj RWoBNX-8 _pVmFUps NQlJVboq yPh5gGBT hoSsC4eO hwJ0DXcP iyZV3H6T ypsa6WMh ARmcZubT dL6nvsla",
       "canopy": "9uGsJ79F",
       "tiers": [
         "0:0 T3 fallback",
@@ -5598,7 +5598,7 @@
       ]
     },
     "showcase/scope-ellipsis-coordination.json#/cases/2/analyses/4": {
-      "frames": "UOrHlfmA TGBindU_ Xd7vDcWr G2i8e7z4 _sXk4hoM ZDskpMOz Pmr4MzN3 julAW2_T hc4x79na vQxDti_A kuusFREb Iyth2sHZ pZKeeKsJ HyrqFS2f hnHiQf49 fBlwLjav oN8cBV45 NZrzk44b 8LzshFcu eXHlEfkb u49IW-zT 1rBcQdho 26SLr9R_ A3m6m8p9 8Gmf8hgk Wz5yzVMY 89A9-G8E KP-8xuR_ NcniiSky xoreVe96 nJ4o0wqE 4oOvW77v hwv4bwRY VCbQvWhG kH0flyqr IpJgzF-a 4fbIs80M bN6C_LqC 7a06LeJ7 -cR8brJH",
+      "frames": "UOrHlfmA TGBindU_ Xd7vDcWr G2i8e7z4 _sXk4hoM ZDskpMOz Pmr4MzN3 julAW2_T hc4x79na vQxDti_A kuusFREb Iyth2sHZ pZKeeKsJ HyrqFS2f hnHiQf49 fBlwLjav oN8cBV45 NZrzk44b 8LzshFcu eXHlEfkb u49IW-zT 1rBcQdho 26SLr9R_ A3m6m8p9 8Gmf8hgk Wz5yzVMY 89A9-G8E KP-8xuR_ NcniiSky xoreVe96 nJ4o0wqE 4oOvW77v hwv4bwRY VCbQvWhG kH0flyqr IpJgzF-a 4fbIs80M bN6C_LqC 7a06LeJ7 jbYv3XlG",
       "canopy": "mD-B5EXG",
       "tiers": [
         "0:0 T3 fallback",
@@ -5698,7 +5698,7 @@
       ]
     },
     "showcase/scope-ellipsis-coordination.json#/cases/2/analyses/9": {
-      "frames": "OBkMIdru L-zgecxg hwWEHgII cKARls9A PC39e3hx B7lJKCrp cdxl4_YS n60sVJkX ktUaUZXg -qF6P6Yx L2RouVrF BJXoYQu8 bc388iwe 9-cBdClp iVjW31GU 1EtKdHPB LiYg8bcQ Tpa-ejP2 S55-Pqls A1nMxT6l ZvVzJ41T 2BLbsVsf SNOVrzAy fDLWi7zd 4xib8jic 2pI1XGIF 6H2CuqNr z4i7Re3p VjT37dHV _VhK9ZTk gWpy-Qzx 582Ej97z oOo-YBIy 6N5NoP0f tsi4eUOI 0Mqb-vVo GJAdt-y5 RL338L9t asStl6WB kDz08sHh",
+      "frames": "OBkMIdru L-zgecxg hwWEHgII cKARls9A PC39e3hx B7lJKCrp cdxl4_YS n60sVJkX ktUaUZXg -qF6P6Yx L2RouVrF BJXoYQu8 bc388iwe 9-cBdClp iVjW31GU 1EtKdHPB LiYg8bcQ Tpa-ejP2 S55-Pqls A1nMxT6l ZvVzJ41T 2BLbsVsf SNOVrzAy fDLWi7zd 4xib8jic 2pI1XGIF 6H2CuqNr z4i7Re3p VjT37dHV _VhK9ZTk gWpy-Qzx 582Ej97z oOo-YBIy 6N5NoP0f tsi4eUOI 0Mqb-vVo GJAdt-y5 RL338L9t asStl6WB l3SdxbK9",
       "canopy": "kJK9ODV_",
       "tiers": [
         "0:0 T3 fallback",

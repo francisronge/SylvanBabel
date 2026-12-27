@@ -224,8 +224,9 @@ export function checkSettledPathIndependence(trace, thresholds = CAMERA_THRESHOL
  * bounds there ('bounds-clipped'), and does not pin the stage envelope to one
  * edge while a large share of the view stays empty opposite ('pinned').
  * A completed tree fitted beside the Replay panel (`frame.panel`) also keeps
- * every painted corner off the panel ('behind-panel'), and counts as pinned to the
- * right or the top only if the panel leaves it room to move towards the centre.
+ * every painted corner off the panel ('behind-panel'), stands centred between the
+ * canvas's sides ('off-centre'), and counts as pinned to the top only if the panel
+ * leaves it room to move down.
  */
 export function checkContentPlacement(trace, thresholds = CAMERA_THRESHOLDS) {
   const found = collect();
@@ -249,7 +250,10 @@ export function checkContentPlacement(trace, thresholds = CAMERA_THRESHOLDS) {
     const behind = (dx = 0, dy = 0) => Math.max(0, ...corners.map(({ x, y }) => Math.min(y + dy - panel.top, panel.right - x - dx)));
     if (behind() > thresholds.clipPx) found.add({ ...place, subtype: 'behind-panel', measure: round(behind()),
       detail: `at ${poseText(pose)}, the finished picture reaches ${round(behind())} px behind the Replay panel` }, source);
-    const held = { right: behind(-thresholds.pinPx) > 0, top: behind(0, thresholds.pinPx) > 0 };
+    const aside = panel && envelope ? (envelope.left + envelope.right - view.left - view.right) / 2 : 0;
+    if (Math.abs(aside) > thresholds.centrePx) found.add({ ...place, subtype: 'off-centre', measure: round(Math.abs(aside)),
+      detail: `at ${poseText(pose)}, the finished picture stands ${round(aside)} px to one side of the centre` }, source);
+    const held = { top: behind(0, thresholds.pinPx) > 0 };
     if (envelope) for (const [low, high, extent] of [['left', 'right', view.right - view.left], ['top', 'bottom', view.bottom - view.top]]) {
       const gapLow = low === 'left' ? envelope.left - view.left : envelope.top - view.top;
       const gapHigh = high === 'right' ? view.right - envelope.right : view.bottom - envelope.bottom;
