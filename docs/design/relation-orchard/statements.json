@@ -1,0 +1,550 @@
+{
+  "A1": [
+    [
+      "The clause is assembled with the wh-DP in object position.",
+      "Which book is pronounced as the object of buy. The clause has no higher wh-occurrence yet."
+    ],
+    [
+      "The wh-DP moves to Spec,CP.",
+      "The complete DP moves from object position to Spec,CP. The lower DP occurrence is silent, and the higher occurrence is pronounced."
+    ]
+  ],
+  "A2": [
+    [
+      "The clause is assembled with did in T and an empty C.",
+      "Did is pronounced in T, while C is silent. The clause is complete before head movement."
+    ],
+    [
+      "Did moves from T to C.",
+      "The auxiliary moves from its T position to C. Its T occurrence is silent, and the C occurrence is pronounced."
+    ]
+  ],
+  "A3": [
+    [
+      "The tense affix is generated in T above its verbal host.",
+      "The base structure contains past-tense -ed in T and the bare verb laugh inside VP. The affix has not yet lowered."
+    ],
+    [
+      "The tense affix lowers to the verbal host.",
+      "The -ed affix moves from T into the complex verbal head. Its higher occurrence is silent, while the verb remains stationary and the lower affix is pronounced."
+    ]
+  ],
+  "B": [
+    [
+      "The embedded clause is assembled with Which book in object position.",
+      "Which book is pronounced as the object of filed in the embedded clause. No higher occurrence exists yet."
+    ],
+    [
+      "The wh-DP moves to the embedded CP edge.",
+      "Which book moves from the embedded object position to the edge of the embedded CP. The lower occurrence becomes silent and the edge occurrence is pronounced."
+    ],
+    [
+      "The matrix clause is assembled around the embedded CP.",
+      "The embedded edge occurrence remains pronounced while the matrix clause is built with did in T and a silent C."
+    ],
+    ["Did moves from T to C.", "The auxiliary moves from T to C. The lower T occurrence is silent and the C occurrence is pronounced."],
+    [
+      "The wh-DP reaches matrix Spec,CP and its occurrences are identified.",
+      "The DP moves from the embedded CP edge to matrix Spec,CP. The lower edge occurrence becomes silent, and the matrix, intermediate, and base occurrences are identified as one DP."
+    ]
+  ],
+  "C": [
+    [
+      "The matrix predicate and infinitival TP are assembled with PRO as the embedded subject.",
+      "John promised is followed by an infinitival TP whose subject is silent PRO. The infinitival clause is complete before the controller is established."
+    ],
+    [
+      "John controls the silent embedded PRO subject.",
+      "John is the controller of PRO in the infinitival clause. The controller and the controlled subject are linked within that infinitival domain."
+    ]
+  ],
+  "C2": [
+    [
+      "John binds the anaphor himself.",
+      "John is the binder of himself, and the anaphor is licensed inside the local V-prime domain that John c-commands."
+    ]
+  ],
+  "C4": [
+    [
+      "The matrix and embedded clauses are assembled with two independent referential DPs.",
+      "John and he occupy their positions in the two clauses before their references are identified as the same."
+    ],
+    [
+      "John and he are interpreted as coreferential.",
+      "John and he are assigned the same discourse reference. This interpretation introduces no control or movement dependency."
+    ]
+  ],
+  "C5": [["Mia is the predicand of laughed.", "The subject Mia is the predicand of the verbal predicate laughed."]],
+  "D": [
+    [
+      "T values the subject’s phi-features and Case.",
+      "T agrees with the girls, valuing its phi-features as 3PL and licensing nominative Case on the subject. The girls bears the resulting 3PL and NOM values."
+    ]
+  ],
+  "D3": [
+    [
+      "One T probe agrees with the subject and object DPs.",
+      "The single T probe agrees with We and you in the same step. Both goals participate in successful multiple agreement."
+    ]
+  ],
+  "D4": [
+    [
+      "The first Agree cycle searches the probe complement but cannot value the probe.",
+      "Cycle 1 searches from v toward Noa, but Noa is inaccessible, so the probe remains unvalued and the cycle fails."
+    ],
+    [
+      "The external argument becomes available to the second Agree cycle.",
+      "After Mia is merged as the external argument, cycle 2 agrees with Mia and succeeds. The same probe is valued through this second cycle."
+    ]
+  ],
+  "D5": [
+    ["The nominal elements share one Case feature.", "D, Num, A, and N all bear the shared Case value associated with the three red books."]
+  ],
+  "D6": [
+    [
+      "The PP and its complete nominal feature-bearing structure are assembled.",
+      "The PP contains Af, K, the number head, and the nominal hestum before Case assignment and feature collection."
+    ],
+    [
+      "P assigns dative Case while K collects number and gender.",
+      "First, P assigns DAT to K. Next, K agrees with Num and receives PL, then agrees with the nominal source and receives MASC. These three operations build the complete feature set on K."
+    ]
+  ],
+  "D7": [
+    [
+      "The higher DP values the first probe and unlocks dependent Case.",
+      "In step 1, the T probe agrees with the higher DP Aya while its Case remains unvalued. This establishes the probe state required for dependent Case."
+    ],
+    [
+      "The unlocked probe assigns dependent Case to the lower DP.",
+      "In step 2, the active T probe assigns DEP Case to the lower DP Noa. The higher DP remains the earlier dependent-Case participant."
+    ]
+  ],
+  "E1": [
+    [
+      "The matrix C-prime is assembled with the wh-DP inside the complex NP.",
+      "Which book is pronounced as the object of read inside the claim that Noa read. The matrix clause is complete before extraction."
+    ],
+    [
+      "The wh-DP moves from the complex-NP object position to matrix Spec,CP.",
+      "Which book moves from the embedded object position to matrix Spec,CP. The lower occurrence is silent and the matrix occurrence is pronounced."
+    ],
+    [
+      "The completed A-bar chain violates the bounding-node condition.",
+      "The chain crosses the embedded TP, the containing NP, and the matrix TP. Because these bounding nodes intervene, the completed analysis is illicit."
+    ]
+  ],
+  "E2": [
+    [
+      "The clause is assembled through the complete vP.",
+      "Sara is at the edge of vP and the verbal complement is present before the phase property is added."
+    ],
+    [
+      "The derivation contains a vP phase with an edge position.",
+      "The vP is designated as a phase and Sara is its edge occurrence. No transfer or movement operation is added in this step."
+    ]
+  ],
+  "E4": [
+    ["The vP is identified as a phase with Sara at its edge.", "The vP is a phase and Sara occupies its edge."],
+    [
+      "The VP complement is transferred.",
+      "The VP complement of the vP phase is transferred to the interfaces, while Sara remains at the phase edge."
+    ]
+  ],
+  "E4b": [
+    ["The embedded finite CP is identified as a phase.", "The embedded CP headed by que is a phase, with que at its edge."],
+    ["The embedded TP complement is transferred.", "The TP complement of the embedded CP is transferred to the interfaces."],
+    [
+      "The matrix T probe cannot agree with the embedded subject after transfer.",
+      "The matrix T probe cannot access os alunos because that DP remains inside the transferred embedded TP. The long-distance agreement is therefore illicit, and the analysis receives the starred judgment."
+    ]
+  ],
+  "E5": [
+    [
+      "The middle predicate is assembled with photographs in V and the ocean as its complement.",
+      "The lexical verb photographs and its object the ocean are built inside VP, with an empty v above them. No movement has applied yet."
+    ],
+    [
+      "Photographs raises from V to v while the ocean remains its internal argument.",
+      "Photographs moves from V to v. The lower V occurrence becomes silent, while the ocean stays as the complement of V."
+    ],
+    [
+      "The ocean moves from complement of V to Spec,vP.",
+      "The ocean moves to Spec,vP, leaving a silent lower occurrence in the complement position. This creates the middle movement whose locality will be evaluated next."
+    ],
+    [
+      "The completed middle movement is too short.",
+      "The ocean has moved directly from the complement of V to Spec,vP without an intervening facilitating projection. The resulting analysis is illicit."
+    ]
+  ],
+  "E6": [
+    [
+      "The clausal complement is merged in the lower object position of believed.",
+      "That Noa left is pronounced as the complement of believed. The matrix clause is built before the clausal movement."
+    ],
+    [
+      "The CP moves to the matrix CP edge.",
+      "The CP moves from the object position to the matrix CP edge. Its lower occurrence becomes silent and the matrix occurrence is pronounced."
+    ],
+    [
+      "The completed CP chain is compared with the landing hierarchy.",
+      "The completed chain has a CP origin and a CP landing, while the lower TP, vP, and VP landing regions are forbidden for this movement. The chain therefore receives the authored improper-movement judgment."
+    ]
+  ],
+  "E7": [
+    [
+      "The plural subject DP and singular finite predicate are built as separate workspace objects.",
+      "The girls is plural, while arrives has third-person singular present morphology. The two objects are separate before the clause is assembled."
+    ],
+    [
+      "External Merge assembles the deviant input as one complete TP.",
+      "The TP combines the plural subject the girls with singular present arrives. The agreement mismatch is now present in one clause."
+    ],
+    [
+      "The completed analysis receives an illicit agreement verdict.",
+      "The plural subject requires plural present agreement, but arrives is third-person singular. The complete TP is therefore judged illicit."
+    ]
+  ],
+  "F": [
+    [
+      "Both conjuncts are assembled with a pronounced VP.",
+      "The first conjunct contains Lena read the book, and the second conjunct initially contains its full VP before ellipsis applies."
+    ],
+    [
+      "The second conjunct contains an unpronounced VP recoverable from the first conjunct.",
+      "The second conjunct’s VP is left unpronounced and is interpreted from the corresponding VP in the first conjunct. Its internal structure remains present in the silent domain."
+    ]
+  ],
+  "F5": [
+    [
+      "The VP is base-generated in its lower position.",
+      "The lower VP contains Kan, xiaoshuo, ta, and the remaining verbal material before movement or partial deletion."
+    ],
+    [
+      "The complete VP moves to the left edge, creating higher and lower occurrences.",
+      "The VP moves to the left edge. The higher occurrence is pronounced, the lower occurrence is silent, and the two positions are treated as copies of one VP."
+    ],
+    [
+      "PF deletes only the DP inside the lower VP copy.",
+      "Only the lower VP’s DP xiaoshuo is deleted at PF. The lower V remains pronounced, and the higher VP and the lower VP occurrence remain in the derivation."
+    ]
+  ],
+  "G": [
+    [
+      "The coordination is assembled with the object dominated by its first predicate.",
+      "The coordination is assembled with the object initially dominated by the second predicate. Sam caught and Alex cooked are built with one overt object, a fish."
+    ],
+    [
+      "The object is shared by both conjuncts.",
+      "The DP a fish is simultaneously dominated by the VP of caught and the VP of cooked. It is one object interpreted as shared across the two conjuncts."
+    ]
+  ],
+  "G3": [
+    [
+      "The serial predicate structure is assembled with one overt object.",
+      "The serial predicates da and du are built with the single overt object fufu before sharing is established."
+    ],
+    [
+      "The two serial predicates share the one overt object fufu.",
+      "The two predicate domains both take fufu as their shared object, with the shared argument bearing the OBJ role."
+    ]
+  ],
+  "H": [
+    [
+      "The derivation starts with an abstract root and a past-tense feature.",
+      "The verbal spine contains √LAUGH under v, and T contains the past feature. Neither has received its surface exponent yet."
+    ],
+    [
+      "PF realizes the root and tense package as laughed.",
+      "First, √LAUGH is realized as laugh. Next, the past feature receives -ed. The resulting root-plus-tense complex is pronounced as laughed."
+    ]
+  ],
+  "H2B": [
+    [
+      "The complete DatP is assembled before lexical insertion.",
+      "DatP contains its Dat head, PP, and nominal root √MIRA before a phrasal exponent is assigned."
+    ],
+    [
+      "The connected DatP is realized as Mirának by the dative exponent -nak.",
+      "The complete DatP receives the dative exponent -nak, and the nominal is pronounced in the surface form Mirának."
+    ]
+  ],
+  "H2C": [
+    [
+      "The root and agreement features correspond to the surface exponents.",
+      "The lexical root and agreement features √BOOK, 3, M, M, and SG correspond in order to /ktab/, /-u/, /-u/, /-h/, and /-h/."
+    ]
+  ],
+  "H3": [
+    null,
+    [
+      "Fission splits that terminal into person and plural outputs.",
+      "Fission takes the single clitic terminal and produces the person exponent -su and the plural exponent -e. Shared Case and participant features occur on both outputs, while −author belongs to -su and +plural belongs to -e."
+    ]
+  ],
+  "H4": [
+    null,
+    [
+      "Impoverishment delinks plural and everything dependent on it.",
+      "Impoverishment delinks the dependency below second person. In the hierarchy 2 > plural > feminine, plural and the feminine feature dependent on it are removed, leaving second person."
+    ]
+  ],
+  "H5": [
+    null,
+    [
+      "Local Dislocation rebrackets adjacent PF pieces without changing their order.",
+      "The realized pieces are tery, -eer, and -maan. Local Dislocation changes the grouping from [tery] [-eer -maan] to [tery -eer] [-maan] while retaining their linear order."
+    ]
+  ],
+  "H6": [
+    [
+      "Which book moves from object position to the embedded CP edge.",
+      "AbarMove moves which book from the object position to the edge of the embedded CP, leaving the lower occurrence silent and pronouncing the edge occurrence."
+    ],
+    [
+      "Which book moves from the embedded edge to the matrix edge.",
+      "AbarMove moves which book from the embedded CP edge to matrix Spec,CP. The lower edge occurrence becomes silent and the matrix occurrence is pronounced."
+    ],
+    [
+      "The prior and current precedence orders are compared.",
+      "CyclicLinearization compares the order before the second movement with the order after it. The comparison uses the edge occurrence and the current order of which book, Mia, said, that, Noa, and read, and the two precedence statements are compatible."
+    ]
+  ],
+  "I1": [
+    [
+      "The surface clause is assembled with every book in object position.",
+      "The object QP remains pronounced inside VP. No higher LF occurrence has been introduced."
+    ],
+    [
+      "Every book takes scope over the interpreted TP at LF.",
+      "QuantifierRaising relates the pronounced object QP every book to a higher LF occurrence whose scope domain is the surface TP. The higher occurrence is silent and the dependency is covert."
+    ]
+  ],
+  "I6": [
+    [
+      "Both quantifiers enter storage while the surface tree stays unchanged.",
+      "CooperStorage first stores everyone in the VP and stores everyone and someone at the sentence level. The surface syntax remains unchanged."
+    ],
+    [
+      "Everyone is retrieved while someone remains in storage.",
+      "CooperStorage retrieves everyone from the sentence-level store, leaving someone in that store. The surface syntax remains unchanged."
+    ],
+    [
+      "Someone is retrieved from the remaining store.",
+      "CooperStorage retrieves someone from the remaining sentence-level store. The sentence-level store is then empty."
+    ]
+  ],
+  "I7": [
+    [
+      "The negative I head licenses the postverbal n-word.",
+      "Accord relates the negative I head to the postverbal n-word DP. Both bear index 1 and the polarity feature POL with value −."
+    ]
+  ],
+  "I8": [
+    null,
+    [
+      "The exhaustifier licenses the NPI while only associates with the subject focus.",
+      "StrongNPILicensing establishes the exhaustifier–NPI dependency between Exh and a finger and the focus association between only and Mia. Both dependencies use feature D, and the NPI dependency is contained within the focus-association domain."
+    ]
+  ],
+  "I9": [
+    [
+      "Accent on John licenses focus projection through the predicate.",
+      "FProjection relates accented John to the ordered projection nodes praised, VP, I′, and IP. Accent H* and focus feature F are associated with that projection."
+    ]
+  ],
+  "I1b": [
+    [
+      "Three quantifiers bind overt possessive variables in nested semantic domains.",
+      "OperatorVariableBinding relates every critic to their report over the outer verbal domain, some author to their notes over the middle CP, and every editor to their office over the inner verbal domain. Each relation binds its pronounced possessive variable within the stated scope."
+    ]
+  ],
+  "I2": [
+    [
+      "The complete wh-DP is merged in the lower object position.",
+      "Which picture of himself remains pronounced in object position below every student. No higher occurrence or LF interpretation has been introduced."
+    ],
+    [
+      "The complete wh-DP A-bar moves to Spec,CP.",
+      "AbarMove moves the complete wh-DP to Spec,CP, leaving a silent lower occurrence and pronouncing the higher occurrence."
+    ],
+    [
+      "The moved DP is interpreted in a lower position for binding at LF.",
+      "LFReconstruction interprets the silent lower copy of which picture of himself under every student while the higher copy remains the pronounced wh-DP."
+    ]
+  ],
+  "I4": [
+    null,
+    [
+      "The subject is the focus of the clause.",
+      "FocusMarking identifies Mia as the focused constituent, the following T′ as its background sister, and TP as the contrast domain. The focus contrast is between Mia and the predicate."
+    ]
+  ],
+  "J": [
+    null,
+    [
+      "The predicate gave assigns theta roles to its arguments.",
+      "ThetaAssignment relates gave to Ray as Agent, a grape as Theme, and the goal PP to Bill as Goal."
+    ]
+  ],
+  "K": [
+    null,
+    [
+      "The embedded subject A-bar moves to its local CP edge.",
+      "AbarMove moves which student from embedded subject position to the embedded Spec,CP, leaving its lower occurrence silent."
+    ],
+    [
+      "The object wh-DP A-bar moves to the matrix CP edge.",
+      "AbarMove moves what from the embedded object position to matrix Spec,CP, leaving a silent lower occurrence. The dependency is completed before locality is evaluated."
+    ],
+    [
+      "The closer wh-phrase blocks the completed object A-bar chain.",
+      "Intervention relates the what source and landing to the closer which student occurrence and assigns the outcome blocked. IllicitAnalysis assigns a starred judgment to the complete extraction analysis."
+    ]
+  ],
+  "L1": [
+    [
+      "The object DP is merged in its VP-internal argument position.",
+      "Das Buch is base-generated inside the VP. Its higher occurrence and every movement trace are absent."
+    ],
+    [
+      "The object DP leaves the VP and lands above sentential negation.",
+      "RemnantMovement moves the object DP from its VP-internal position to pronounced das Buch above nicht. Its lower occurrence is silent, with the D and N terminals sharing the object's lineage."
+    ],
+    [
+      "The rest of the VP, Auf den Tisch gelegt, fronts as one constituent.",
+      "RemnantMovement moves the VP containing Auf den Tisch gelegt to Spec,CP after the object has evacuated. The four lexical items travel as one constituent, and the lower VP retains silent occurrences for P, D, N, and V while das Buch remains pronounced above nicht."
+    ]
+  ],
+  "L2": [
+    null,
+    [
+      "The nominal projection raises into the specifier of the innermost adjective.",
+      "RollUpMovement moves the base NP into Spec,AP, placing ha-sfarim before ha-adumim. The base NP remains as the silent lower occurrence."
+    ],
+    [
+      "That constituent raises again, past the outer adjective.",
+      "RollUpMovement moves the resulting AP into the outer adjective's Spec,AP, carrying the earlier NP landing inside it."
+    ],
+    [
+      "The whole nominal constituent raises into Spec,DemP, fixing the surface order.",
+      "RollUpMovement moves the larger AP into Spec,DemP, yielding the order ha-sfarim ha-adumim ha-gdolim ha-ele. The three successive movements are retained in the final derivation."
+    ]
+  ],
+  "L3": [
+    [
+      "The verb phrase containing the internal argument moves to the specifier of the by-phrase.",
+      "Smuggling moves the VP containing the internal argument to the position above the by-phrase, across the external argument Noa. The carrier is the VP and the passenger is the book DP."
+    ],
+    [
+      "The internal argument then A-moves out of the landed carrier to subject position.",
+      "AMove moves the book DP from the landed carrier to subject position. The earlier Smuggling step makes this local movement possible."
+    ]
+  ],
+  "M1": [
+    null,
+    [
+      "The wh-filler licenses an ordinary object gap and a parasitic gap in the adjunct.",
+      "ParasiticGap relates the pronounced wh-filler to the ordinary object gap and to the parasitic gap inside the adjunct. The ordinary gap is the movement source, while the adjunct gap is licensed by the same filler."
+    ]
+  ],
+  "M2": [
+    [
+      "Both conjuncts are assembled with their object positions available before shared extraction.",
+      "The two conjunct clauses are assembled with who in each object position. No shared landing has been introduced, and the matrix predicate know is not yet attached."
+    ],
+    [
+      "One wh-DP is extracted across both conjuncts.",
+      "AcrossTheBoardMovement relates the two conjunct-internal who occurrences to one pronounced landing. Each source has its own silent trace witness."
+    ],
+    [
+      "The completed embedded CP is selected by know.",
+      "The matrix predicate know then combines with the embedded CP after the across-the-board dependency is established."
+    ]
+  ],
+  "M3": [
+    [
+      "The primary predicate and the additional predicate are built as separate clauses.",
+      "The matrix clause and the additional conjunct clause are built separately. The additional clause still contains its pronounced Dompteuse subject, and no movement has occurred."
+    ],
+    [
+      "The subject is removed from the additional clause and remerged in the primary predicate.",
+      "SidewardMovement takes the Dompteuse subject from the additional clause and remerges it in the primary predicate. The source occurrence is silent and the landing occurrence is pronounced while the clauses remain separate."
+    ],
+    [
+      "The two clauses are externally merged as one coordination.",
+      "External Merge combines the two clauses into one coordination. The silent source and pronounced landing of SidewardMovement remain in the coordinated structure."
+    ]
+  ],
+  "N1": [
+    [
+      "The VP host and AdvP adjunct are built as separate phrases.",
+      "The VP host and the AdvP adjunct are built separately before they combine."
+    ],
+    [
+      "The AdvP is Pair-Merged with the VP host.",
+      "PairMerge combines quietly with the VP host while the VP remains the projecting phrase. The ordinary syntactic branches are preserved."
+    ]
+  ],
+  "N2": [
+    null,
+    [
+      "Who A-bar moves from the adjunct object position to matrix Spec,CP.",
+      "AbarMove moves who from the object position inside the temporal adjunct to matrix Spec,CP, leaving the lower occurrence silent. The extraction judgment is postponed."
+    ],
+    [
+      "Extraction from inside the temporal adjunct is blocked.",
+      "BlockedExtraction relates the lower who occurrence, the matrix landing, and the temporal adjunct CP, assigning the outcome blocked. IllicitAnalysis assigns a starred extraction judgment to the complete CP analysis."
+    ]
+  ],
+  "N3": [
+    null,
+    [
+      "Cooked and the books are interpreted together as an idiom inside VP.",
+      "IdiomChunkCointerpretation relates cooked and the books as the two chunks interpreted together within VP. The subject Julie lies outside that interpretation domain."
+    ]
+  ],
+  "O1B": [
+    [
+      "The complete subject DP is assembled with all of its material pronounced.",
+      "The subject DP is fully pronounced: The combines with students before PF deletion."
+    ],
+    [
+      "The complete subject DP is unpronounced.",
+      "EllipsisDeletion targets the subject DP and makes its D and N terminals unpronounced while preserving the DP structure."
+    ]
+  ],
+  "O2": [
+    null,
+    [
+      "The filler has an ordinary object gap and a connected parasitic dependency inside the subject DP.",
+      "ParasiticGap relates which monument to the ordinary object gap and to the parasitic gap inside the subject's infinitival complement. The ordinary gap and parasitic gap form one connected dependency, with no blocked edge."
+    ]
+  ],
+  "O5": [
+    null,
+    [
+      "The teacher raises from Spec,VoiceP to Spec,TP.",
+      "AMove moves the teacher from Spec,VoiceP to Spec,TP, leaving a silent lower occurrence. Mina remains in Spec,ApplP."
+    ],
+    [
+      "Mina moves into the lower Spec,FocP with DAT and a new unvalued Case slot.",
+      "AbarMove moves Mina from Spec,ApplP to the lower Spec,FocP, and FeatureBundle records DAT in the first Case slot and an unvalued second slot."
+    ],
+    [
+      "The teacher moves to the higher Spec,FocP and c-commands Mina.",
+      "AbarMove moves the teacher from Spec,TP to the higher Spec,FocP. FeatureBundle records two unvalued Case slots on the higher teacher occurrence, which c-commands Mina."
+    ],
+    [
+      "CP case evaluation yields DAT–ACC on Mina and NOM–NOM on the teacher.",
+      "FeatureBundle first values Mina's two slots as DAT and ACC, then values the teacher's two slots as NOM and NOM. This is the final Case evaluation after movement."
+    ]
+  ],
+  "O6": [
+    null,
+    [
+      "The reflexive depends jointly on two antecedents.",
+      "SplitAntecedence relates themselves to both Kyle and Sten as its antecedents. The dependent therefore has two antecedent links."
+    ]
+  ]
+}

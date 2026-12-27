@@ -10,6 +10,8 @@ import {
 } from '../docs/research/relation-orchard/source-research-images.ts';
 import { archivedExampleArchetypes, rawCases } from '../docs/design/visual-relations-lab-cards.ts';
 import postcss from 'postcss';
+import { normalizeParseBundle } from '../server/babelParser/parseNormalization.js';
+import { written } from '../docs/design/relation-orchard/trees.ts';
 
 // The Relation Orchard's cards are examples of what Babel draws. Their page
 // cannot load the app's stylesheet, so these checks keep the conditions a card
@@ -18,8 +20,9 @@ import postcss from 'postcss';
 
 const root = new URL('../', import.meta.url);
 const read = path => readFile(new URL(path, root), 'utf8');
-const PAGES = ['docs/design/babel-visual-relations-research.production-only-audit.html',
-  'docs/research/relation-orchard/orchard.html'];
+const LAB = 'docs/design/babel-visual-relations-research.production-only-audit.html';
+const ORCHARD = 'docs/research/relation-orchard/orchard.html';
+const PAGES = [LAB, ORCHARD];
 const FONTS = 'docs/research/relation-orchard/fonts.css';
 const faceKey = face => ['font-family', 'font-style', 'font-weight', 'unicode-range']
   .map(name => new RegExp(`${name}:\\s*([^;]+);`).exec(face)?.[1].replace(/["']/g, '').trim() ?? '').join(' | ');
@@ -49,12 +52,10 @@ test('the Orchard loads every font face the app loads', async () => {
   }
 });
 
-test('Orchard pages size only the tree canvas, not the nested svg of a scrolling plaque', async () => {
-  for (const page of PAGES) {
-    const html = await read(page);
-    assert.doesNotMatch(html, /\.babel-render-mount svg\s*\{/, page);
-    assert.match(html, /\.babel-render-mount svg\[data-babel-tree="true"\]\s*\{\s*width: 100%;\s*height: 100%;/, page);
-  }
+test('the lab page sizes only the tree canvas, not the nested svg of a scrolling plaque', async () => {
+  const html = await read(LAB);
+  assert.doesNotMatch(html, /\.babel-render-mount svg\s*\{/);
+  assert.match(html, /\.babel-render-mount svg\[data-babel-tree="true"\]\s*\{\s*width: 100%;\s*height: 100%;/);
 });
 
 test('a card\'s Replay chrome is styled by the app\'s own rules, not a hand-made copy', async () => {
@@ -71,8 +72,36 @@ test('a card\'s Replay chrome is styled by the app\'s own rules, not a hand-made
     const link = /<link rel="stylesheet" href="([^"?]*replay-chrome\.css)(?:\?[^"]*)?">/.exec(html);
     assert(link, `${page} does not load ${REPLAY_CHROME_PATH}`);
     assert.equal(new URL(link[1], new URL(page, root)).href, new URL(REPLAY_CHROME_PATH, root).href);
-    // Inside a card the app's element resets must beat the page's own element rules.
+    // Inside a lab card the app's element resets must beat the page's own element rules.
     assert(link.index > html.indexOf('</style>'), `${page} must load ${REPLAY_CHROME_PATH} after its own styles`);
+  }
+});
+
+test('the published Orchard shows every public card, drawn with marks that exist, in the contract models write to', async () => {
+  const { families, uses, trees } = JSON.parse(await read('docs/design/relation-orchard/drawings.json'));
+  const vocabulary = await read('docs/design/visual-relations-vocabulary.tsx');
+  const marks = [.../visualPrimitiveNames: PrimitiveName\[\] = \[([\s\S]*?)\];/.exec(vocabulary)[1].matchAll(/'([^']+)'/g)].map(match => match[1]);
+  assert.deepEqual(Object.keys(uses), marks, 'the drawings name exactly the marks Babel has');
+  assert.deepEqual(Object.keys(JSON.parse(await read('docs/design/relation-orchard/mark-selectors.json'))), marks);
+  const cards = new Map(written.map(card => [card.archetype.split('.')[0], card]));
+  assert.deepEqual(trees.map(tree => tree.code).sort(), Object.keys(orchardSourceCitations).sort());
+  const text = await read('docs/design/relation-orchard/copy.json');
+  const relations = trees.reduce((sum, tree) => sum + tree.claims.length, 0);
+  assert.ok(text.includes(`${relations} relations on ${trees.length} trees`) && text.includes(`All ${marks.length} marks`), 'the page counts what it shows');
+  for (const tree of trees) {
+    const card = cards.get(tree.code);
+    assert.ok(families.includes(tree.group), `${tree.code}: unknown family`);
+    assert.equal(tree.sentence, card.sentence, `${tree.code}: the drawing is of another sentence`);
+    assert.deepEqual(tree.claims, card.derivationStages.flatMap(stage => stage.relations), `${tree.code}: the drawing is of other relations`);
+    const authored = node => ({
+      label: node.label, ...(node.children?.length ? { children: node.children.map(authored) } : {}),
+      ...Object.fromEntries(['word', 'silent', 'lineageId'].filter(key => node[key] !== undefined).map(key => [key, node[key]])), id: node.id
+    });
+    assert.doesNotThrow(() => normalizeParseBundle({ derivationStages: card.derivationStages.map(stage => ({
+      statement: stage.statement, stageRecord: stage.stageRecord, relations: stage.relations,
+      workspace: stage.workspaceForest.map(root => root.id), nodes: stage.workspaceForest.map(authored),
+      ...(stage.realizations ? { realizations: stage.realizations } : {})
+    })) }, 'minimalism', card.sentence, 'gpt', true, { spellout: true }), `${tree.code}: Babel would refuse this derivation`);
   }
 });
 
@@ -135,7 +164,7 @@ test('the application owns the drawing stylesheet and both Orchard pages load it
   for (const location of ['../docs/design/babel-visual-relations-research.production-only-audit.html',
     '../docs/research/relation-orchard/orchard.html']) {
     const url = new URL(location, import.meta.url), html = await readFile(url, 'utf8');
-    const href = html.match(/<link rel="stylesheet" href="([^"]*relation-visuals.css)"/)[1];
+    const href = html.match(/<link rel="stylesheet" href="([^"?]*relation-visuals.css)(?:\?[^"]*)?"/)[1];
     assert.equal(new URL(href, url).href, publishedUrl.href);
     const inline = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n');
     assert.doesNotMatch(inline, /\.babel-agree-cycle-badge circle|\.babel-control-domain\s*\{/);

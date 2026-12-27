@@ -1,13 +1,14 @@
 import { inlineWorkerPlugin } from './inlineWorkerPlugin.mjs';
 import { build } from 'esbuild';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { copyFile, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { buildReplayChromeCss, REPLAY_CHROME_PATH } from './orchardReplayChrome.mjs';
 
-// Both published Orchard pages load identical artifacts. Build from the same
-// TreeVisualizer and styles used by the app; cards provide data and chrome only.
+// The lab page that scripts/verifyRelationOrchard.cjs checks card by card. Build
+// from the same TreeVisualizer and styles used by the app; cards provide data
+// and chrome only.
 await build({
   plugins: [inlineWorkerPlugin()],
   absWorkingDir: fileURLToPath(new URL('..', import.meta.url)),
@@ -16,10 +17,29 @@ await build({
   bundle: true, format: 'iife', jsx: 'automatic', minify: true,
   define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env.DEV': 'false' }
 });
-await copyFile(
-  new URL('../docs/design/visual-relations-current-lab.production-only-audit.r96.bundle.js', import.meta.url),
-  new URL('../docs/research/relation-orchard/relation-orchard.bundle.js', import.meta.url)
-);
+
+// The published Orchard and the research site's live figures. They share the
+// renderer through common chunks, which load only when a tree opens.
+const published = new URL('../docs/research/relation-orchard/', import.meta.url);
+for (const file of await readdir(published)) {
+  if (/^(orchard|research|chunk-.*)\.js$/.test(file)) await rm(new URL(file, published));
+}
+// The app serves its logo from the site's root, which these pages do not own.
+const logo = await readFile(new URL('../public/babellogo-320.webp', import.meta.url), 'base64');
+const inlineLogo = { name: 'inline-logo', setup: ({ onLoad }) => onLoad({ filter: /RootLogo\.tsx$/ }, async ({ path }) => ({
+  contents: (await readFile(path, 'utf8')).replaceAll('/babellogo-320.webp', `data:image/webp;base64,${logo}`), loader: 'tsx'
+})) };
+await build({
+  plugins: [inlineWorkerPlugin(), inlineLogo],
+  absWorkingDir: fileURLToPath(new URL('..', import.meta.url)),
+  entryPoints: { orchard: 'docs/design/relation-orchard/app.tsx', research: 'docs/design/relation-orchard/research.tsx' },
+  outdir: fileURLToPath(published), chunkNames: 'chunk-[hash]', splitting: true,
+  bundle: true, format: 'esm', target: 'es2022', jsx: 'automatic', minify: true,
+  define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env.DEV': 'false' }
+});
+for (const sheet of ['orchard.css', 'kit.css']) {
+  await copyFile(new URL(`../docs/design/relation-orchard/${sheet}`, import.meta.url), new URL(sheet, published));
+}
 // The published research site cannot reach components/, so it keeps an exact
 // copy of the app's drawing stylesheet; tests/orchardAppParity.test.mjs checks it.
 await copyFile(
@@ -61,7 +81,7 @@ for (const page of [
   const location = new URL(page, import.meta.url);
   const html = await readFile(location, 'utf8');
   let updated = html;
-  for (const match of html.matchAll(/(?:src|href)="([^"?]+(?:\.bundle\.js|source-citations\.css|fonts\.css|replay-chrome\.css))(?:\?[^\"]*)?"/g)) {
+  for (const match of html.matchAll(/(?:src|href)="([^"?]+(?:\.bundle\.js|orchard\.js|orchard\.css|kit\.css|relation-visuals\.css|source-citations\.css|fonts\.css|replay-chrome\.css))(?:\?[^\"]*)?"/g)) {
     const bytes = await readFile(new URL(match[1], location));
     const version = createHash('sha256').update(bytes).digest('hex').slice(0, 12);
     updated = updated.replace(match[0], match[0].replace(/=".*"$/, `="${match[1]}?v=${version}"`));

@@ -154,7 +154,7 @@ test('movement passes behind the letters of visible labels, continuous across a 
 });
 
 test('cyclic ordering captions stay clear of Replay in desktop and narrow views', async () => {
-  const orchardHtml = await readFile(new URL('../../docs/research/relation-orchard/orchard.html', import.meta.url), 'utf8');
+  const orchardHtml = await readFile(new URL('../../docs/design/babel-visual-relations-research.production-only-audit.html', import.meta.url), 'utf8');
   const orchardStyles = [...orchardHtml.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(match => match[1]).join('\n');
   const runtime = await buildQualificationReviewRuntime({ entrySource: `
     import React from 'react'; import {createRoot} from 'react-dom/client';

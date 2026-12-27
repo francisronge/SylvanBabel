@@ -1,0 +1,127 @@
+/* What the orchard and the research page both draw: outlines, marks and the live tree. */
+.drawing {
+  display: block;
+  overflow: visible;
+  max-width: 100%;
+  height: auto;
+}
+.drawing * {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.drawing .b {
+  stroke: var(--bark);
+  stroke-width: 1px;
+  opacity: 0.75;
+  transition:
+    opacity 0.2s,
+    stroke 0.2s;
+}
+.drawing .s {
+  stroke: #4fe0a6;
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+}
+.drawing .d {
+  stroke-dasharray: 4 4;
+}
+.drawing .f {
+  fill: #4fe0a6;
+}
+.drawing .t {
+  opacity: 0.5;
+  stroke-width: 1px;
+}
+.drawing text {
+  fill: #4fe0a6;
+  font-family: 'Crimson Pro', serif;
+  font-style: italic;
+}
+.drawing .w {
+  fill: #4fe0a61c;
+}
+.live {
+  position: relative !important;
+  min-width: 0;
+}
+.live > *,
+.live > * > * {
+  background: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.live svg[data-babel-tree='true'] {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.live .lit {
+  filter: drop-shadow(0 0 12px #6ee7b7);
+}
+.live .lit text {
+  fill: #a7f3d0 !important;
+}
+.mark,
+.mark article {
+  display: block;
+}
+.mark article {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.mark h3 {
+  margin: 0 !important;
+  font:
+    400 17px/1.2 'Crimson Pro',
+    Georgia,
+    serif !important;
+  letter-spacing: 0 !important;
+  color: var(--soft) !important;
+  transition: color 0.15s;
+}
+.mark svg,
+.mark canvas {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 16/9;
+  transition: filter 0.2s;
+}
+:is(a, button):is(:hover, :focus-visible) .mark h3 {
+  color: #fff !important;
+}
+:is(a, button):is(:hover, :focus-visible) .mark svg {
+  filter: brightness(1.35);
+}
+.two {
+  display: block;
+  position: relative;
+}
+.two .alt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.drawing .n {
+  stroke: #c4d9ce;
+}
+.drawing .n.l {
+  opacity: 0.9;
+}
+:is(
+    [data-production-primitive='plaque-shell'],
+    [data-production-primitive='pf-plate-frame'],
+    [data-production-primitive='role-grid'],
+    [data-production-primitive='anchor-rail'],
+    [data-production-primitive='ghosting']
+  )
+  svg {
+  filter: brightness(1.8);
+}

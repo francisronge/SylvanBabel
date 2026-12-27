@@ -1,8 +1,9 @@
 Babel Relation Orchard - bundled third-party software notices
 
-This file records the packages bundled into relation-orchard.bundle.js. The
-current visual-relations-current-lab.production-only-audit.r96.bundle.js is
-byte-identical and embeds the same React and D3 software. Package names and
+This file records the packages bundled into the published Orchard's scripts
+(docs/research/relation-orchard/*.js). The current
+visual-relations-current-lab.production-only-audit.r96.bundle.js embeds the
+same React and D3 software. Package names and
 versions were derived from the current Orchard entry point with an esbuild
 metafile. The license text below is copied from each installed package;
 packages with identical text share one section.
