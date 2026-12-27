@@ -269,18 +269,18 @@ Font files:
   assets/jetbrains-mono-vietnamese-500-normal-DNRqzVM1.woff
   assets/jetbrains-mono-vietnamese-700-normal-BDLVIk2r.woff
   assets/jetbrains-mono-vietnamese-800-normal-PNBZwIr4.woff
-  jetbrains-mono-cyrillic-ext-400-normal.woff (inlined in assets/index-C0XBn4GQ.css)
-  jetbrains-mono-cyrillic-ext-400-normal.woff2 (inlined in assets/index-C0XBn4GQ.css)
-  jetbrains-mono-cyrillic-ext-500-normal.woff (inlined in assets/index-C0XBn4GQ.css)
-  jetbrains-mono-cyrillic-ext-500-normal.woff2 (inlined in assets/index-C0XBn4GQ.css)
-  jetbrains-mono-cyrillic-ext-700-normal.woff (inlined in assets/index-C0XBn4GQ.css)
-  jetbrains-mono-cyrillic-ext-700-normal.woff2 (inlined in assets/index-C0XBn4GQ.css)
-  jetbrains-mono-cyrillic-ext-800-normal.woff (inlined in assets/index-C0XBn4GQ.css)
-  jetbrains-mono-cyrillic-ext-800-normal.woff2 (inlined in assets/index-C0XBn4GQ.css)
-  jetbrains-mono-vietnamese-400-normal.woff2 (inlined in assets/index-C0XBn4GQ.css)
-  jetbrains-mono-vietnamese-500-normal.woff2 (inlined in assets/index-C0XBn4GQ.css)
-  jetbrains-mono-vietnamese-700-normal.woff2 (inlined in assets/index-C0XBn4GQ.css)
-  jetbrains-mono-vietnamese-800-normal.woff2 (inlined in assets/index-C0XBn4GQ.css)
+  jetbrains-mono-cyrillic-ext-400-normal.woff (inlined in assets/index-BstWL91M.css)
+  jetbrains-mono-cyrillic-ext-400-normal.woff2 (inlined in assets/index-BstWL91M.css)
+  jetbrains-mono-cyrillic-ext-500-normal.woff (inlined in assets/index-BstWL91M.css)
+  jetbrains-mono-cyrillic-ext-500-normal.woff2 (inlined in assets/index-BstWL91M.css)
+  jetbrains-mono-cyrillic-ext-700-normal.woff (inlined in assets/index-BstWL91M.css)
+  jetbrains-mono-cyrillic-ext-700-normal.woff2 (inlined in assets/index-BstWL91M.css)
+  jetbrains-mono-cyrillic-ext-800-normal.woff (inlined in assets/index-BstWL91M.css)
+  jetbrains-mono-cyrillic-ext-800-normal.woff2 (inlined in assets/index-BstWL91M.css)
+  jetbrains-mono-vietnamese-400-normal.woff2 (inlined in assets/index-BstWL91M.css)
+  jetbrains-mono-vietnamese-500-normal.woff2 (inlined in assets/index-BstWL91M.css)
+  jetbrains-mono-vietnamese-700-normal.woff2 (inlined in assets/index-BstWL91M.css)
+  jetbrains-mono-vietnamese-800-normal.woff2 (inlined in assets/index-BstWL91M.css)
 --------------------------------------------------------------------------------
 Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono) JetBrainsMono-Italic[wght].ttf: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
 
