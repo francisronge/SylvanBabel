@@ -25,6 +25,8 @@ Open `http://127.0.0.1:5177/`. You can run the bundled example and browse the Li
 | `npm run dev` | Research app | Model, effort, and framework (Minimalism or X-bar) menus, Constituent Glyphing, and manual Save to Library. |
 | `npm run build:public && npm start` | Built public app | Express server on `http://127.0.0.1:3000/` serving `dist/`. Use `npm run build` for the research app. |
 
+The research app is outdated: its design and features are behind the public app. You can still run it locally to compare models, or have your coding agent change it however you like.
+
 When `NODE_ENV=production`, `npm start` ignores `.env` files, reads host environment variables, and pins `/api/parse` to the public request unless `BABEL_PUBLIC_REQUEST_ONLY=0`.
 
 ## API keys and models
