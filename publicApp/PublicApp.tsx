@@ -305,7 +305,7 @@ const PublicApp: React.FC<{startInLibrary?:boolean}> = ({startInLibrary}) => {
       <main {...treeBank.workspace} data-babel-workspace="true" data-bough={parseCount > 1 ? (choosingParse ? 'open' : 'closed') : undefined}
         className="flex-1 relative flex flex-col overflow-hidden">
         {screen === 'treeBank' ? (
-          <ViewErrorBoundary resetKey={viewResetKey} message="Your saved analyses are unchanged.">
+          <ViewErrorBoundary resetKey={viewResetKey} title="Babel couldn’t open the Library." message="Your saved trees are unchanged. Try opening it again.">
             <TreeBankView
               exitGuard={treeBank.exitGuard} lookup={treeBank.lookup}
               entries={treeBank.entries} galleries={treeBank.galleries} removed={treeBank.removed}
