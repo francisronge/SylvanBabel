@@ -31,7 +31,7 @@ export const UI_CONTRAST_PAIRS = [
   { where: 'Save / Library buttons, active or saved', file: 'App.tsx', snippet: "'bg-emerald-500/20 border-emerald-500 text-emerald-300'", fg: 'emerald-300', bg: [...HEADER, 'emerald-500/20'], min: TEXT },
   { where: 'Library of Babel label', file: 'App.tsx', snippet: 'bg-emerald-950/20 text-emerald-300/90', fg: 'emerald-300/90', bg: [...HEADER, 'emerald-950/20'], min: TEXT },
   ...[['openai:gpt-6.1-sol', '#f6bf69'], ['openai:gpt-6-astra', '#eef59a'], ['anthropic:claude-opus-5-6', '#d8ac86'], ['anthropic:claude-opus-5', '#d8ac86'],
-    ['anthropic:claude-fable-5-1', '#93baf3'], ['moonshot:kimi-k3', '#8ebfba'], ['xai:grok-4.6', '#d7dce2']]
+    ['anthropic:claude-fable-5-1', '#93baf3']]
     .flatMap(([id, color]) => [
       { where: `Model menu, ${id}`, file: 'components/ModelControls.tsx', snippet: `'${id}': '${color}'`, ...accent(color), min: TEXT },
       { where: `Model menu option, ${id}`, file: 'components/ModelControls.tsx', snippet: 'className="bg-[#061810]" style={{ color: MODEL_ACCENT_COLORS[model.id] }}', fg: `[${color}]`, bg: ['#061810'], min: TEXT }

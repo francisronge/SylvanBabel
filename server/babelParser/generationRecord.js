@@ -47,7 +47,7 @@ const buildPromptContract = ({
 };
 
 const describeSentRequest = (provider, body = {}) => {
-  if (provider === 'gpt' || provider === 'grok') {
+  if (provider === 'gpt') {
     return compactScalars({
       model: body.model,
       textFormatType: body.text?.format?.type ?? 'text',
@@ -70,26 +70,10 @@ const describeSentRequest = (provider, body = {}) => {
     });
   }
 
-  if (provider === 'kimi') {
-    return compactScalars({
-      model: body.model,
-      textFormatType: body.response_format?.type ?? 'text',
-      reasoningEffort: body.reasoning_effort,
-      maxCompletionTokens: body.max_completion_tokens
-    });
-  }
-
   return compactScalars({ model: body.model });
 };
 
 const extractPromptMaterial = (provider, body = {}) => {
-  if (provider === 'kimi' || provider === 'grok') {
-    const messages = provider === 'kimi' ? body.messages : body.input;
-    return {
-      systemInstruction: messages?.find((message) => message.role === 'system')?.content,
-      prompt: messages?.find((message) => message.role === 'user')?.content
-    };
-  }
   if (provider === 'gpt') {
     return {
       systemInstruction: body.instructions,

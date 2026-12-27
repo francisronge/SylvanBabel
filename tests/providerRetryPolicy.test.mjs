@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test, { after, before, beforeEach } from 'node:test';
 
 import { ParseApiError } from '../server/babelParser/error.js';
-import { buildAnthropicRequestBody, buildGrokRequestBody, buildKimiRequestBody, buildOpenAIRequestBody, generateAnthropicStructuredContent, generateGrokStructuredContent, generateKimiStructuredContent, generateOpenAIStructuredContent } from '../server/babelParser/modelRuntime.js';
+import { buildAnthropicRequestBody, buildOpenAIRequestBody, generateAnthropicStructuredContent, generateOpenAIStructuredContent } from '../server/babelParser/modelRuntime.js';
 import { runProviderAttempt, withTimeout } from '../server/babelParser/providerTransport.js';
 import { assertGenerationComplete } from '../server/babelParser/generationOutcome.js';
 
@@ -424,8 +424,7 @@ test('OpenAI completed failure and cancellation never trigger replacement genera
 
 test('received HTTP bodies and explicit HTTP errors keep their retry classification on read failure', async (t) => {
   for (const generate of [
-    generateOpenAIStructuredContent, generateAnthropicStructuredContent,
-    generateKimiStructuredContent, generateGrokStructuredContent
+    generateOpenAIStructuredContent, generateAnthropicStructuredContent
   ]) {
     for (const status of [200, 429]) {
       await t.test(`${generate.name} ${status}`, async (t) => {
@@ -467,22 +466,6 @@ test('active provider builders use the shared prompt and ordinary text without c
   assert.deepEqual(buildOpenAIRequestBody(options), {
     model: options.model, instructions: options.systemInstruction, input: options.contents,
     reasoning: { effort: 'high' }, max_output_tokens: 1234
-  });
-  assert.deepEqual(buildGrokRequestBody(options), {
-    model: options.model,
-    input: [
-      { role: 'system', content: options.systemInstruction },
-      { role: 'user', content: options.contents }
-    ],
-    reasoning: { effort: 'high' }, max_output_tokens: 1234, store: false
-  });
-  assert.deepEqual(buildKimiRequestBody(options), {
-    model: options.model,
-    messages: [
-      { role: 'system', content: options.systemInstruction },
-      { role: 'user', content: options.contents }
-    ],
-    reasoning_effort: 'high', max_completion_tokens: 1234
   });
   assert.deepEqual(buildAnthropicRequestBody({ ...options, thinking: { type: 'adaptive' } }), {
     model: options.model, system: options.systemInstruction,

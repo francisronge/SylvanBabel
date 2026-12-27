@@ -4,8 +4,6 @@ import { buildGenerationRecord, describeInputTokenization } from '../server/babe
 import { SPELLOUT_CONTRACT_VERSION } from '../server/babelParser/spellout.js';
 import {
   buildAnthropicRequestBody,
-  buildGrokRequestBody,
-  buildKimiRequestBody,
   buildOpenAIRequestBody
 } from '../server/babelParser/modelRuntime.js';
 import { buildParseContentsPrompt } from '../server/babelParser/prompts.js';
@@ -54,20 +52,6 @@ const requestBodies = () => ({
     maxOutputTokens: 8192,
     effort: 'max',
     thinking: { type: 'adaptive', display: 'omitted' }
-  }),
-  kimi: buildKimiRequestBody({
-    model: 'kimi-test',
-    contents: 'Analyse sentence one.',
-    systemInstruction: SYSTEM_TEXT,
-    maxOutputTokens: 8192,
-    reasoningEffort: 'high'
-  }),
-  grok: buildGrokRequestBody({
-    model: 'grok-test',
-    contents: 'Analyse sentence one.',
-    systemInstruction: SYSTEM_TEXT,
-    maxOutputTokens: 8192,
-    reasoningEffort: 'high'
   })
 });
 
@@ -118,8 +102,6 @@ test('sent generation config preserves provider asymmetry without key-bearing fi
   }
   assert.equal(records.gpt.sentGenerationConfig.background, true);
   assert.equal(records.claude.sentGenerationConfig.effort, 'max');
-  assert.equal(records.kimi.sentGenerationConfig.maxCompletionTokens, 8192);
-  assert.equal(records.grok.sentGenerationConfig.store, false);
 
   const forbiddenKeys = new Set(['apiKey', 'Authorization', 'x-api-key', 'headers']);
   const visit = (value) => {
@@ -143,8 +125,6 @@ test('pure request builders retain the current provider wire shapes', () => {
   assert.equal(bodies.claude.system, SYSTEM_TEXT);
   assert.equal(bodies.claude.output_config.effort, 'max');
   assert.equal(Object.hasOwn(bodies.claude, 'temperature'), false);
-  assert.equal(bodies.kimi.max_completion_tokens, 8192);
-  assert.equal(bodies.grok.max_output_tokens, 8192);
 });
 
 test('Library snapshots preserve generationRecord as bundle metadata', () => {
@@ -178,7 +158,7 @@ test('generation records name the spell-out version and the runtime Unicode data
 test('generation records name the version of the generation routes that sent them', () => {
   const record = buildGenerationRecord({ provider: 'gpt', framework: 'xbar', promptRoute: 'gpt', sentRequest: { model: 'm', input: [] },
     requestStartedAt: Date.parse('2026-11-03T00:00:00Z'), durationMs: 1 });
-  assert.equal(record.routeConfigVersion, 'model-routes-v3');
+  assert.equal(record.routeConfigVersion, 'model-routes-v4');
 });
 
 const directory = t => {

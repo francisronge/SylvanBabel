@@ -11,13 +11,12 @@ const fixture = JSON.parse(readFileSync(new URL('../fixtures/raw/what-did-mia-se
 // Live routes receive spell-out outputs: the saved analysis without token addresses.
 const rawOutput = JSON.stringify(restateAsSpellout(fixture.payload, fixture.sentence));
 const endpoints = new Set([
-  'https://api.openai.com/v1/responses', 'https://api.anthropic.com/v1/messages',
-  'https://api.moonshot.ai/v1/chat/completions', 'https://api.x.ai/v1/responses'
+  'https://api.openai.com/v1/responses', 'https://api.anthropic.com/v1/messages'
 ]);
 
 test('native provider transport obeys Babel deadlines instead of unrelated headers/body timers', { timeout: 25000 }, async t => {
   const environment = { NODE_ENV: 'production', BABEL_SAVE_PROVIDER_RAW: '0', BABEL_PROVIDER_MODEL_TIMEOUT_MS: '1200',
-    OPENAI_API_KEY: 'offline', ANTHROPIC_API_KEY: 'offline', MOONSHOT_API_KEY: 'offline', XAI_API_KEY: 'offline' };
+    OPENAI_API_KEY: 'offline', ANTHROPIC_API_KEY: 'offline' };
   for (const [key, value] of Object.entries(environment)) {
     const previous = process.env[key]; process.env[key] = value;
     t.after(() => { if (previous === undefined) delete process.env[key]; else process.env[key] = previous; });
@@ -48,9 +47,7 @@ test('native provider transport obeys Babel deadlines instead of unrelated heade
     const { model } = JSON.parse(options.body);
     const payload = JSON.stringify(String(endpoint).includes('anthropic')
       ? { model, stop_reason: 'end_turn', content: [{ type: 'text', text: rawOutput }] }
-      : String(endpoint).includes('moonshot')
-        ? { model, choices: [{ finish_reason: 'stop', message: { content: rawOutput } }] }
-        : { model, status: 'completed', output_text: rawOutput });
+      : { model, status: 'completed', output_text: rawOutput });
     const url = `/${payloads.size}`;
     payloads.set(url, { ...request, payload });
     return nativeFetch(`http://127.0.0.1:${server.address().port}${url}`, options);

@@ -7,10 +7,10 @@ Babel records the conditions of each model generation in one bundle-level `gener
 ```json
 {
   "schemaVersion": 2,
-  "provider": "gpt | claude | kimi | grok",
+  "provider": "gpt | claude",
   "promptContract": {
     "framework": "xbar | minimalism",
-    "promptRoute": "gpt | claude | kimi | grok",
+    "promptRoute": "gpt | claude",
     "systemInstructionSha256": "64 lowercase hex characters",
     "promptSha256": "64 lowercase hex characters",
     "promptTemplateSha256": "64 lowercase hex characters"
@@ -38,8 +38,8 @@ Babel records the conditions of each model generation in one bundle-level `gener
 }
 ```
 
-`systemInstructionSha256` and `promptSha256` identify the exact strings sent for that request without storing their contents. `promptTemplateSha256` identifies the framework, route, input-tokenization version and prompt template using a fixed probe sentence. It remains stable across sentences. Records saved before the legacy `modelRoute`
-routes were removed may also name `gemini` or `local`; they stay readable.
+`systemInstructionSha256` and `promptSha256` identify the exact strings sent for that request without storing their contents. `promptTemplateSha256` identifies the framework, route, input-tokenization version and prompt template using a fixed probe sentence. It remains stable across sentences. Older records may also name `gemini`, `local`,
+`kimi` or `grok`, routes Babel no longer offers; they stay readable.
 
 The model receives only the sentence. After it responds,
 `server/babelParser/spellout.js` checks that each analysis's final stage spells
