@@ -192,12 +192,14 @@ export function optics(renderer: WebGLRenderer) {
         return renderer.compileAsync(world,camera,within);
       }finally{renderer.setRenderTarget(before);}
     },
-    compileDepth(room: Scene,camera: Camera){
+    // compileAsync() overlooks an override, so draw the depths once while
+    // their picture is a single pixel, ahead of the first stop in a walk.
+    warmDepth(room: Scene,camera: Camera){
       const before=renderer.getRenderTarget(), prev=room.overrideMaterial;
       try{
         room.overrideMaterial=depthOnly;
         renderer.setRenderTarget(stillDepth);
-        return renderer.compileAsync(room,camera);
+        renderer.render(room,camera);
       }finally{
         room.overrideMaterial=prev;
         renderer.setRenderTarget(before);

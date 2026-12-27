@@ -326,7 +326,6 @@ export async function makeWorld(canvas: HTMLCanvasElement, signal?:AbortSignal) 
     async prepare(wrist:Object3D,catalogue:Object3D) {
       await Promise.all([
         lens.compile(scene,camera),
-        lens.compileDepth(room,camera),
         renderer.compileAsync(actors,stage),
         renderer.compileAsync(wrist,stage,actors),
       ]);
@@ -334,7 +333,7 @@ export async function makeWorld(canvas: HTMLCanvasElement, signal?:AbortSignal) 
       // The binding uses a different pipeline in the hand and in the room.
       // Exercise both before the canvas is shown or the entrance clock runs.
       const prior=renderer.getViewport(new Vector4());
-      const z=stage.position.z;
+      const z=stage.position.z, bound=glints.count;
       try{
         stage.position.z=.45;
         renderer.setViewport(0,0,1,1);
@@ -347,10 +346,15 @@ export async function makeWorld(canvas: HTMLCanvasElement, signal?:AbortSignal) 
         await waitForDraws(renderer,signal);
         renderer.render(wrist,stage);
         wax.reflect(room,camera);
+        lens.warmDepth(room,camera);
+        lens.backdrop.visible=glints.visible=true;
+        glints.count=1;
         lens.expose(scene,camera,0);
         lens.compose();
       }finally{
         wax.release();
+        lens.backdrop.visible=glints.visible=false;
+        glints.count=bound;
         occluders.visible=false;
         stage.position.z=z;
         renderer.setViewport(prior);
