@@ -413,7 +413,10 @@
 .lib-leaf button.lib-lens:active{cursor:grabbing}
 .lib-script{user-select:none;-webkit-touch-callout:none}
 .lib-record .lib-tree:not(:disabled){cursor:zoom-in}
+/* A tree reached with Tab warms the paper around it. Opening a book or touching
+   its paper gives the same control focus for zoom and leaves the page clear. */
 .lib-record .lib-tree:focus-visible{filter:none}
+.lib-record .lib-tree:focus-visible:not([data-direct]){box-shadow:0 0 22px 3px #15604745}
 .lib-record .lib-tree[aria-pressed=true]{cursor:zoom-out}
 .lib-record .lib-tree[aria-pressed=true]:active{cursor:grabbing}
 .lib-tree{touch-action:none;user-select:none;-webkit-touch-callout:none}

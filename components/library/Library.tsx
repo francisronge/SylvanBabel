@@ -204,6 +204,7 @@ export default function Library(props:TreeBankViewProps & {initialSearch?:string
       const tree=viewport.current?.querySelector<HTMLButtonElement>('.lib-tree:enabled');
       if(!tree)return;
       finding.current=null;
+      tree.dataset.direct='';
       tree.focus({preventScroll:true});
     }else if(inCatalogue&&!map)focusSearch();
   },[ready,mode,reading,inCatalogue,map,print]);

@@ -228,6 +228,8 @@ export function SavedBook({book,group,page,resumed,error,inspect,edit,write,exit
     {error?<p className="lib-plate-error" role="alert">{error}</p>:
       <button className="lib-tree" data-resumed={resumed||undefined} ref={diagram} aria-label="Enlarge tree" aria-details={outline&&!edit?details:undefined}
         aria-pressed={near} aria-busy={pending!==undefined} disabled={!image||!!edit||pending!==undefined}
+        onPointerDown={event=>{event.currentTarget.dataset.direct='';}}
+        onBlur={event=>{delete event.currentTarget.dataset.direct;}}
         aria-description="Use plus and minus to zoom, arrow keys to pan and Escape to lower the book.">
         {image?<Impression image={image}/>:<span role="status" aria-label="Drawing the tree"><Fleuron/></span>}
       </button>}
