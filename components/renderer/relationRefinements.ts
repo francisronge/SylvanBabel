@@ -62,6 +62,7 @@ export function refineRelationGeometry({
       measuredTerminalSubtreesRect,
       measuredTreeLabelsRect,
       measuredAcceptedAnchorRect,
+      bindLetterToNode,
       measuredTrajectoryShellRect,
       measuredTrajectoryTerminalRect,
       measuredTrajectorySubtreeRect
@@ -83,6 +84,7 @@ export function refineRelationGeometry({
       measuredShellRect,
       measuredTerminalSubtreesRect,
       measuredAcceptedAnchorRect,
+      bindLetterToNode,
       relationRenderPlan,
       activeDerivationFrameIndex,
       replayPlaqueLayout,
@@ -125,6 +127,7 @@ export function refineRelationGeometry({
       finalizeAcceptedTrajectoryPath
     } = createTrajectoryRefinements({
       measuredShellRect,
+      bindLetterToNode,
       measuredTerminalSubtreesRect,
       measuredTrajectoryShellRect,
       measuredTrajectoryTerminalRect,

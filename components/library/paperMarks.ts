@@ -14,7 +14,9 @@ export type Shape={kind:'shape';d:Command[];rect?:{from:Point;to:Point;radius:nu
 export type Words={kind:'words';at:Point;anchor:'start'|'middle'|'end';size:number;width:number;turn?:number;
   runs:Run[];ink:Ink;halo:number;boxes:Box[];face:Face;
   /** Room for the words, when it is more than they had on screen. */
-  room?:number;clip?:Box};
+  room?:number;clip?:Box;
+  /** The tree label these words are, and the one a letter was painted beside. */
+  label?:string;beside?:string};
 export type Mark=Shape|Words;
 
 /** A book face is smaller and narrower than Babel's screen faces at the same
@@ -160,25 +162,24 @@ export function extent(marks:Mark[]):Box{
   return box;
 }
 
-/** An index letter belongs to the word it stands beside, whatever that word's width in print. */
+/** A letter painted beside a label is printed as part of it, whatever the
+ * label's width in print. One painted anywhere else keeps its place. */
 export function attachIndices(marks:Mark[]):Mark[]{
-  const out:Mark[]=[];
-  for(const mark of marks){
-    if(mark.kind==='words'&&mark.anchor!=='end'&&/^\p{L}(?:[,/]\p{L})*$/u.test(mark.runs.map(run=>run.text).join('').trim())&&mark.runs.every(run=>run.italic)){
-      const left=mark.anchor==='middle'?mark.at[0]-mark.width/2:mark.at[0];
-      const word=[...out].reverse().find(other=>{
-        if(other.kind!=='words'||other.turn||other.face!=='tree'||mark.size>other.size*.85)return false;
-        const gap=left-(other.at[0]+(other.anchor==='middle'?other.width/2:other.anchor==='start'?other.width:0)),drop=mark.at[1]-other.at[1];
-        return Math.abs(gap)<other.size*.6&&drop>-other.size*.15&&drop<other.size*.9;
-      }) as Words|undefined;
-      if(word){
-        word.runs=[...word.runs,...mark.runs.map((run):Run=>({...run,small:'below',hanging:true}))];
-        continue;
-      }
-    }
-    out.push(mark.kind==='words'?{...mark}:mark);
+  const labels=marks.map((mark):Mark=>mark.kind==='words'?{...mark}:mark),joined=new Set<Mark>();
+  for(const letter of labels){
+    if(letter.kind!=='words'||!letter.beside||letter.anchor==='end')continue;
+    const left=letter.anchor==='middle'?letter.at[0]-letter.width/2:letter.at[0];
+    // A category of several lines has a mark for each. The letter follows one.
+    const line=[...labels].reverse().find((mark):mark is Words=>{
+      if(mark.kind!=='words'||mark.label!==letter.beside||mark.turn)return false;
+      const gap=left-(mark.at[0]+(mark.anchor==='middle'?mark.width/2:mark.anchor==='start'?mark.width:0)),drop=letter.at[1]-mark.at[1];
+      return Math.abs(gap)<mark.size*.6&&drop>-mark.size*.15&&drop<mark.size*.9;
+    });
+    if(!line)continue;
+    line.runs=[...line.runs,...letter.runs.map((run):Run=>({...run,small:'below',hanging:true}))];
+    joined.add(letter);
   }
-  return out;
+  return labels.filter(mark=>!joined.has(mark));
 }
 
 /** Words in a plaque may use its free room before they have to shrink. */

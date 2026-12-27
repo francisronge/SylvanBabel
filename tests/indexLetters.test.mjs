@@ -364,9 +364,10 @@ test('QR refinement places each drawn letter at its own occurrence', () => {
   host.append('g').attr('class', 'babel-coindex-relation-layer').append('text')
     .attr('class', 'babel-binding-index babel-relation-index').attr('data-qr-index-role', 'lf').text('j');
   host.append('g').attr('class', 'babel-lf-relation-layer').append('path').attr('class', 'babel-lf-path-qr');
-  const rects = { low: { x: 0, y: 400, width: 80, height: 40 }, high: { x: 300, y: 0, width: 120, height: 60 } };
-  const { refineQuantifierRaising } = createBindingRefinements({ measuredShellRect: id => rects[id] ?? null });
+  const bound = [], rects = { low: { x: 0, y: 400, width: 80, height: 40 }, high: { x: 300, y: 0, width: 120, height: 60 } };
+  const { refineQuantifierRaising } = createBindingRefinements({ measuredShellRect: id => rects[id] ?? null, bindLetterToNode: (_letter, id) => bound.push(id) });
   refineQuantifierRaising.call(host.node());
   const letter = descendants(root).find(element => element.tag === 'text');
   assert.deepEqual([letter.attrs.x, letter.attrs.y], ['432.0', '60.0'], 'the LF letter is not moved to the pronounced occurrence');
+  assert.deepEqual(bound, ['high'], 'and it is that occurrence\'s letter');
 });

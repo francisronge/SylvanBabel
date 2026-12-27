@@ -1,3 +1,4 @@
+import { labelOf } from './printDrawing.ts';
 import { bookFace } from './printFonts.ts';
 import type { Box, Command, Face, Mark, Matrix, Point, Run } from './paperMarks.ts';
 import { attachIndices, giveRoom, inkFor, moved, opticalSize, sizeOf } from './paperMarks.ts';
@@ -140,6 +141,8 @@ export function trace(drawing:SVGSVGElement):Mark[]{
   const holder=document.createElement('div');
   holder.style.cssText='position:fixed;left:0;top:0;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none';
   const svg=drawing.cloneNode(true) as SVGSVGElement;
+  const texts=svg.querySelectorAll('text');
+  drawing.querySelectorAll('text').forEach((text,i)=>{const owner=labelOf.get(text);if(owner)labelOf.set(texts[i],owner);});
   holder.append(svg);
   document.body.append(holder);
   try{return read(svg);}finally{holder.remove();}
@@ -262,7 +265,7 @@ function read(svg:SVGSVGElement):Mark[]{
       const x=anchor==='middle'?(from.x+to.x)/2:anchor==='end'?to.x:from.x,y=anchor==='middle'?(from.y+to.y)/2:from.y;
       const [,at]=moved(['M',[x,from.y===to.y||!angle?from.y:y]],matrix) as ['M',Point];
       marks.push({kind:'words',at,anchor,size:size*scale,width:Math.hypot(to.x-from.x,angle?to.y-from.y:0)*scale,runs,ink:ink!,
-        halo:halo*scale,face,clip,turn:turn+angle||undefined,
+        halo:halo*scale,face,clip,...labelOf.get(element),turn:turn+angle||undefined,
         boxes:boxes.map(([a,b,c,d])=>{
           const [,p]=moved(['M',[a,b]],matrix) as ['M',Point],[,q]=moved(['M',[c,d]],matrix) as ['M',Point];
           return [Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.max(p[0],q[0]),Math.max(p[1],q[1])];

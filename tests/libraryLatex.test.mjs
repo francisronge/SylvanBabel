@@ -3,7 +3,7 @@ import test from 'node:test';
 import { figureFile, Fonts, shareParts, slidesFile } from '../components/library/tikz.ts';
 import { paperSpacing, WORD_SIZE } from '../components/library/paperSpacing.ts';
 import { TERMINAL_LABEL } from '../replay/rendererMetrics.ts';
-import { stopShort } from '../components/library/paperMarks.ts';
+import { attachIndices, stopShort } from '../components/library/paperMarks.ts';
 
 const ink = {name:'text',opacity:1};
 const words = (text,x,more={}) => ({kind:'words',at:[x,100],anchor:'middle',size:20,width:60,face:'tree',halo:4,ink,
@@ -44,6 +44,14 @@ test('a line stops where words stand and goes on after them',()=>{
   assert.equal(cut.length,2);
   assert.ok(Math.abs(cut[0].d.at(-1)[1][0]-35)<.1&&Math.abs(cut[1].d[0][1][0]-65)<.1);
   assert.deepEqual(stopShort(line([0,20],[100,20]),[{boxes:[[40,-5,60,5]],reach:4}])[0].d,line([0,20],[100,20]).d);
+});
+
+test('an index letter is printed on the label it was painted beside, never on a nearer one',()=>{
+  const words=(text,x,fields)=>({kind:'words',at:[x,0],anchor:'middle',size:50,width:60,runs:[{text,italic:true,ink}],ink,halo:0,boxes:[],face:'tree',...fields});
+  const printed=attachIndices([words('i',142,{anchor:'start',size:24,width:8,at:[142,20],beside:'terminal a'}),words('him',100,{label:'terminal a'}),words('her',110,{label:'terminal b'})]);
+  assert.deepEqual(printed.map(mark=>mark.runs.map(run=>run.text).join('')),['himi','her']);
+  const apart=[words('him',100,{label:'terminal a'}),words('i',142,{anchor:'start',size:24,width:8,at:[142,20],beside:'terminal c'})];
+  assert.deepEqual(attachIndices(apart),apart,'a letter whose label is elsewhere keeps its place');
 });
 
 test('slides that share parts still show every mark of every step in its order',()=>{

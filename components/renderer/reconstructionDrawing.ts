@@ -2,6 +2,7 @@ import {
   type RelationPlanItem
 } from '../../replay/relations/renderPlan.ts';
 import { type HierNode } from '../../replay/types.ts';
+import { bindLetterToLabel } from './treeMeasurements.ts';
 import type { ClaimDrawing, DrawingLayer, RelationEmphasis, TreeMeasurements } from './drawingContext.ts';
 
 interface ReconstructionDrawingContext extends Pick<ClaimDrawing, 'relationLayerKey' | 'queueAcceptedRelationDraw'>, Pick<TreeMeasurements, 'exactScreenTreeLabelRectNow'> {
@@ -54,11 +55,14 @@ export function createReconstructionDrawing({ relationLayerKey, queueAcceptedRel
           const rect = exactScreenTreeLabelRectNow(nodeId, false)
             || exactScreenTreeLabelRectNow(nodeId, true);
           if (!rect) return;
-          coindexLayer.append('text')
+          const labelOf = (kind: string) => g.selectAll<SVGTextElement, HierNode>(kind)
+            .filter(function coindexedLabel() { return labelBelongsToNode(this, nodeId); }).node();
+          const letter = coindexLayer.append('text')
             .attr('class', 'babel-binding-index babel-relation-index')
             .attr('x', (rect.x + rect.width + 12).toFixed(1))
             .attr('y', (rect.y + rect.height / 2 + 30).toFixed(1))
             .text(coindexItem.index);
+          bindLetterToLabel(letter.node()!, labelOf('.category-label') ?? labelOf('.terminal-label'));
         });
 
         const layer = g.append('g').attr('class', 'babel-lf-relation-layer');

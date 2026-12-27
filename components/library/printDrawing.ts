@@ -86,6 +86,10 @@ export function drawing({image,view,opening}:Print,credit:string,invalid:boolean
     stroke.setAttribute('stroke', stroke.style.stroke);
   }
   for(const node of [svg,...svg.querySelectorAll<SVGElement>('*')]){
+    if(node.localName==='text'){
+      const category=node.getAttribute('data-category-node-id'),terminal=node.getAttribute('data-node-id');
+      labelOf.set(node,{label:category?`category ${category}`:terminal?`terminal ${terminal}`:undefined,beside:node.getAttribute('data-beside-label')??undefined});
+    }
     node.removeAttribute('class');
     for(const name of node.getAttributeNames())if(name.startsWith('data-'))node.removeAttribute(name);
     node.style.removeProperty('transition');
@@ -103,6 +107,10 @@ export function drawing({image,view,opening}:Print,credit:string,invalid:boolean
   }
   return {svg,move};
 }
+
+/** Which tree label a text is, and which one a letter was painted beside. A
+ * saved picture carries no ids, so these stay out of the drawing itself. */
+export const labelOf=new WeakMap<SVGElement,{label?:string;beside?:string}>();
 
 export async function serialize(drawing:SVGSVGElement,standalone=false){
   const copy=drawing.cloneNode(true) as SVGSVGElement;
