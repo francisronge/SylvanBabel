@@ -23,6 +23,7 @@ const mist = () => new ShaderMaterial({
     void main(){
       vec4 center=modelViewMatrix*vec4(0.,0.,0.,1.);
       depth=-center.z;
+      if(depth<=.12||depth>=10.){ gl_Position=vec4(2.,2.,2.,1.); return; }
       center.xy+=position.xy*2.6;
       coord=uv-.5;
       gl_Position=projectionMatrix*center;
@@ -103,30 +104,33 @@ function architecture(scene: Object3D, materials: Materials) {
       }
       void main(){
         vec3 ray=normalize(direction);
-        vec3 farEnd=galleries(ray);
         float steep=smoothstep(.56,.95,abs(ray.y));
-        // The shaft goes on past the last storey that is built. Follow the ray
-        // to the side it meets, and find the railing or the open floor there.
-        vec2 p=vec2(cameraPosition.x,mod(cameraPosition.z+${ROOM/2},${ROOM})-${ROOM/2});
-        float reach=1e4;
-        for(int i=0;i<3;i++){
-          float a=float(i)*${SIDE};
-          vec2 side=vec2(sin(a),cos(a));
-          float m=dot(ray.xz,side);
-          if(abs(m)>1e-5)reach=min(reach,(sign(m)*${WELL}-dot(p,side))/m);
+        vec3 farEnd=steep<1.?galleries(ray):vec3(0.);
+        vec3 shaft=vec3(0.);
+        if(steep>0.){
+          // The shaft goes on past the last storey that is built. Follow the ray
+          // to the side it meets, and find the railing or the open floor there.
+          vec2 p=vec2(cameraPosition.x,mod(cameraPosition.z+${ROOM/2},${ROOM})-${ROOM/2});
+          float reach=1e4;
+          for(int i=0;i<3;i++){
+            float a=float(i)*${SIDE};
+            vec2 side=vec2(sin(a),cos(a));
+            float m=dot(ray.xz,side);
+            if(abs(m)>1e-5)reach=min(reach,(sign(m)*${WELL}-dot(p,side))/m);
+          }
+          float y=cameraPosition.y+ray.y*max(reach,0.);
+          float storey=mod(y+.21,${LEVEL});
+          float soft=clamp(fwidth(y),.001,4.);
+          float wood=1.-smoothstep(.045,.045+soft,abs(storey-.745));
+          float brass=1.-smoothstep(.022,.022+soft,abs(storey-.700));
+          brass+=1.-smoothstep(.02,.02+soft,abs(storey-.29));
+          float boards=1.-smoothstep(.21,.21+soft,storey);
+          vec3 seen=mix(vec3(.30,.215,.095),vec3(.045,.085,.062),boards)+vec3(.62,.41,.17)*brass;
+          seen=mix(seen,vec3(.17,.078,.036),wood);
+          seen=mix(seen,vec3(.36,.275,.125),smoothstep(.25,1.6,soft));
+          float height=abs(y-cameraPosition.y);
+          shaft=mix(seen,wellLight(height),1.-exp(-.034*height));
         }
-        float y=cameraPosition.y+ray.y*max(reach,0.);
-        float storey=mod(y+.21,${LEVEL});
-        float soft=clamp(fwidth(y),.001,4.);
-        float wood=1.-smoothstep(.045,.045+soft,abs(storey-.745));
-        float brass=1.-smoothstep(.022,.022+soft,abs(storey-.700));
-        brass+=1.-smoothstep(.02,.02+soft,abs(storey-.29));
-        float boards=1.-smoothstep(.21,.21+soft,storey);
-        vec3 seen=mix(vec3(.30,.215,.095),vec3(.045,.085,.062),boards)+vec3(.62,.41,.17)*brass;
-        seen=mix(seen,vec3(.17,.078,.036),wood);
-        seen=mix(seen,vec3(.36,.275,.125),smoothstep(.25,1.6,soft));
-        float height=abs(y-cameraPosition.y);
-        vec3 shaft=mix(seen,wellLight(height),1.-exp(-.034*height));
         gl_FragColor=vec4(mix(farEnd,shaft,steep),1.);
       }
     `,
