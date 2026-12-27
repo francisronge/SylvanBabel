@@ -71,7 +71,11 @@ test('public Babel saves every finished parse and honours earlier stars without 
       assert.deepEqual((await works(page)).map(work => work.kept === true).sort(), [false, true]);
 
       // Reading it after a reload preserves the stored flag and order.
-      await page.reload();
+      // WebKit reports modules the page being left was still loading as errors,
+      // so only errors from the page that replaces it count from here.
+      assert.deepEqual(errors, []);
+      await page.reload({ waitUntil: 'commit' });
+      errors.length = 0;
       await page.getByRole('button', { name: 'Library, 2 saved', exact: true }).click();
       const starredIndex = (await works(page)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || 0)
         .findIndex(work => work.kept === true);
