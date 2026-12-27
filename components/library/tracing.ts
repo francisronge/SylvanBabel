@@ -214,11 +214,14 @@ function read(svg:SVGSVGElement):Mark[]{
       const [x,y]=aim.at;
       const pose=new DOMMatrix(matrix).translate(x,y).rotate(degrees).scale(unit*fit)
         .translate(-number(marker.getAttribute('refX')),-number(marker.getAttribute('refY')));
+      const [,o]=moved(['M',[0,0]],matrix) as ['M',Point],[,v]=moved(['M',[Math.cos(aim.angle),Math.sin(aim.angle)]],matrix) as ['M',Point];
+      const long=Math.hypot(v[0]-o[0],v[1]-o[1])*(end?-1:1),back:Point=[(v[0]-o[0])/long,(v[1]-o[1])/long],first=marks.length;
       for(const piece of marker.querySelectorAll<SVGGeometryElement>('path,line,polyline,polygon,circle,ellipse,rect')){
         const own=piece.transform.baseVal.consolidate()?.matrix;
         shape(piece,matrixOf(own?pose.multiply(new DOMMatrix(matrixOf(own))):pose),opacity*number(getComputedStyle(piece).opacity,1),clip,
           {stroke:strokePaint??'none',fill:fillPaint??'none'});
       }
+      for(const mark of marks.slice(first))if(mark.kind==='shape')mark.head={back,at:end?'end':'start'};
     }
   }
 

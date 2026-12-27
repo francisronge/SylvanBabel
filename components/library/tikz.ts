@@ -1,4 +1,4 @@
-import { extent, opticalSize, settle, type Box, type Command, type InkName, type Mark, type Point, type Run, type Words } from './paperMarks.ts';
+import { extent, opticalSize, settle, type Box, type Command, type Ink, type InkName, type Mark, type Point, type Run, type Words } from './paperMarks.ts';
 
 /** The page's inks. A writer can redefine them to suit a journal or a dark slide. */
 export const PAPER_INKS:Record<InkName,string>={leaf:'0B7A56',bark:'8A6236',text:'000000',grey:'6B776E',rust:'9C3B1B',wash:'F3F8F5',paper:'FFFFFF'};
@@ -104,7 +104,7 @@ export class Fonts{
 
 const short=(value:number)=>{const text=value.toFixed(2).replace(/\.?0+$/,'');return text==='-0'?'0':text;};
 
-function typeset(runs:Run[],own:InkName,fonts:Fonts){
+function typeset(runs:Run[],own:Ink,fonts:Fonts){
   const parts=runs.map(run=>({...run}));
   parts[0].text=parts[0].text.trimStart();
   parts.at(-1)!.text=parts.at(-1)!.text.trimEnd();
@@ -113,7 +113,9 @@ function typeset(runs:Run[],own:InkName,fonts:Fonts){
     let words=fonts.text(text.replace(/\s+/gu,' ').replace(/(?<=^\p{Lu}?\p{L}{0,5})'+$/u,bars=>'′'.repeat(bars.length)));
     if(italic)words='\\textit{'+words+'}';
     if(underlined)words='\\underline{'+words+'}';
-    if(ink.name!==own)words='\\textcolor{'+colour(ink.name)+'}{'+words+'}';
+    if(ink.name!==own.name)words='\\textcolor{'+colour(ink.name)+'}{'+words+'}';
+    // Part of a word may stay bright when the rest has faded.
+    if(ink.opacity!==own.opacity)words='\\babelshade{'+short(ink.opacity)+'}{'+short(own.opacity)+'}{'+words+'}';
     if(small)words=(small==='below'?'\\textsubscript{':'\\textsuperscript{')+words+'}';
     return hanging?'\\rlap{'+words+'}':words;
   }).join('');
@@ -136,7 +138,7 @@ function drawn(source:Mark[],unit:number,fonts:Fonts,[left,,,bottom]:Box):Drawn[
     const put=(line:string)=>out.push({line:'  '+line,clip});
     if(mark.kind==='words'){
       const size=mark.size*unit*opticalSize(mark.face)/10;
-      const words=typeset(mark.runs,mark.ink.name,fonts);
+      const words=typeset(mark.runs,mark.ink,fonts);
       if(!words||size<=0)continue;
       const options=['babel '+(mark.anchor==='middle'?'words':mark.anchor==='end'?'words left':'words right'),'text='+colour(mark.ink.name),'scale='+size.toFixed(3)];
       if(mark.ink.opacity<1)options.push('opacity='+short(mark.ink.opacity));
@@ -231,6 +233,7 @@ function commands(fonts:Fonts){
     '  babel words right/.style={babel words,anchor=base west},babel words left/.style={babel words,anchor=base east}}',
     '% Words keep the paper\'s own typeface and shrink only if it is too wide.',
     '\\ifdefined\\babelbox\\else\\newsavebox\\babelbox\\fi',
+    '\\providecommand\\babelshade[3]{\\pgfsetfillopacity{#1}#3\\pgfsetfillopacity{#2}}',
     '\\providecommand\\babelfit[2]{\\sbox\\babelbox{#2}\\ifdim\\wd\\babelbox>#1pt \\resizebox{#1pt}{!}{\\usebox\\babelbox}\\else\\usebox\\babelbox\\fi}',
     ...fonts.used.size?[
       '% Letters the typeface may lack, from fonts that come with TeX.',

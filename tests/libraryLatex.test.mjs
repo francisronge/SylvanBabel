@@ -3,7 +3,7 @@ import test from 'node:test';
 import { figureFile, Fonts, shareParts, slidesFile } from '../components/library/tikz.ts';
 import { paperSpacing, WORD_SIZE } from '../components/library/paperSpacing.ts';
 import { TERMINAL_LABEL } from '../replay/rendererMetrics.ts';
-import { attachIndices, stopShort } from '../components/library/paperMarks.ts';
+import { attachIndices, settle, stopShort } from '../components/library/paperMarks.ts';
 
 const ink = {name:'text',opacity:1};
 const words = (text,x,more={}) => ({kind:'words',at:[x,100],anchor:'middle',size:20,width:60,face:'tree',halo:4,ink,
@@ -46,12 +46,33 @@ test('a line stops where words stand and goes on after them',()=>{
   assert.deepEqual(stopShort(line([0,20],[100,20]),[{boxes:[[40,-5,60,5]],reach:4}])[0].d,line([0,20],[100,20]).d);
 });
 
+test('a sliver of line between two words is left out',()=>{
+  const at=(l,r)=>({boxes:[[l,-5,r,5]],reach:0});
+  assert.equal(stopShort({...line([0,0],[100,0])},[at(20,40),at(45,60)]).length,2);
+  assert.equal(stopShort({...line([0,0],[100,0])},[at(20,40),at(60,70)]).length,3,'a stretch long enough to see stays');
+});
+
 test('an index letter is printed on the label it was painted beside, never on a nearer one',()=>{
   const words=(text,x,fields)=>({kind:'words',at:[x,0],anchor:'middle',size:50,width:60,runs:[{text,italic:true,ink}],ink,halo:0,boxes:[],face:'tree',...fields});
   const printed=attachIndices([words('i',142,{anchor:'start',size:24,width:8,at:[142,20],beside:'terminal a'}),words('him',100,{label:'terminal a'}),words('her',110,{label:'terminal b'})]);
   assert.deepEqual(printed.map(mark=>mark.runs.map(run=>run.text).join('')),['himi','her']);
   const apart=[words('him',100,{label:'terminal a'}),words('i',142,{anchor:'start',size:24,width:8,at:[142,20],beside:'terminal c'})];
   assert.deepEqual(attachIndices(apart),apart,'a letter whose label is elsewhere keeps its place');
+});
+
+test('an arrowhead stands clear of a printed label instead of hiding under it',()=>{
+  // The arrow was aimed at x=132, beside the screen's letters; the printed ones reach 130 and need room.
+  const head={kind:'shape',d:[['M',[140,95]],['L',[129,97]],['L',[140,99]]],head:{back:[1,0],at:'end'},stroke:{name:'leaf',opacity:1,width:1}};
+  const [,arrow,tip]=settle([words('DP',100),line([300,97],[129,97]),head]);
+  const [x]=tip.d[1][1];
+  assert.ok(x>130&&x<140,'the tip clears the letters: '+x);
+  assert.equal(tip.d[0][1][0]-x,11,'the head keeps its shape');
+  assert.ok(Math.abs(arrow.d.at(-1)[1][0]-x)<.01,'its line still ends at the tip');
+});
+
+test('a faded letter on a bright word keeps its own strength',()=>{
+  const file=figureFile([words('she',100,{runs:[{text:'she',italic:true,ink},{text:'j',italic:true,ink:{name:'leaf',opacity:.45},small:'below',hanging:true}]})],{sentence:'She slept.'});
+  assert.match(file,/\\babelshade\{0\.45\}\{1\}\{/);
 });
 
 test('slides that share parts still show every mark of every step in its order',()=>{

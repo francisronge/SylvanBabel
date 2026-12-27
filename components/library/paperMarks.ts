@@ -8,7 +8,8 @@ export type InkName='leaf'|'bark'|'text'|'grey'|'rust'|'wash'|'paper';
 export type Ink={name:InkName;opacity:number};
 /** A `hanging` run follows the word without moving it off its place. */
 export type Run={text:string;italic:boolean;ink:Ink;small?:'below'|'above';hanging?:boolean;underlined?:boolean};
-export type Shape={kind:'shape';d:Command[];rect?:{from:Point;to:Point;radius:number};clip?:Box;under?:'letters'|'halo';
+/** `head` marks an arrowhead at the end or the start of the line before it, and points back along that line. */
+export type Shape={kind:'shape';d:Command[];head?:{back:Point;at:'end'|'start'};rect?:{from:Point;to:Point;radius:number};clip?:Box;under?:'letters'|'halo';
   stroke?:Ink&{width:number;dash?:number[];phase?:number;round?:boolean;joined?:boolean};
   fill?:Ink&{evenOdd?:boolean}};
 export type Words={kind:'words';at:Point;anchor:'start'|'middle'|'end';size:number;width:number;turn?:number;
@@ -81,10 +82,11 @@ export function stopShort(line:Shape,words:{boxes:Box[];reach:number}[]):Shape[]
   const boxes=words.flatMap(({boxes,reach})=>boxes.map(box=>({box,reach:reach+stroke.width/2})));
   const covered=(p:Point)=>boxes.some(({box,reach})=>near(p,box,reach));
   const out:Shape[]=[];
-  let at:Point=[0,0],start:Point=[0,0],run:Command[]=[],travelled=0,begins=0,cut=false;
-  const close=()=>{
-    if(run.length>1)out.push({...line,d:run,stroke:{...stroke,phase:stroke.dash?((stroke.phase??0)+begins)||undefined:undefined}});
-    run=[];
+  let at:Point=[0,0],start:Point=[0,0],run:Command[]=[],travelled=0,begins=0,cut=false,afterCut=false;
+  // A sliver left between two words reads as a stray mark, not as the line.
+  const close=(ends=Infinity)=>{
+    if(run.length>1&&!(afterCut&&!stroke.dash&&ends-begins<Math.max(6,stroke.width*4)))out.push({...line,d:run,stroke:{...stroke,phase:stroke.dash?((stroke.phase??0)+begins)||undefined:undefined}});
+    run=[];afterCut=false;
   };
   for(const command of line.d){
     if(command[0]==='M'){close();at=start=command[1];travelled=0;continue;}
@@ -105,8 +107,8 @@ export function stopShort(line:Shape,words:{boxes:Box[];reach:number}[]):Shape[]
       cut=true;
       let a=(i-1)/steps,b=i/steps;
       for(let n=0;n<12;n++){const middle=(a+b)/2;if(covered(pointOn(piece,middle))===hidden)b=middle;else a=middle;}
-      if(hidden){add(from!,a);close();from=undefined;}
-      else from=b;
+      if(hidden){add(from!,a);close(travelled+length*a);from=undefined;}
+      else{from=b;afterCut=true;}
     }
     if(from===undefined)close();
     else add(from,1);
@@ -117,6 +119,29 @@ export function stopShort(line:Shape,words:{boxes:Box[];reach:number}[]):Shape[]
   return cut?out:line.d.length?[line]:[];
 }
 
+/** How far an arrowhead stands back for its tip to clear the printed letters,
+ * which are wider than the ones it was aimed at. */
+function standBack({d,head}:Shape,labels:Words[]):number{
+  const {back:[bx,by]}=head!,ends=d.flatMap(command=>command.slice(1) as Point[]);
+  const points=ends.flatMap((point,i)=>[point,between(point,ends[(i+1)%ends.length],.5)]);
+  const from=extent([{kind:'shape',d}]),nearby=labels.filter(({boxes,size})=>boxes.some(([l,t,r,b])=>l<from[2]+size&&r>from[0]-size&&t<from[3]+size&&b>from[1]-size));
+  const most=Math.max(0,...nearby.map(({size})=>size*.6));
+  for(let back=0;back<=most;back+=.25)
+    if(!nearby.some(({boxes,halo})=>boxes.some(box=>points.some(([x,y])=>near([x+bx*back,y+by*back],box,back?halo/2:.1)))))return back;
+  return 0;
+}
+/** A line without the last or the first `length` of it. */
+function shorten(line:Shape,length:number,at:'end'|'start'):Shape{
+  const i=at==='end'?line.d.length-1:1,command=line.d[i],from=line.d[i-1]?.at(-1) as Point|undefined;
+  if(!command||!from||command[0]==='M'||command[0]==='Z'||line.d[i-1][0]==='Z')return line;
+  const piece=[from,...command.slice(1)] as Piece,share=length/lengthOf(piece);
+  if(share>=1)return line;
+  const kept=at==='end'?part(piece,0,1-share):part(piece,share,1),d=[...line.d];
+  if(at==='start')d[0]=['M',kept[0]];
+  d[i]=[command[0],...kept.slice(1)] as Command;
+  return {...line,d};
+}
+
 /**
  * Words keep their surroundings clear. On screen each letter has a dark rim,
  * or cuts a mask in a movement curve; a line on paper stops there instead, so
@@ -124,8 +149,21 @@ export function stopShort(line:Shape,words:{boxes:Box[];reach:number}[]):Shape[]
  */
 export function settle(marks:Mark[]):Mark[]{
   const labels=marks.flatMap((mark,order)=>mark.kind==='words'&&mark.boxes.length?[{...mark,order}]:[]);
-  return marks.flatMap((mark,order):Mark[]=>{
-    if(mark.kind==='words')return [mark];
+  const placed=[...marks];
+  placed.forEach((mark,i)=>{
+    if(mark.kind!=='shape'||!mark.head)return;
+    const back=standBack(mark,labels);
+    if(!back)return;
+    const {head:{back:[x,y],at}}=mark;
+    placed[i]={...mark,d:mark.d.map(command=>moved(command,[1,0,0,1,x*back,y*back]))};
+    for(let k=i-1;k>=0;k--){
+      const line=placed[k];
+      if(line.kind!=='shape')break;
+      if(!line.head){placed[k]=shorten(line,back,at);break;}
+    }
+  });
+  return placed.flatMap((mark,order):Mark[]=>{
+    if(mark.kind==='words'||mark.head)return [mark];
     const clear=labels.flatMap(({boxes,halo,order:later})=>{
       if(mark.under)return halo?[{boxes,reach:mark.under==='halo'?halo:Math.min(halo,1.2)}]:[];
       return later>order&&halo?[{boxes,reach:halo}]:[];
@@ -176,6 +214,9 @@ export function attachIndices(marks:Mark[]):Mark[]{
       return Math.abs(gap)<mark.size*.6&&drop>-mark.size*.15&&drop<mark.size*.9;
     });
     if(!line)continue;
+    // The letter will stand where the printed label ends.
+    const start=line.boxes.length?Math.max(...line.boxes.map(box=>box[2])):left,shift=start-Math.min(...letter.boxes.map(box=>box[0]));
+    if(letter.boxes.length)line.boxes=[...line.boxes,...letter.boxes.map(([l,t,r,b]):Box=>[l+shift,t,r+shift,b])];
     line.runs=[...line.runs,...letter.runs.map((run):Run=>({...run,small:'below',hanging:true}))];
     joined.add(letter);
   }
