@@ -1,5 +1,6 @@
 import {
-  DoubleSide, LinearFilter, Matrix4, RepeatWrapping, ShaderMaterial, Texture, TextureLoader, Vector2, Vector3, Vector4,
+  DoubleSide, FrontSide, LinearFilter, Matrix4, RepeatWrapping, ShaderMaterial, Texture, TextureLoader, Vector2, Vector3, Vector4,
+  type Side,
 } from 'three';
 import {
   BASE, CEILING, DEPTH, LAMP_X, LAMP_Y, LEVEL, PITCH, ROOM, SIDE, TAN, WELL, STAIR_STEPS, STAIR_R, STAIR_X, STAIR_INNER, MIRROR_X,
@@ -68,15 +69,17 @@ export async function loadMaterials(signal?:AbortSignal) {
     polish:{value:null as Texture|null}, polished:{value:new Vector4(0,0,1,1)}, headroom:{value:true}, screenSize:{value:new Vector2(1,1)},
     roomShift: { value: new Vector3() }, redRoom: { value: 0 },
   };
-  const shader = (defines: Record<string, number> = {}) => new ShaderMaterial({
-    vertexShader, fragmentShader, uniforms, defines, side: DoubleSide, toneMapped: false,
+  const shader = (defines: Record<string, number> = {}, side: Side = DoubleSide) => new ShaderMaterial({
+    vertexShader, fragmentShader, uniforms, defines, side, toneMapped: false,
   });
-  const solid = shader(), books = shader({ BINDINGS: 1 }), reading = shader({ READING: 1 });
+  // The gallery and its bindings are closed solids, so their hidden backs are
+  // never shaded. The hall and the stair have single boards seen from both sides.
+  const solid = shader({}, FrontSide), hall = shader(), books = shader({ BINDINGS: 1 }, FrontSide), reading = shader({ READING: 1 });
   return {
-    solid, books, reading, uniforms, shader, textures,
+    solid, hall, books, reading, uniforms, shader, textures,
     dispose() {
       for (const t of textures) t.dispose();
-      for (const m of [solid, books, reading]) m.dispose();
+      for (const m of [solid, hall, books, reading]) m.dispose();
     },
   };
 }

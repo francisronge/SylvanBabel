@@ -81,8 +81,10 @@ function trim(g: Joinery,x: number,y: number,w: number,h: number,z: number) {
   for (const s of [-1,1]) {
     g.box(x+s*(w/2+.04),y,z,.08,h+.16,.084,walnut);
     g.box(x,y+s*(h/2+.04),z,w,.08,.084,walnut);
-    g.box(x+s*(w/2+.01),y,z+.05,.019,h+.052,.026,gilt,brass);
-    g.box(x,y+s*(h/2+.01),z+.05,w,.019,.026,gilt,brass);
+    // The bead is let into the wood 2 mm from its edge. Any closer and it
+    // shows through the side of the frame as a broken line.
+    g.box(x+s*(w/2+.011),y,z+.05,.018,h+.052,.026,gilt,brass);
+    g.box(x,y+s*(h/2+.011),z+.05,w+.004,.018,.026,gilt,brass);
     g.box(x+s*(w/2+.073),y,z+.044,.009,h+.151,.013,gilt,brass);
     g.box(x,y+s*(h/2+.073),z+.044,w,.009,.013,gilt,brass);
   }
@@ -142,7 +144,8 @@ export function passage(detail: boolean) {
   }
   g.box(MIRROR_X-.054,CEILING/2,(south-half)/2,.108,CEILING,half+south,green,Surface.panelling);
   g.box((EAST+outer)/2,CEILING/2,south-.043,outer-EAST+.052,CEILING,.086,green,Surface.panelling);
-  g.box(EAST+.055,CEILING/2,south-.035,.11,CEILING,.118,green);
+  // Ends inside the reveal, so the skirting and its brass run past it.
+  g.box(EAST+.055,CEILING/2,south-.046,.11,CEILING,.096,green);
   for (const s of [-1,1]) {
     const x=s<0 ? MIRROR_X : EAST;
     g.box(x+s*.051,CEILING/2,(north+half)/2,.101,CEILING,half-north,green);
