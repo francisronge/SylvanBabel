@@ -8,7 +8,7 @@
       url: /research/call-a-relation-anything/
       line: When a relation’s name is unknown, Babel tries to draw it from its roles and the tree. Type over the name.
       figure: rename
-      link: "Open the full piece: 100 relations and 64 marks"
+      link: "Open the full piece: 100 relations and 64 primitives"
     - title: Relation Orchard
       url: /research/relation-orchard/orchard.html
       line: 55 example trees, each with its source and a derivation you can replay.

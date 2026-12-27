@@ -492,14 +492,14 @@ function App() {
               );
             })}
             <button className="to-marks" aria-current={all || mark ? 'true' : undefined} onClick={() => visit('#marks')}>
-              Marks
+              Primitives
             </button>
           </nav>
         </div>
         <main>
           {all && (
             <section className="family marks">
-              <h2>Marks</h2>
+              <h2>Primitives</h2>
               <p>{copy.orchard_marks_line}</p>
               <div className="shelf">
                 {marks.map((m) =>
