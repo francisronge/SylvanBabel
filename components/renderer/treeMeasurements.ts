@@ -30,6 +30,14 @@ export const terminalLabelElement = (g: DrawingLayer, anchor: d3.HierarchyNode<S
     })
     .node();
 };
+/** Records the one label a letter is painted beside, so that an export which
+ * sets the letter as part of a word knows the word. */
+export const bindLetterToLabel = (letter: SVGElement, label: SVGElement | null | undefined) => {
+  const category = label?.getAttribute('data-category-node-id'), terminal = label?.getAttribute('data-node-id');
+  if (category) letter.setAttribute('data-beside-label', `category ${category}`);
+  else if (terminal) letter.setAttribute('data-beside-label', `terminal ${terminal}`);
+  else letter.removeAttribute('data-beside-label');
+};
 export const measureTreeGraphics = (
   g: DrawingLayer,
   elements: SVGGraphicsElement[],

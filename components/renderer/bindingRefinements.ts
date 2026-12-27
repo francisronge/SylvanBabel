@@ -26,6 +26,7 @@ interface BindingRefinementsContext extends Pick<RelationMeasurements,
   | 'measuredShellRect'
   | 'measuredTerminalSubtreesRect'
   | 'measuredAcceptedAnchorRect'
+  | 'bindLetterToNode'
   | 'measuredSubtreeLabelRects'
   | 'operatorVariableScopeHull'
   | 'operatorVariableScopeEnvelope'
@@ -51,6 +52,7 @@ export function createBindingRefinements({
   measuredShellRect,
   measuredTerminalSubtreesRect,
   measuredAcceptedAnchorRect,
+  bindLetterToNode,
   relationRenderPlan,
   activeDerivationFrameIndex,
   replayPlaqueLayout,
@@ -102,12 +104,14 @@ export function createBindingRefinements({
     layer.selectAll<SVGTextElement, unknown>('.babel-control-index')
       .each(function refineControlIndex() {
         const badge = d3.select(this);
-        const rect = measuredAcceptedAnchorRect(badge.attr('data-control-anchor'));
+        const nodeId = badge.attr('data-control-anchor');
+        const rect = measuredAcceptedAnchorRect(nodeId);
         if (!rect) return;
         badge
           .attr('x', (rect.x + rect.width + 12).toFixed(1))
           .attr('y', (rect.y + rect.height / 2 + 30).toFixed(1))
           .attr('data-control-anchor', null);
+        bindLetterToNode(this, nodeId);
       });
   };
   const refineBindingRelation = function refineBindingRelation() {
@@ -141,22 +145,26 @@ export function createBindingRefinements({
     layer.selectAll<SVGTextElement, unknown>('.babel-binding-index[data-binding-anchor]')
       .each(function refineBindingIndex() {
         const badge = d3.select(this);
-        const rect = measuredAcceptedAnchorRect(badge.attr('data-binding-anchor'));
+        const nodeId = badge.attr('data-binding-anchor');
+        const rect = measuredAcceptedAnchorRect(nodeId);
         if (!rect) return;
         badge
           .attr('x', (rect.x + rect.width + 12).toFixed(1))
           .attr('y', (rect.y + rect.height / 2 + 30).toFixed(1))
           .attr('data-binding-anchor', null);
+        bindLetterToNode(this, nodeId);
       });
   };
-  const refineCoreferenceIndex = function refineCoreferenceIndex() {
+  const refineCoreferenceIndex = function refineCoreferenceIndex(this: SVGTextElement) {
     const badge = d3.select(this);
-    const rect = measuredAcceptedAnchorRect(badge.attr('data-coreference-anchor'));
+    const nodeId = badge.attr('data-coreference-anchor');
+    const rect = measuredAcceptedAnchorRect(nodeId);
     if (!rect) return;
     badge
       .attr('x', (rect.x + rect.width + 12).toFixed(1))
       .attr('y', (rect.y + rect.height / 2 + 30).toFixed(1))
       .attr('data-coreference-anchor', null);
+    bindLetterToNode(this, nodeId);
   };
   const refinePredicationRelation = function refinePredicationRelation() {
     const layer = d3.select(this);
@@ -177,7 +185,8 @@ export function createBindingRefinements({
     const operatorRect = measuredShellRect(host.attr('data-operator-variable-operator'));
     const variableNodeId = host.attr('data-operator-variable-variable');
     const witnessNodeId = host.attr('data-operator-variable-witness');
-    const variableRect = (witnessNodeId ? measuredTerminalRect(witnessNodeId) : null)
+    const witnessRect = witnessNodeId ? measuredTerminalRect(witnessNodeId) : null;
+    const variableRect = witnessRect
       || measuredAcceptedAnchorRect(variableNodeId);
     if (!operatorRect || !variableRect) return;
 
@@ -223,6 +232,8 @@ export function createBindingRefinements({
         index
           .attr('x', point.x.toFixed(1))
           .attr('y', point.y.toFixed(1));
+        if (role === 'operator') bindLetterToNode(this, host.attr('data-operator-variable-operator'));
+        else bindLetterToNode(this, witnessRect ? witnessNodeId : variableNodeId, Boolean(witnessRect));
       });
   };
   const refineQuantifierRaising = function refineQuantifierRaising() {
@@ -269,6 +280,7 @@ export function createBindingRefinements({
       d3.select(this)
         .attr('x', (rect.x + rect.width + 12).toFixed(1))
         .attr('y', (rect.y + rect.height / 2 + 30).toFixed(1));
+      bindLetterToNode(this, host.attr(role === 'lf' ? 'data-qr-lf' : 'data-qr-pronounced'));
     });
   };
   const refineGappingAlignment = function refineGappingAlignment() {
@@ -332,6 +344,8 @@ export function createBindingRefinements({
       d3.select(indices[pairIndex * 2 + 1])
         .attr('x', (remnantRect.x + remnantRect.width + 10).toFixed(1))
         .attr('y', (remnantRect.y + remnantRect.height * 0.78).toFixed(1));
+      bindLetterToNode(indices[pairIndex * 2], pair.correlateNodeId);
+      bindLetterToNode(indices[pairIndex * 2 + 1], pair.remnantNodeId);
     });
   };
   const refineIdiomChunkRelation = function refineIdiomChunkRelation() {

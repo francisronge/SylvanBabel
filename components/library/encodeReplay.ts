@@ -3,8 +3,9 @@ import { animateReplayCamera, CAMERA_GLIDE_MS } from '../replayCameraMotion.ts';
 import { paint, place, png, raster, serialize, type Drawing } from './printDrawing.ts';
 import { checkCancelled } from './cancellation.ts';
 
-export type Format='PNG'|'SVG'|'ZIP'|'GIF'|'MP4';
-export const single=(format:Format)=>format==='PNG'||format==='SVG';
+export type Format='PNG'|'SVG'|'FIGURE'|'ZIP'|'GIF'|'MP4'|'SLIDES';
+export const single=(format:Format)=>format==='PNG'||format==='SVG'||format==='FIGURE';
+export const latex=(format:Format)=>format==='FIGURE'||format==='SLIDES';
 type Frames=(index:number)=>Promise<Drawing>;
 
 export async function still(frame:SVGSVGElement,format:Format){

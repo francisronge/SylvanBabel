@@ -64,7 +64,6 @@ In no fixed order. Francis picks.
   with no picture; mockups come to Francis first.
 - **One owner for a pronunciation** when a movement and a separate morphology
   claim name the same contributors. Until then the later relation shows it.
-- **`forest` export** for LaTeX papers.
 
 ## Decisions Francis owns
 

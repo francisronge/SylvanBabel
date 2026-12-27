@@ -12,6 +12,7 @@ import { type HierNode } from '../../replay/types.ts';
 import type { DrawingLayer, RelationMeasurements } from './drawingContext.ts';
 interface TrajectoryRefinementsContext extends Pick<RelationMeasurements,
   | 'measuredShellRect'
+  | 'bindLetterToNode'
   | 'measuredTerminalSubtreesRect'
   | 'measuredTrajectoryShellRect'
   | 'measuredTrajectoryTerminalRect'
@@ -25,6 +26,7 @@ interface TrajectoryRefinementsContext extends Pick<RelationMeasurements,
 }
 export function createTrajectoryRefinements({
   measuredShellRect,
+  bindLetterToNode,
   measuredTerminalSubtreesRect,
   measuredTrajectoryShellRect,
   measuredTrajectoryTerminalRect,
@@ -186,14 +188,16 @@ export function createTrajectoryRefinements({
         .attr('data-blocked-edge-node', null);
     });
   };
-  const refineParasiticGapCoindex = function refineParasiticGapCoindex() {
+  const refineParasiticGapCoindex = function refineParasiticGapCoindex(this: SVGTextElement) {
     const badge = d3.select(this);
-    const labelRect = measuredShellRect(badge.attr('data-coindex-anchor'));
+    const nodeId = badge.attr('data-coindex-anchor');
+    const labelRect = measuredShellRect(nodeId);
     if (!labelRect) return;
     badge
       .attr('x', (labelRect.x + labelRect.width + 12).toFixed(1))
       .attr('y', (labelRect.y + labelRect.height / 2 + 30).toFixed(1))
       .attr('data-coindex-anchor', null);
+    bindLetterToNode(this, nodeId);
   };
   const refineSidewardPath = function refineSidewardPath() {
     const path = d3.select(this);

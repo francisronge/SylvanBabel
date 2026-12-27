@@ -163,12 +163,12 @@ const ReplayStepDetails: React.FC<{ details: StepDetails; playbackSteps: Playbac
                       {formatReplayBlockTitle(block.title)}
                     </div>
                   )}
-                  <div className="space-y-1">
+                  <div className="space-y-1" data-babel-stage-record={block.title === 'Stage Record' || undefined}>
                     {block.lines.map((line, lineIndex) => (
                       <div key={`${block.title}-${lineIndex}`} className={`${activeStep?.replayKind === 'macro' ? 'text-[13px] leading-[1.5]' : 'text-[14px] sm:text-[15px] leading-relaxed'} text-white/85 whitespace-pre-line`}>
                         {/* Run-in label: the record says what it is without a title line. */}
                       {activeStep?.replayKind === 'macro' && block.title === 'Stage Record' && lineIndex === 0 && (
-                        <span className="font-semibold text-emerald-300 mr-1.5">Stage record</span>
+                        <span data-babel-run-in="true" className="font-semibold text-emerald-300 mr-1.5">Stage record</span>
                       )}
                       {record && activeStep?.replayKind === 'macro' && block.title === 'Stage Record'
                         ? lineIndex === 0 && record : formatReplayBlockLine(block.title, line, playbackSteps)}

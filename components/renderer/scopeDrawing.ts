@@ -7,6 +7,7 @@ import {
 } from '../../replay/relations/renderPlan.ts';
 import { type HierNode } from '../../replay/types.ts';
 import { type SyntaxNode } from '../../types.ts';
+import { bindLetterToLabel } from './treeMeasurements.ts';
 import type { ClaimDrawing, DrawingLayer, RelationEmphasis, TreeMeasurements } from './drawingContext.ts';
 
 interface ScopeDrawingContext extends Pick<ClaimDrawing, 'relationLayerKey' | 'acceptedRelationDrawingKey' | 'queueAcceptedRelationDraw'>, Pick<TreeMeasurements, 'exactScreenTreeLabelRectNow'> {
@@ -391,17 +392,21 @@ export function createScopeDrawing({
           const projectionIds = hops.map((hop) => hop.toNodeId);
           const accentBearer = anchorRect(accentId, true);
           const projectionRects = projectionIds.flatMap((nodeId, index) => {
-            const rect = anchorRect(nodeId, hops[index].projectionTargetAttachment === 'terminal');
-            return rect ? [{ nodeId, rect }] : [];
+            const terminal = hops[index].projectionTargetAttachment === 'terminal', rect = anchorRect(nodeId, terminal);
+            return rect ? [{ nodeId, terminal, rect }] : [];
           });
           if (!accentBearer || projectionRects.length !== projectionIds.length) return;
           markPreterminalLensNode(accentId, 'focus-target');
           const feature = hops[0].projectionFeature || '';
-          appendText(
-            'babel-f-projection-feature',
+          // A feature beside one label is that label's; beside a whole phrase it is no single word's.
+          const appendFeature = (nodeId: string, preferTerminal: boolean, x: number, y: number) => {
+            const labels = anchorElements(nodeId, preferTerminal);
+            bindLetterToLabel(appendText('babel-f-projection-feature', x, y, feature).node()!, labels.length === 1 ? labels[0] : null);
+          };
+          appendFeature(
+            accentId, true,
             accentBearer.x + accentBearer.width + 8,
-            accentBearer.y + accentBearer.height * 0.82,
-            feature
+            accentBearer.y + accentBearer.height * 0.82
           );
           appendText(
             'babel-f-projection-accent',
@@ -410,12 +415,11 @@ export function createScopeDrawing({
             hops[0].label || '',
             'middle'
           );
-          projectionRects.forEach(({ rect }) => {
-            appendText(
-              'babel-f-projection-feature',
+          projectionRects.forEach(({ nodeId, terminal, rect }) => {
+            appendFeature(
+              nodeId, terminal,
               rect.x + rect.width + 7,
-              rect.y + rect.height * 0.82,
-              feature
+              rect.y + rect.height * 0.82
             );
           });
           const markerId = `babel-f-projection-arrow-${item.relationRef.stageIndex}-${item.relationRef.relationIndex}`;

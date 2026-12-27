@@ -6,7 +6,7 @@ import { isDisplayTerminalNode } from '../../replay/replaySurfaceNotation.ts';
 import { type HierNode } from '../../replay/types.ts';
 import { type SyntaxNode } from '../../types.ts';
 import type { DrawingLayer } from './drawingContext.ts';
-import { labelBelongsToNode, measureScreenGraphics, shellLabelElement, terminalLabelElement } from './treeMeasurements.ts';
+import { bindLetterToLabel, labelBelongsToNode, measureScreenGraphics, shellLabelElement, terminalLabelElement } from './treeMeasurements.ts';
 
 interface RelationMeasurementsContext {
   treeData: d3.HierarchyPointNode<SyntaxNode>;
@@ -132,6 +132,11 @@ export function createRelationMeasurements({ treeData, g, measureGraphicsElement
     measuredShellRect(nodeId)
     || measuredTerminalRect(nodeId)
     || measuredSubtreeRect(nodeId);
+  /** The label a letter beside this node was measured from, in the order of `measuredAcceptedAnchorRect`. */
+  const bindLetterToNode = (letter: SVGElement, nodeId: string, terminalFirst = false) => {
+    const shell = () => shellLabelElement(g, nodeId), terminal = () => terminalLabelElement(g, postFitNodeById.get(nodeId), nodeId);
+    bindLetterToLabel(letter, terminalFirst ? terminal() ?? shell() : shell() ?? terminal());
+  };
   const measureRenderedElementsInTreeSpace = (elements: SVGGraphicsElement[]) => measureScreenGraphics(g, elements);
   const measuredTrajectoryShellRect = (nodeId: string) => {
     // A folded phrase is its label, its triangle and its words together.
@@ -195,6 +200,7 @@ export function createRelationMeasurements({ treeData, g, measureGraphicsElement
     measuredTerminalSubtreesRect,
     measuredTreeLabelsRect,
     measuredAcceptedAnchorRect,
+    bindLetterToNode,
     measuredTrajectoryShellRect,
     measuredTrajectoryTerminalRect,
     measuredTrajectorySubtreeRect

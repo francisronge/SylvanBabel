@@ -72,6 +72,8 @@ export interface TreeVisualizerProps {
   initialReplayStep?: number;
   /** Offscreen prints share the SVG with Replay and have no hover or lighting layer. */
   printTarget?: 'paper' | 'export';
+  /** The spacing of sisters, when it is not the screen's. */
+  siblingGap?: number;
   onReplayStepChange?: (step: number) => void;
   derivationStages?: DerivationStage[];
   abstractionMode?: boolean;
@@ -97,6 +99,7 @@ const TreeVisualizer: React.FC<TreeVisualizerProps> = ({
   initialReplayMoment,
   initialReplayStep,
   printTarget,
+  siblingGap,
   onReplayStepChange,
   derivationStages,
   abstractionMode = false,
@@ -433,10 +436,10 @@ const TreeVisualizer: React.FC<TreeVisualizerProps> = ({
   const layoutContent = useMemo(() => committedDerivationCanvasData && settledFontText === fontText ? {
     steps: layoutPlaybackSteps, stageIndex: 0, completedCanvas: committedDerivationCanvasData,
     plan: relationRenderPlan, direction: treeDirection, abstractionMode, protectedNodeIds: movementProtectedNodeIds,
-    layoutGroups: stageLayoutGroups, measurePlaqueText, measureCategoryText, measureTreeInk, treeLabelRuns, measureTreeLabel
+    layoutGroups: stageLayoutGroups, ...(siblingGap ? { siblingGap } : {}), measurePlaqueText, measureCategoryText, measureTreeInk, treeLabelRuns, measureTreeLabel
   } : null, [committedDerivationCanvasData, layoutPlaybackSteps, relationRenderPlan, abstractionMode, movementProtectedNodeIds,
     stageLayoutGroups, measurePlaqueText, measureCategoryText, measureTreeInk, treeDirection,
-    settledFontText, fontText, treeLabelRuns, measureTreeLabel]);
+    settledFontText, fontText, treeLabelRuns, measureTreeLabel, siblingGap]);
   const viewport = useMemo(() => ({ ...dimensions, bounds: uiBounds }), [dimensions, uiBounds]);
   // The frame is drawn for the displayed viewport, which stays the earlier one
   // while a resize prepares a new layout.

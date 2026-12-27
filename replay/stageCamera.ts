@@ -75,6 +75,8 @@ export type StageLayoutInput = {
   direction?: TreeDirection;
   abstractionMode?: boolean; protectedNodeIds?: Set<string>;
   layoutGroups?: readonly (readonly number[])[];
+  /** The spacing of sisters, when it is not the screen's. */
+  siblingGap?: number;
   measurePlaqueText?: PlaqueTextMeasure;
   measureCategoryText?: CategoryTextMeasure;
   measureTreeInk?: TreeInkTextMeasure;
