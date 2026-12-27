@@ -16,6 +16,7 @@ type PressProps = {
   saved:Saved;
   step?:number;
   paper?:boolean;
+  siblingGap?:number;
   ready:(print:Print)=>void;
   failed:(message:string)=>void;
 };
@@ -137,7 +138,7 @@ function captionOf(holder:HTMLElement):Caption {
 // Use one fixed workspace regardless of the size of a printed page or a
 // download preview. The worker and the renderer signal completion through
 // the painted step, after relation geometry and masks have been installed.
-export function Press({saved,step=Number.MAX_SAFE_INTEGER,paper=false,ready,failed}:PressProps) {
+export function Press({saved,step=Number.MAX_SAFE_INTEGER,paper=false,siblingGap,ready,failed}:PressProps) {
   const host=useRef<HTMLDivElement>(null);
   const {entry,bundle}=saved;
   const parse=bundle.analyses[entry.activeParseIndex];
@@ -213,7 +214,7 @@ export function Press({saved,step=Number.MAX_SAFE_INTEGER,paper=false,ready,fail
   return createPortal(<div className={'lib-press'+(paper?'':' lib-press-export')} inert aria-hidden="true" ref={host}>
     {displayTree&&<LazyTreeVisualizer data={displayTree} sentence={parse.sentenceCheck?.treeReading??entry.sentence} animated={Boolean(parse.derivationStages?.length)}
       annotation={parse.annotation} derivationStages={parse.derivationStages} inputTokens={inputTokens} sentenceCheck={parse.sentenceCheck}
-      initialReplayStep={step} autoPlay={false} printTarget={paper?'paper':'export'} abstractionMode={saved.abstractionMode}/>}
+      initialReplayStep={step} autoPlay={false} printTarget={paper?'paper':'export'} siblingGap={siblingGap} abstractionMode={saved.abstractionMode}/>}
   </div>,document.body);
 }
 

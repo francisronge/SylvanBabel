@@ -1,7 +1,9 @@
 import { runPlaqueLayoutJob, type PlaqueLayoutJob } from './plaqueLayoutJob.ts';
+import { setTreeSiblingGap } from './treeSpacing.ts';
 
 self.onmessage = (event: MessageEvent<PlaqueLayoutJob>) => {
   try {
+    if (event.data.input.siblingGap) setTreeSiblingGap(event.data.input.siblingGap);
     // Only a complete stage and its entire shared camera group may be shown.
     // Keep this worker alive until all later plaque allocation also finishes.
     self.postMessage({ result: runPlaqueLayoutJob(event.data,

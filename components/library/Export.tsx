@@ -5,9 +5,12 @@ import { creditFor } from './credit.ts';
 import { drawing, paint, raster } from './printDrawing.ts';
 import { latex, sequence, single, still, type Format } from './encodeReplay.ts';
 import { download } from './download.ts';
+import { SCREEN_SIBLING_GAP } from '../../replay/treeSpacing.ts';
 import { checkCancelled } from './cancellation.ts';
 
 const FINISHED=Number.MAX_SAFE_INTEGER;
+const PATIENCE=10_000;
+const roomier=(gap:number)=>gap*1.4<SCREEN_SIBLING_GAP?Math.round(gap*1.4):undefined;
 const sizes:Record<Format,string>={PNG:'4K image',SVG:'Vector',FIGURE:'Figure',GIF:'Animation',MP4:'Video',ZIP:'PNG frames',SLIDES:'Slides'};
 const title=(format:Format)=>latex(format)?'LaTeX':format;
 type Request={index:number;resolve:(value:Print)=>void;reject:(error:Error)=>void};
@@ -43,7 +46,10 @@ function Preview({image,paper}:{image:SVGSVGElement;paper?:boolean}){
 export default function Export({saved,backup}:Props){
   const [format,setFormat]=useState<Format>('PNG');
   const [credit,include]=useState(false);
-  const [sheet,setSheet]=useState<Print>();
+  const [sheet,setSheet]=useState<Print&{siblingGap?:number}>();
+  // The whole tree as it stands on screen, and how close LaTeX sets it.
+  const [finished,finish]=useState<Print>();
+  const [paper,fit]=useState<{of:Print;FIGURE?:number;SLIDES?:number}>();
   const [step,seek]=useState(FINISHED);
   const [pressStep,request]=useState(FINISHED);
   const [progress,count]=useState<number|null>(null);
@@ -55,15 +61,36 @@ export default function Export({saved,backup}:Props){
   const pending=useRef<Request>(null);
   const controller=useRef<AbortController>(null);
   const last=useRef<Print>(null);
-  const invalid=!!saved.bundle.analyses[saved.entry.activeParseIndex].sentenceCheck;
-  const caption=creditFor(saved);
+  const analysis=saved.bundle.analyses[saved.entry.activeParseIndex],note=analysis.annotation;
+  const arranged=!!(note?.notes.length||note?.placements.length);
+  const invalid=!!analysis.sentenceCheck,caption=creditFor(saved);
+  const siblingGap=latex(format)?paper?.[format]:undefined;
   const total=sheet?.total??1;
   const selected=Math.min(total-1,step);
   const busy=progress!==null;
   const preview=useMemo(()=>sheet&&drawing(sheet,credit?caption:'',invalid,single(format)),[sheet,credit,caption,invalid,format]);
+  useEffect(()=>{
+    if(!latex(format)||!finished||paper?.of===finished)return;
+    // Notes and boxes a reader placed by hand stay where they stand.
+    if(arranged){fit({of:finished});return;}
+    let live=true;
+    import('./latexExport.ts').then(({spacingOf})=>{
+      const {svg}=drawing(finished,'',false,true);
+      if(live)fit({of:finished,FIGURE:spacingOf(svg,'FIGURE'),SLIDES:spacingOf(svg,'SLIDES')});
+    }).catch(()=>{if(live)fail('Could not prepare the LaTeX drawing.');});
+    return ()=>{live=false;};
+  },[format,finished,paper,arranged]);
+  const settled=!!sheet&&sheet.siblingGap===siblingGap&&(!latex(format)||!!paper);
+  useEffect(()=>{
+    if(settled||!latex(format)||!siblingGap)return;
+    // In a crowded tree, finding every relation's box a clear place can take a
+    // minute. A little more room takes seconds.
+    const timer=setTimeout(()=>fit(paper=>paper&&{...paper,[format]:roomier(siblingGap)}),PATIENCE);
+    return ()=>clearTimeout(timer);
+  },[settled,format,siblingGap]);
 
   const [proof,showProof]=useState<{of:SVGSVGElement;image?:SVGSVGElement}>();
-  const plate=preview?.svg,words=sheet?.caption;
+  const plate=settled?preview?.svg:undefined,words=sheet?.caption;
   useEffect(()=>{
     if(!plate||!latex(format))return;
     let live=true;
@@ -75,10 +102,11 @@ export default function Export({saved,backup}:Props){
 
   function receive(print:Print){
     last.current=print;
+    if(!siblingGap&&print.step===print.total-1)finish(known=>known??print);
     if(pending.current?.index===print.step){
       pending.current.resolve(print);
       pending.current=null;
-    }else if(!controller.current)setSheet(print);
+    }else if(!controller.current)setSheet({...print,siblingGap});
   }
   function failed(message:string){
     if(pending.current){
@@ -167,7 +195,7 @@ export default function Export({saved,backup}:Props){
     {title(kind)}<span>{sizes[kind]}</span>
   </label>;
   return <div className="lib-export">
-    <Press key={press} saved={saved} step={pressStep} ready={receive} failed={failed}/>
+    <Press key={press+':'+(siblingGap??'')} saved={saved} siblingGap={siblingGap} step={pressStep} ready={receive} failed={failed}/>
     <div className="lib-format">
       <fieldset><legend>{total>1?'This step':'Image'}</legend>{option('PNG')}{option('SVG')}{option('FIGURE')}</fieldset>
       {total>1&&<fieldset><legend>Whole Replay</legend>{option('MP4')}{option('GIF')}{option('ZIP')}{option('SLIDES')}</fieldset>}
@@ -196,7 +224,7 @@ export default function Export({saved,backup}:Props){
       </>:<>
         {backup&&<button onClick={backup} title="Save all analyses, the title and the note in a private Babel file">Back up book</button>}
         {downloaded&&<span role="status">Download started</span>}
-        <button className="lib-primary" disabled={!sheet||selected!==sheet.step||latex(format)&&!shown} onClick={()=>void save()}>
+        <button className="lib-primary" disabled={!settled||selected!==sheet.step||latex(format)&&!shown} onClick={()=>void save()}>
           <Download size={16}/>Download {title(format)}
         </button>
       </>}

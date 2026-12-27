@@ -36,8 +36,6 @@ const WIDTH_GROWTH = 0.01;
 const STAGE_GROWTH = 0.08, SEAT_GROWTH = 0.25;
 /** How near a branch may pass text, in tree units (about a pixel at a Fit). */
 const BRANCH_CLEARANCE = 8;
-/** A closing narrower than this is not worth a step's motion. */
-const MIN_CLOSING = TREE_SIBLING_GAP;
 /** Motion below this many tree units is not worth holding a subtree for (the motion gate's noticeable motion). */
 const NOTICED = 20;
 /** tryShift's refusal when every check holds but its `accept` does not. */
@@ -600,7 +598,8 @@ export function closeMovementGaps({ steps, sizes, planned, measureCategoryText, 
         const reach = most(candidate);
         if (reach > w1 + 1e-6) { w1 = reach; w2 = candidate; }
       }
-      if (!(w1 >= MIN_CLOSING)) continue;
+      // A closing narrower than this is not worth a step's motion.
+      if (!(w1 >= TREE_SIBLING_GAP)) continue;
       // Shift every canvas from the movement on, each once.
       const moved = new Map<SyntaxNode, Map<string, { x: number; y: number }>>();
       for (let k = 1; k < frames.length; k++) {
@@ -670,7 +669,7 @@ export function closeMovementGaps({ steps, sizes, planned, measureCategoryText, 
       // closed early only where the derivation closes it anyway: the completed
       // tree keeps its shape, and only the hole before it goes, or the closing
       // closes the hole in the completed tree too, which then paints narrower.
-      const narrows = spanOf(closed.at(-1)!) < spanOf(all.at(-1)!) - MIN_CLOSING;
+      const narrows = spanOf(closed.at(-1)!) < spanOf(all.at(-1)!) - TREE_SIBLING_GAP;
       const keepsCompletedShape = departed || narrows || sameShape(all.at(-1)!, closed.at(-1)!);
       if (continuous && keepsCompletedShape && closed.slice(1).every((frame, index) =>
         sameMotion(scenes, m + index + 1, frames[index + 1], frames[index + 2], closed[index], frame))

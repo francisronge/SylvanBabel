@@ -2,6 +2,7 @@ import type { Caption } from './Press';
 import { checkCancelled } from './cancellation.ts';
 import { extent, opticalSize, settle, type Command, type InkName, type Mark, type Point, type Run } from './paperMarks.ts';
 import { bookFace } from './printFonts.ts';
+import { paperSpacing, type Page } from './paperSpacing.ts';
 import { figureFile, PAPER_INKS, slidesFile, type Slide } from './tikz.ts';
 import { trace } from './tracing.ts';
 
@@ -11,6 +12,7 @@ export function texName(sentence:string){
   const words=sentence.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').replace(/^(.{0,48})(?:-.*)?$/,'$1');
   return 'babel-'+(words||'tree');
 }
+export const spacingOf=(finished:SVGSVGElement,page:Page)=>paperSpacing(trace(finished),page);
 export function figureExport(svg:SVGSVGElement,request:Request){
   const name=texName(request.sentence);
   return {name:name+'.tex',text:figureFile(trace(svg),{...request,name})};

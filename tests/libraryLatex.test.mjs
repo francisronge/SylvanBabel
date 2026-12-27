@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { figureFile, Fonts, shareParts, slidesFile } from '../components/library/tikz.ts';
+import { paperSpacing } from '../components/library/paperSpacing.ts';
 import { stopShort } from '../components/library/paperMarks.ts';
 
 const ink = {name:'text',opacity:1};
@@ -51,6 +52,16 @@ test('slides that share parts still show every mark of every step in its order',
   const long=Array.from({length:30},(_,i)=>'mark '+i);
   const grown=shareParts([long,[...long,'new'],[...long,'new','newer']]);
   assert.equal(grown.parts.length,3,'what stays together is drawn once');
+});
+
+test('a tree wider than its page stands closer together, down to where words would touch',()=>{
+  // Two words this far apart, in the units Replay lays a tree out in.
+  const tree=(across,down=400)=>[words('Mia',0,{size:56}),words('left',across,{size:56,at:[across,down]})];
+  assert.equal(paperSpacing(tree(2000),'FIGURE'),undefined,'a tree that fits keeps its spacing');
+  const wide=paperSpacing(tree(5000),'FIGURE');
+  assert.ok(wide>120&&wide<250,String(wide));
+  assert.equal(paperSpacing(tree(40000),'FIGURE'),120);
+  assert.ok(paperSpacing(tree(5000,3000),'SLIDES')===undefined,'a deep tree already sets the size of its slide');
 });
 
 test('the files are whole: a figure names its sentence and slides name each step\'s stage',()=>{

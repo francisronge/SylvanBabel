@@ -254,6 +254,7 @@ test('LaTeX carries the painted tree with its arrows, and every Replay step as a
   assert.match(figure,/\\input\{babel-what-did-mia-see\}/,'the file says how to use it under its own name');
   const set=[...figure.matchAll(/\\babelfit\{[\d.]+\}\{(.*)\}\};$/gm)].map(match=>match[1].replace(/\\\w+\{|\}/g,''));
   for(const word of ['CP','What','did','Mia','see'])assert.ok(set.some(text=>text.startsWith(word)),word+' is on the tree');
+  assert.ok(Number(figure.match(/rectangle \((\d+)/)[1])<470,'the tree fits the text of a page at full size');
   const [fork,arrows]=[/\\draw\[babelbark/g,/\\fill\[babelleaf[^\]]*\][^;]*cycle;/g].map(mark=>figure.match(mark)?.length);
   assert.ok(fork>=16,'every branch');
   assert.equal(arrows,2,'both movements keep their arrowheads');

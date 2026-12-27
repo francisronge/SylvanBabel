@@ -251,10 +251,14 @@ const typefaces=[
 
 /** `credit` is Babel's line about the analysis, when the reader asked for it. */
 export type About={sentence:string;name:string;credit?:string};
+/** The text of a common article is this wide, in points. */
+export const TEXT_WIDTH=452;
 /** A label's size in points when the tree has all the room it wants. */
-const LABEL=9;
-const labelSize=(marks:Mark[])=>Math.max(...marks.map(mark=>mark.kind==='words'&&mark.face==='tree'&&mark.halo?mark.size*opticalSize('tree'):0),12);
+export const LABEL=11,SLIDE_LABEL=13;
+export const labelSize=(marks:Mark[])=>Math.max(...marks.map(mark=>mark.kind==='words'&&mark.face==='tree'&&mark.halo?mark.size*opticalSize('tree'):0),1);
 
+/** A line that ends in the middle of a paragraph is a space to TeX. */
+const sealed=(lines:string)=>/^%|%$|^\\begin\{tikzpicture/.test(lines)?lines:lines+'%';
 /** A file that compiles by itself and can be read into a figure of a paper. */
 export function figureFile(marks:Mark[],{sentence,name,credit}:About):string{
   const fonts=new Fonts(sentence),unit=LABEL/labelSize(marks),tree=picture(marks,unit,fonts),[left,,right]=extent(marks);
@@ -265,14 +269,14 @@ export function figureFile(marks:Mark[],{sentence,name,credit}:About):string{
     '%',
     '% This file compiles by itself. In a paper, load the '+(fonts.unicode?'packages tikz and fontspec':'package tikz')+' and write',
     '%   \\begin{figure}\\centering\\input{'+name+'}\\caption{...}\\end{figure}',
-    '% The tree takes the typeface of the paper and never grows wider than its text.',
-    ...(right-left)*unit>440?['% It is a wide tree: \\usepackage{rotating} and a sidewaysfigure turn it on its side and print it larger.']:[],
+    '% The tree takes the typeface of the paper and never grows larger than its page.',
+    ...(right-left)*unit>TEXT_WIDTH*1.35?['% It is a wide tree: \\usepackage{rotating} and a sidewaysfigure turn it on its side and print it larger.']:[],
     '\\makeatletter',
     '\\ifx\\documentclass\\@twoclasseserror\\let\\babelend\\relax\\else',
     '\\documentclass[border=6pt]{standalone}',
     ...typefaces,
     '\\usepackage{tikz}',
-    '\\begin{document}\\hsize=\\maxdimen\\linewidth=\\maxdimen',
+    '\\begin{document}\\hsize=\\maxdimen\\linewidth=\\maxdimen\\textwidth=\\maxdimen\\textheight=\\maxdimen',
     '\\def\\babelend{\\end{document}}',
     '\\fi',
     '\\makeatother',
@@ -280,21 +284,24 @@ export function figureFile(marks:Mark[],{sentence,name,credit}:About):string{
     '\\ifdefined\\babeltree\\else\\newsavebox\\babeltree\\fi',
     '\\begin{lrbox}{\\babeltree}%',
     tree+'%',
-    '\\end{lrbox}%',
-    '\\ifdim\\wd\\babeltree>\\linewidth\\resizebox{\\linewidth}{!}{\\usebox\\babeltree}\\else\\usebox\\babeltree\\fi',
+    '\\end{lrbox}',
+    '\\ifdim\\wd\\babeltree>\\linewidth\\sbox\\babeltree{\\resizebox{\\linewidth}{!}{\\usebox\\babeltree}}\\fi',
+    '% A deep tree leaves room for its caption, on an upright page or a turned one.',
+    '\\edef\\babeldepth{\\the\\dimexpr.9\\ifdim\\linewidth>\\textwidth\\textwidth\\else\\textheight\\fi\\relax}',
+    '\\ifdim\\ht\\babeltree>\\babeldepth\\sbox\\babeltree{\\resizebox{!}{\\babeldepth}{\\usebox\\babeltree}}\\fi',
+    '\\usebox\\babeltree',
     '\\babelend',
-    '',
-  ].join('\n');
+  ].map(sealed).join('\n')+'\n';
 }
 
 /** What a widescreen slide leaves for the tree under its titles, in points. */
-const ROOM=[430,196];
+export const ROOM=[430,196];
 export type Slide={marks:Mark[];stage?:string;step?:string;record?:string};
 /** Every step of a Replay as one slide, framed alike. */
 export function slidesFile(slides:Slide[],{sentence,credit}:About):string{
   const fonts=new Fonts(sentence);
   const frame=slides.map(({marks})=>extent(marks)).reduce((a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])] as Box);
-  const unit=Math.min(ROOM[0]/(frame[2]-frame[0]),ROOM[1]/(frame[3]-frame[1]),13/Math.max(...slides.map(({marks})=>labelSize(marks))));
+  const unit=Math.min(ROOM[0]/(frame[2]-frame[0]),ROOM[1]/(frame[3]-frame[1]),SLIDE_LABEL/Math.max(...slides.map(({marks})=>labelSize(marks))));
   const steps=slides.map(({marks})=>drawn(marks,unit,fonts,frame).map(({line,clip})=>scoped(clip,[line]).join('\n')));
   const {parts,slides:order}=shareParts(steps),[width,height]=sizeOf(frame,unit);
   // Replay's panel names only the relation at its own moment. The stage it
