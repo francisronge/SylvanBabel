@@ -39,8 +39,6 @@ cp .env.example .env
 |---|---|
 | `ANTHROPIC_API_KEY` | Anthropic. The public app needs this one. |
 | `OPENAI_API_KEY` | OpenAI |
-| `MOONSHOT_API_KEY` | Moonshot |
-| `XAI_API_KEY` | xAI |
 
 Without a key for the chosen provider, the app still runs. Submitting a sentence to that provider returns HTTP 500 with `API_KEY_MISSING`.
 

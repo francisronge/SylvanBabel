@@ -139,7 +139,8 @@ test('every other generation route is its catalog entry unchanged', () => {
 const ROUTE_CONFIG_FINGERPRINTS = {
   'model-routes-v1': 'b955defd64d2bf8548839f2c5f504a52095bf9d7dd5fb5375acb8034205a0cbb',
   'model-routes-v2': '9f61f5638d259a91c4d287a195b8e14a8d6a73cfd410927bf033738c3edf3c62',
-  'model-routes-v3': '6f239ca3cdabdcddafc2a33bcfbcad809416ffcbb34a54a6639505dce12ef3ff'
+  'model-routes-v3': '6f239ca3cdabdcddafc2a33bcfbcad809416ffcbb34a54a6639505dce12ef3ff',
+  'model-routes-v4': 'b8acffb709d72b8ebe558080936ac32f1d4b55e77df4a8a4b605a11be279bc9d'
 };
 
 test('the generation routes match their recorded version', () => {
@@ -155,18 +156,9 @@ test('the generation routes match their recorded version', () => {
 });
 
 test('candidate identities and pending-settings gates remain exact', () => {
-  const kimi = getResearchModel('moonshot:kimi-k3');
-  assert.equal(kimi?.providerModel, 'kimi-k3');
-  assert.deepEqual(kimi?.controls[0].values, ['low', 'high', 'max']);
-  assert.equal(kimi?.requestPolicy.thinking.requestMode, 'implicit-always-on');
-
   const muse = getResearchModel('meta:muse-spark-1.2');
   assert.equal(muse?.providerModel, 'muse-spark-1.2');
   assert.deepEqual(muse?.controls, []);
-
-  const grok = getResearchModel('xai:grok-4.6');
-  assert.equal(grok?.providerModel, 'grok-4.6');
-  assert.deepEqual(grok?.controls[0].values, ['low', 'medium', 'high', 'xhigh']);
 
   const glm = getResearchModel('zai:glm-5.3-flash');
   assert.equal(glm?.providerModel, 'glm-5.3-flash');

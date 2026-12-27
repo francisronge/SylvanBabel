@@ -11,12 +11,8 @@ import {
 import {
   buildAnthropicRequestBody,
   buildOpenAIRequestBody,
-  buildKimiRequestBody,
-  buildGrokRequestBody,
   generateAnthropicStructuredContent,
   generateOpenAIStructuredContent,
-  generateKimiStructuredContent,
-  generateGrokStructuredContent,
   startOpenAIBackgroundResponse,
   readOpenAIBackgroundResponse,
   cancelOpenAIBackgroundResponse,
@@ -42,8 +38,6 @@ export const createParseRoutes = ({
   parseModelJsonDetailed,
   generateOpenAI = generateOpenAIStructuredContent,
   generateClaude = generateAnthropicStructuredContent,
-  generateKimi = generateKimiStructuredContent,
-  generateGrok = generateGrokStructuredContent,
   startOpenAI = startOpenAIBackgroundResponse,
   readOpenAI = readOpenAIBackgroundResponse,
   cancelOpenAI = cancelOpenAIBackgroundResponse,
@@ -68,9 +62,7 @@ export const createParseRoutes = ({
       background: {
         start: options => startClaude({ ...options, held, keepAlive }), read: options => readClaude({ ...options, held }),
         cancel: async () => {}, deadlineMs: HELD_GENERATION_DEADLINE_MS
-      } },
-    moonshot: { key: 'MOONSHOT_API_KEY', label: 'Kimi', generate: generateKimi, buildRequest: buildKimiRequestBody },
-    xai: { key: 'XAI_API_KEY', label: 'xAI', generate: generateGrok, buildRequest: buildGrokRequestBody }
+      } }
   };
 
   /**
@@ -332,7 +324,7 @@ export const createParseRoutes = ({
     }
     const selection = resolveGenerationModelSelection(modelId, settings);
     const provider = providers[selection.provider];
-    const routeMaxOutputTokens = selection.requestPolicy.maxOutputTokens ?? selection.requestPolicy.maxCompletionTokens;
+    const routeMaxOutputTokens = selection.requestPolicy.maxOutputTokens;
     const reasoningEffort = Object.values(selection.nativeSettings)[0];
     const generationOptions = {
       model: selection.providerModel,

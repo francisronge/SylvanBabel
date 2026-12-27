@@ -8,9 +8,7 @@ const MODEL_ACCENT_COLORS: Record<string, string> = {
   'openai:gpt-6-sol': '#f6bf69',
   'anthropic:claude-opus-5-6': '#d8ac86',
   'anthropic:claude-opus-5': '#d8ac86',
-  'anthropic:claude-fable-5-1': '#93baf3',
-  'moonshot:kimi-k3': '#8ebfba',
-  'xai:grok-4.6': '#d7dce2'
+  'anthropic:claude-fable-5-1': '#93baf3'
 };
 
 const REASONING_EFFORT_LABELS: Record<ReasoningEffort, string> = {

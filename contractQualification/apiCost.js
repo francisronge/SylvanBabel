@@ -5,8 +5,7 @@ const API_PRICE_SNAPSHOT = {
   asOf: '2026-10-11', currency: 'USD', tier: 'standard', geography: 'global',
   sources: {
     openai: 'https://developers.openai.com/api/docs/pricing',
-    anthropic: 'https://platform.claude.com/docs/en/about-claude/pricing',
-    xai: 'https://docs.x.ai/developers/pricing'
+    anthropic: 'https://platform.claude.com/docs/en/about-claude/pricing'
   },
   perMillion: {
     'gpt-6.1-sol': { provider: 'openai', input: 2, cached: 0.1, write: 2.5, output: 10, long: [4, 0.2, 5, 15] },
@@ -17,8 +16,7 @@ const API_PRICE_SNAPSHOT = {
     'claude-fable-5-2': { provider: 'anthropic', input: 8, cached: 0.2, write: 10, write1h: 16, output: 40, asOf: '2026-12-10' },
     'claude-opus-5-6': { provider: 'anthropic', input: 4, cached: 0.2, write: 5, write1h: 8, output: 20, asOf: '2026-12-10' },
     'claude-opus-5-5': { provider: 'anthropic', input: 4, cached: 0.2, write: 5, write1h: 8, output: 20, asOf: '2026-10-17' },
-    'claude-opus-5': { provider: 'anthropic', input: 5, cached: 0.5, write: 6.25, write1h: 10, output: 25 },
-    'grok-4.6': { provider: 'xai', input: 2, cached: 0.5, write: 2, output: 6, long: [4, 1, 4, 12] }
+    'claude-opus-5': { provider: 'anthropic', input: 5, cached: 0.5, write: 6.25, write1h: 10, output: 25 }
   }
 };
 
@@ -26,7 +24,7 @@ const count = value => Number.isSafeInteger(value) && value >= 0;
 const usd = value => Math.round(value / 1e6 * 1e9) / 1e9;
 
 export const estimateApiTokenCost = (modelId, usage) => {
-  const model = String(modelId ?? '').replace(/^(?:openai|anthropic|xai):/u, '');
+  const model = String(modelId ?? '').replace(/^(?:openai|anthropic):/u, '');
   const entry = API_PRICE_SNAPSHOT.perMillion[model];
   const { asOf = API_PRICE_SNAPSHOT.asOf, ...base } = entry ?? {};
   const result = { kind: 'hypothetical-api-token-cost', currency: 'USD', model,
@@ -35,8 +33,7 @@ export const estimateApiTokenCost = (modelId, usage) => {
   if (!entry) return unavailable('No verified rate for this exact model.');
   if (!count(usage?.input_tokens) || !count(usage?.output_tokens)) return unavailable('Provider input/output usage is missing.');
   let rates = base;
-  const longContext = base.provider === 'xai' ? usage.input_tokens >= 200000 : usage.input_tokens > 272000;
-  if (base.long && longContext) {
+  if (base.long && usage.input_tokens > 272000) {
     const [input, cached, write, output] = base.long;
     rates = { ...base, input, cached, write, output };
   }
@@ -53,7 +50,7 @@ export const estimateApiTokenCost = (modelId, usage) => {
       totalInput: usage.input_tokens + read + write, output: usage.output_tokens };
   } else {
     const read = usage.input_tokens_details?.cached_tokens;
-    const write = base.provider === 'xai' ? 0 : usage.input_tokens_details?.cache_write_tokens;
+    const write = usage.input_tokens_details?.cache_write_tokens;
     if (count(read) && count(write) && read + write > usage.input_tokens) return unavailable('Cache counts exceed total input.');
     const output = usage.output_tokens * rates.output;
     if (count(read) && count(write)) lower = upper = output

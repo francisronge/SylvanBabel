@@ -322,34 +322,6 @@ export const RESEARCH_MODEL_CATALOG = deepFreeze([
     }
   },
   {
-    id: 'moonshot:kimi-k3',
-    label: 'Kimi K3',
-    provider: 'moonshot',
-    providerRoute: 'kimi',
-    providerModel: 'kimi-k3',
-    qualificationStatus: 'unqualified',
-    qualificationConfiguration: 'configured',
-    api: 'chat-completions',
-    controls: [
-      {
-        id: 'reasoning_effort',
-        label: 'Reasoning effort',
-        values: ['low', 'high', 'max'],
-        qualificationDefault: 'high'
-      }
-    ],
-    requestPolicy: {
-      maxCompletionTokens: 131072,
-      thinking: {
-        requestMode: 'implicit-always-on'
-      }
-    },
-    documentation: {
-      retrievedOn: '2026-09-05',
-      url: 'https://platform.kimi.ai/docs/guide/kimi-k3-quickstart'
-    }
-  },
-  {
     id: 'meta:muse-spark-1.2',
     label: 'Muse Spark 1.2',
     provider: 'meta',
@@ -363,34 +335,6 @@ export const RESEARCH_MODEL_CATALOG = deepFreeze([
     documentation: {
       retrievedOn: '2026-08-30',
       url: 'https://developer.meta.com/ai/models/muse-spark/'
-    }
-  },
-  {
-    id: 'xai:grok-4.6',
-    label: 'Grok 4.6',
-    provider: 'xai',
-    providerRoute: 'grok',
-    providerModel: 'grok-4.6',
-    qualificationStatus: 'unqualified',
-    qualificationConfiguration: 'configured',
-    api: 'responses',
-    controls: [
-      {
-        id: 'reasoning.effort',
-        label: 'Reasoning effort',
-        values: ['low', 'medium', 'high', 'xhigh'],
-        qualificationDefault: 'high'
-      }
-    ],
-    requestPolicy: {
-      maxOutputTokens: 128000,
-      store: false,
-      reasoningCannotBeDisabled: true,
-      omitParameters: ['presencePenalty', 'frequencyPenalty', 'stop']
-    },
-    documentation: {
-      retrievedOn: '2026-09-05',
-      url: 'https://docs.x.ai/developers/model-capabilities/text/reasoning'
     }
   },
   {
@@ -432,9 +376,7 @@ export const GENERATION_MODEL_IDS = Object.freeze([
   'openai:gpt-6.1-sol',
   'anthropic:claude-opus-5-6',
   'anthropic:claude-opus-5',
-  'anthropic:claude-fable-5-1',
-  'moonshot:kimi-k3',
-  'xai:grok-4.6'
+  'anthropic:claude-fable-5-1'
 ]);
 
 /**
@@ -442,9 +384,10 @@ export const GENERATION_MODEL_IDS = Object.freeze([
  * provider, API, controls and request policy. Every generation record carries it.
  * Change it with any change to those routes; tests/researchModelCatalog.test.mjs pins
  * each version's fingerprint. Records without it predate versioning (the six routes
- * of `model-routes-v1`); v2 adds GPT-6.1 Sol through the OpenAI API key; v3 adds Claude Opus 5.6.
+ * of `model-routes-v1`); v2 adds GPT-6.1 Sol through the OpenAI API key; v3 adds Claude Opus 5.6;
+ * v4 removes Kimi K3 and Grok 4.6.
  */
-export const MODEL_ROUTE_CONFIG_VERSION = 'model-routes-v3';
+export const MODEL_ROUTE_CONFIG_VERSION = 'model-routes-v4';
 
 // An entry's `generationRoute`, when present, replaces its transport fields on the
 // generation routes; qualification runners keep reading the entry itself.

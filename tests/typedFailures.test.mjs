@@ -604,7 +604,7 @@ test('the shared provider timeout applies to every route and legacy Gemini overr
 });
 
 test('provider allowances are catalog policy, never sentence-derived', async () => {
-  const keys = ['OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'MOONSHOT_API_KEY', 'XAI_API_KEY'];
+  const keys = ['OPENAI_API_KEY', 'ANTHROPIC_API_KEY'];
   const previous = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
   keys.forEach((key) => { process.env[key] = 'provider-free-test-key'; });
   try {
@@ -617,11 +617,11 @@ test('provider allowances are catalog policy, never sentence-derived', async () 
       ParseApiError,
       normalizeParseBundle: () => assert.fail('No generation is completed'),
       parseModelJsonDetailed: () => assert.fail('No generation is completed'),
-      generateOpenAI: generate, generateClaude: generate, generateKimi: generate, generateGrok: generate
+      generateOpenAI: generate, generateClaude: generate
     });
     for (const modelId of GENERATION_MODEL_IDS) {
       const { requestPolicy } = getGenerationModel(modelId);
-      const expected = requestPolicy.maxOutputTokens ?? requestPolicy.maxCompletionTokens;
+      const expected = requestPolicy.maxOutputTokens;
       assert.equal(Number.isInteger(expected), true, modelId);
       for (const sentence of ['x', 'x '.repeat(5000)]) {
         sent.length = 0;

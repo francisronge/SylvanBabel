@@ -22,9 +22,7 @@ const rawOutput = JSON.stringify(spelledPayload);
 const decode = (artifact) => Buffer.from(artifact.data, 'base64').toString('utf8');
 const providers = {
   openai: { endpoint: 'https://api.openai.com/v1/responses', key: 'OPENAI_API_KEY' },
-  anthropic: { endpoint: 'https://api.anthropic.com/v1/messages', key: 'ANTHROPIC_API_KEY' },
-  moonshot: { endpoint: 'https://api.moonshot.ai/v1/chat/completions', key: 'MOONSHOT_API_KEY' },
-  xai: { endpoint: 'https://api.x.ai/v1/responses', key: 'XAI_API_KEY' }
+  anthropic: { endpoint: 'https://api.anthropic.com/v1/messages', key: 'ANTHROPIC_API_KEY' }
 };
 
 const isolate = (t) => {
@@ -46,11 +44,6 @@ const envelopeFor = (model, text = rawOutput) => {
     model: model.providerModel, stop_reason: 'end_turn',
     content: [{ type: 'thinking', thinking: 'not Babel JSON' }, { type: 'text', text }],
     usage: { input_tokens: 11, output_tokens: 22 }
-  };
-  if (model.provider === 'moonshot') return {
-    model: model.providerModel,
-    choices: [{ finish_reason: 'stop', message: { content: text, reasoning_content: 'not Babel JSON' } }],
-    usage: { prompt_tokens: 11, completion_tokens: 22, total_tokens: 33 }
   };
   return {
     id: 'response_test', model: model.providerModel, status: 'completed',
@@ -118,28 +111,24 @@ for (const modelId of GENERATION_MODEL_IDS) {
       const bundle = await parseFromBody({ sentence: fixture.sentence, framework: fixture.framework, modelId, settings });
       assert.equal(calls, before + 1);
       assert.equal(sentBody.model, model.providerModel);
-      assert.equal(sentBody.reasoning?.effort || sentBody.output_config?.effort || sentBody.reasoning_effort, effort);
+      assert.equal(sentBody.reasoning?.effort || sentBody.output_config?.effort, effort);
       assert.equal(sentBody.temperature, undefined);
       assert.equal(sentBody.top_p, undefined);
       if (model.provider === 'anthropic') {
         assert.deepEqual(sentBody.thinking, model.requestPolicy.thinking.value);
         assert.equal(sentBody.max_tokens, 128000);
-      } else if (model.provider === 'moonshot') {
-        assert.equal(sentBody.max_completion_tokens, 131072);
-        assert.equal(sentBody.response_format, undefined);
       } else {
         assert.equal(sentBody.text, undefined);
-        assert.equal(sentBody.store, model.provider === 'openai');
-        assert.equal(Boolean(sentBody.background), model.provider === 'openai');
+        assert.equal(sentBody.store, true);
+        assert.equal(sentBody.background, true);
       }
       assert.equal(bundle.requestedModelId, modelId);
       assert.equal(bundle.modelUsed, model.providerModel);
       assert.equal(bundle.generationRecord.returnedModel, model.providerModel);
       assert.deepEqual(bundle.generationRecord.modelSelection.nativeSettings, settings);
       assert.equal(bundle.generationRecord.sentRequestSha256, sha256Hex(JSON.stringify(sentBody)));
-      const system = sentBody.instructions || sentBody.system || (sentBody.messages || sentBody.input)[0].content;
-      const prompt = typeof sentBody.input === 'string' ? sentBody.input
-        : (sentBody.messages || sentBody.input).find(({ role }) => role === 'user').content;
+      const system = sentBody.instructions || sentBody.system;
+      const prompt = sentBody.input || sentBody.messages[0].content;
       assert.equal(bundle.generationRecord.promptContract.systemInstructionSha256, sha256Hex(system));
       assert.equal(bundle.generationRecord.promptContract.promptSha256, sha256Hex(prompt));
       assert.equal(system, buildSystemInstruction(fixture.framework));
@@ -205,7 +194,8 @@ test('invalid model selections and settings are rejected before any provider cal
   for (const selection of [
     { modelId: 'meta:muse-spark-1.2' }, { modelId: 'zai:glm-5.3-flash' },
     { modelId: 'unknown' }, { modelId: null },
-    { modelId: 'moonshot:kimi-k3', settings: { reasoning_effort: 'medium' } },
+    { modelId: 'moonshot:kimi-k3' }, { modelId: 'xai:grok-4.6' },
+    { modelId: 'anthropic:claude-opus-5', settings: { 'output_config.effort': 'none' } },
     { modelId: 'openai:gpt-6-astra', settings: { 'reasoning.effort': 'none' } },
     { modelId: 'openai:gpt-6-astra', settings: { temperature: 0 } },
     { modelId: 'openai:gpt-6-astra', settings: [] },
@@ -214,12 +204,12 @@ test('invalid model selections and settings are rejected before any provider cal
     await assert.rejects(() => parseFromBody({ sentence: fixture.sentence, ...selection }), { code: 'INVALID_REQUEST', status: 400 });
   }
   assert.equal(fetch.mock.callCount(), 0);
-  assert.deepEqual(validateParseBody({ sentence: fixture.sentence, modelId: 'moonshot:kimi-k3' }).settings, { reasoning_effort: 'high' });
+  assert.deepEqual(validateParseBody({ sentence: fixture.sentence, modelId: 'anthropic:claude-opus-5' }).settings, { 'output_config.effort': 'high' });
 });
 
 test('unbalanced brackets fail on the new generation path with the original bytes', async (t) => {
   isolate(t);
-  const model = getGenerationModel('moonshot:kimi-k3');
+  const model = getGenerationModel('anthropic:claude-opus-5');
   const damagedOutput = rawOutput.slice(0, -1);
   const responseText = JSON.stringify(envelopeFor(model, damagedOutput));
   const fetch = t.mock.method(globalThis, 'fetch', async () => new Response(responseText));
@@ -355,14 +345,14 @@ test('all active routes stop on rate limits and uncertain timeouts and retain th
 
 test('the provider returned identity remains distinct from the requested model', async (t) => {
   isolate(t);
-  const model = getGenerationModel('moonshot:kimi-k3');
-  const response = { ...envelopeFor(model), model: 'kimi-k3-provider-snapshot' };
+  const model = getGenerationModel('anthropic:claude-opus-5');
+  const response = { ...envelopeFor(model), model: 'claude-opus-5-provider-snapshot' };
   t.mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify(response)));
   const bundle = await parseFromBody({ sentence: fixture.sentence, modelId: model.id });
   assert.equal(bundle.requestedModelId, model.id);
-  assert.equal(bundle.generationRecord.modelSelection.providerModel, 'kimi-k3');
-  assert.equal(bundle.generationRecord.returnedModel, 'kimi-k3-provider-snapshot');
-  assert.equal(bundle.modelUsed, 'kimi-k3-provider-snapshot');
+  assert.equal(bundle.generationRecord.modelSelection.providerModel, 'claude-opus-5');
+  assert.equal(bundle.generationRecord.returnedModel, 'claude-opus-5-provider-snapshot');
+  assert.equal(bundle.modelUsed, 'claude-opus-5-provider-snapshot');
 });
 
 test('all active routes read an answer inside one json code block and record the form', async (t) => {
@@ -458,13 +448,11 @@ test('provider errors, malformed output, and incomplete replies retain evidence 
     const incomplete = envelopeFor(model);
     const missingFinish = envelopeFor(model);
     if (model.provider === 'anthropic') incomplete.stop_reason = 'max_tokens';
-    else if (model.provider === 'moonshot') incomplete.choices[0].finish_reason = 'length';
     else {
       incomplete.status = 'incomplete';
       incomplete.incomplete_details = { reason: 'max_output_tokens' };
     }
     if (model.provider === 'anthropic') delete missingFinish.stop_reason;
-    else if (model.provider === 'moonshot') delete missingFinish.choices[0].finish_reason;
     else delete missingFinish.status;
     for (const { body, status } of [
       { body: JSON.stringify({ error: { message: 'Test account denied' } }), status: 401 },

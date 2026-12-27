@@ -338,6 +338,5 @@ test('missing counters stay unknown; long-context boundaries use published model
     input_tokens_details: { cached_tokens: 0, cache_write_tokens: 0 } });
   assert.equal(estimateApiTokenCost('gpt-6.1-sol', usage(272000)).ratesPerMillion.input, 2);
   assert.equal(estimateApiTokenCost('gpt-6.1-sol', usage(272001)).ratesPerMillion.input, 4);
-  assert.equal(estimateApiTokenCost('grok-4.6', usage(200000)).ratesPerMillion.input, 4);
   assert.equal(estimateApiTokenCost('gpt-6.1-sol', { ...usage(1), input_tokens_details: { cached_tokens: 2 } }).status, 'unavailable');
 });

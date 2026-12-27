@@ -60,7 +60,7 @@ test('subscription requests contain exactly Babel prompts, without agent instruc
       });
     }
   }
-  assert.throws(() => request({ model: 'xai:grok-4.6' }), /OpenAI/);
+  assert.throws(() => request({ model: 'anthropic:claude-opus-5' }), /OpenAI/);
   assert.throws(() => request({ model: 'openai:gpt-5.6-sol' }), /GPT-6/);
   assert.throws(() => request({ effort: 'invented-effort' }), /must be one of/);
 });
