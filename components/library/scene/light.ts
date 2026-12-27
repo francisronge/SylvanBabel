@@ -74,12 +74,15 @@ export async function loadMaterials(signal?:AbortSignal) {
   });
   // The gallery and its bindings are closed solids, so their hidden backs are
   // never shaded. The hall and the stair have single boards seen from both sides.
-  const solid = shader({}, FrontSide), hall = shader(), books = shader({ BINDINGS: 1 }, FrontSide), reading = shader({ READING: 1 });
+  // Keep discard-bearing still-plate glints on their own pipeline so the main
+  // room and book draws preserve hardware early-Z / TBDR hidden-surface removal.
+  const solid = shader({}, FrontSide), hall = shader(), books = shader({ BINDINGS: 1 }, FrontSide),
+    glints = shader({ BINDINGS: 1, OVER_STILL: 1 }, FrontSide), reading = shader({ READING: 1 });
   return {
-    solid, hall, books, reading, uniforms, shader, textures,
+    solid, hall, books, glints, reading, uniforms, shader, textures,
     dispose() {
       for (const t of textures) t.dispose();
-      for (const m of [solid, hall, books, reading]) m.dispose();
+      for (const m of [solid, hall, books, glints, reading]) m.dispose();
     },
   };
 }
@@ -100,8 +103,14 @@ varying vec3 lightSample;
 attribute vec4 chart;
 attribute vec4 binding;
 varying vec4 style;
+#elif !defined(READING)
+uniform bool quillTaken;
+const int FEATHER = ${Surface.feather};
 #endif
 void main() {
+  #if !defined(READING) && !defined(BINDINGS)
+    if(quillTaken && int(pigment.a+.5)==FEATHER) { gl_Position=vec4(2.,2.,2.,1.); return; }
+  #endif
   vec4 p=vec4(position,1.);
   vec3 n=normal;
   local=position;
@@ -180,12 +189,13 @@ varying vec3 norm;
 varying vec3 lightSample;
 #ifdef BINDINGS
 varying vec4 style;
+#ifdef OVER_STILL
 uniform sampler2D stillRoom;
+#endif
 uniform bool freezeSpines;
 uniform vec4 palmShadow;
 uniform vec3 tipShadow;
 #endif
-uniform bool quillTaken;
 ${declarations}
 
 #ifdef READING
@@ -469,7 +479,7 @@ void main(){
   #ifdef READING
     alpha=bindingWeight;
   #endif
-  #ifdef BINDINGS
+  #ifdef OVER_STILL
     // A still exposure leaves its saved spines unlit in the alpha
     // channel. During the drift add only their changing specular light.
     float gleam=0.;
@@ -632,7 +642,6 @@ void main(){
   } else if(surface==SHADE){
     base*=.24;
   } else if(surface==FEATHER) {
-    if(quillTaken)discard;
     float vane=coords.y*.91+coords.x*(.058-.035*coords.y);
     float barbs=sin(vane*1460.)*(1.-smoothstep(.0009,.0028,fwidth(vane)));
     base*=.94+.05*barbs+.022*sin(vane*61.+4.*coords.x)-.22*coords.x;
@@ -769,12 +778,14 @@ void main(){
         base*=1.-.45*edge;
         if(dye.w>=127.5) {
           glow=.36+.16*foil;
-          #ifdef BINDINGS
+          #ifdef OVER_STILL
             gleam=spineGleam(dye.w,foil);
             if(overStill){
               if(gleam<.001)discard;
-            }else if(freezeSpines)alpha=0.;
-            else glow+=gleam;
+            }else glow+=gleam;
+          #elif defined(BINDINGS)
+            if(freezeSpines)alpha=0.;
+            else glow+=spineGleam(dye.w,foil);
           #else
             glow+=spineGleam(dye.w,foil)*(1.-bookLight);
           #endif
@@ -1093,11 +1104,13 @@ void main(){
       float nearHand=length(p-t*v);
       light*=1.-.47*palmShadow.w*exp(-sq(nearHand*mix(12.,23.,t)));
     }
+    #ifdef OVER_STILL
     if(overStill){
       vec3 added=graded(light+base*gleam*ao*fog*falloff,red)-graded(light,red);
       gl_FragColor=vec4(plate.rgb+added*(1.-plate.a),1.);
       return;
     }
+    #endif
   #endif
   light=mix(graded(light,red),wellLight(height),vertical*(1.-exp(-.034*max(height-6.,0.))));
   light+=.009*(hash(gl_FragCoord.xy)-.5);

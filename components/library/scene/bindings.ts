@@ -59,8 +59,8 @@ function binding(detail: number) {
   return g.bake();
 }
 
-function batch(materials:Materials, geometry:ReturnType<Joinery['bake']>) {
-  const mesh = new InstancedMesh(geometry, materials.books, SLOTS);
+function batch(material:Materials['books'], geometry:ReturnType<Joinery['bake']>) {
+  const mesh = new InstancedMesh(geometry, material, SLOTS);
   const style = new InstancedBufferAttribute(new Float32Array(SLOTS * 4), 4);
   geometry.setAttribute('binding', style);
   const chart = new InstancedBufferAttribute(new Float32Array(SLOTS * 4),4);
@@ -70,7 +70,7 @@ function batch(materials:Materials, geometry:ReturnType<Joinery['bake']>) {
 
 export function shelve(materials: Materials, detail: number, charts?: Chart[], animate=false) {
   const rand = randomSource(410), stamp = spineDies();
-  const {mesh,style,chart}=batch(materials,binding(detail));
+  const {mesh,style,chart}=batch(materials.books,binding(detail));
   const slotIndices = new Map<number,number>();
   const impressions: number[] = [];
   const temp = new Object3D();
@@ -128,7 +128,7 @@ export function shelve(materials: Materials, detail: number, charts?: Chart[], a
   function glints(){
     const g=new Joinery();
     curvedSpine(g,WIDTH-.002,HEIGHT,DEPTH,0x245044,detail);
-    const active=batch(materials,g.bake());
+    const active=batch(materials.glints??materials.books,g.bake());
     active.mesh.visible=false;
     active.mesh.frustumCulled=false;
     active.mesh.count=0;
