@@ -1,0 +1,102 @@
+---
+description: For developers and coding agents
+---
+
+# Run it yourself
+
+You need Node 24 and Chrome or Edge 98, Firefox 125, Safari 15.4, or newer. You need an API key only to analyze new sentences.
+
+## Start locally
+
+```sh
+git clone https://github.com/francisronge/SylvanBabel.git
+cd SylvanBabel
+npm ci
+npm run dev:public
+```
+
+Open `http://127.0.0.1:5177/`. You can run the bundled example and browse the Library immediately, with no API key. The Vite server also handles `/api/parse`, so you do not need a second process.
+
+## Two apps
+
+| Command | App | What you get |
+|---|---|---|
+| `npm run dev:public` | Public app | Minimalism only, Replay only, fixed to Claude Opus 5.6 at medium effort. Auto-saves finished parses to the Library. |
+| `npm run dev` | Research app | Model, effort, and framework (Minimalism or X-bar) menus, Constituent Glyphing, and manual Save to Library. |
+| `npm run build:public && npm start` | Built public app | Express server on `http://127.0.0.1:3000/` serving `dist/`. Use `npm run build` for the research app. |
+
+When `NODE_ENV=production`, `npm start` ignores `.env` files, reads host environment variables, and pins `/api/parse` to the public request unless `BABEL_PUBLIC_REQUEST_ONLY=0`.
+
+## API keys and models
+
+To analyze new sentences, copy [.env.example](https://github.com/francisronge/SylvanBabel/blob/main/.env.example) to `.env`, add keys for the providers you want, clear unused placeholder lines, and restart the server. Outside production, Babel reads `.env.local`, then `.env`, at startup; shell variables override both.
+
+```sh
+cp .env.example .env
+```
+
+| Variable | Models from |
+|---|---|
+| `ANTHROPIC_API_KEY` | Anthropic. The public app needs this one. |
+| `OPENAI_API_KEY` | OpenAI |
+| `MOONSHOT_API_KEY` | Moonshot |
+| `XAI_API_KEY` | xAI |
+
+Without a key for the chosen provider, the app still runs. Submitting a sentence to that provider returns HTTP 500 with `API_KEY_MISSING`.
+
+## What costs money
+
+Analyzing a new sentence sends one request to the selected provider's paid API. Babel never retries failed requests automatically.
+
+Everything else is free and works without keys:
+
+- Submitting the empty box (or `"The farmer ate the pig."`) in the public app loads [farmer-tree.json](https://github.com/francisronge/SylvanBabel/blob/main/public/farmer-tree.json).
+- Opening the Library on a fresh browser loads 12 finished trees from [crimson-hexagon.json](https://github.com/francisronge/SylvanBabel/blob/main/public/library/crimson-hexagon.json). You can replay them, copy and edit them, and export them offline.
+- Every automated test and `npm run verify:*` script is provider-free.
+
+## Check a change
+
+Run only the test file or case covering your change:
+
+```sh
+node --test tests/<file>.test.mjs
+node --test --test-name-pattern='<case name>' tests/browser/<spec>.test.mjs
+```
+
+Check that the case name appears in the output; Node prints a passing file even when a filter matches nothing. Typecheck, lint, or see which checks a branch reaches:
+
+```sh
+npm run typecheck
+npm run lint
+node scripts/ciChangeScope.mjs --base origin/main
+```
+
+Browser tests need Playwright binaries installed once:
+
+```sh
+npx --no-install playwright install chromium webkit
+npm run verify:doctor
+```
+
+Keep full suites (`npm test`, `npm run verify:all`, `npm run verify:browser`) for CI, merge checks, or explicit requests. Full reference: [docs/verification.md](https://github.com/francisronge/SylvanBabel/blob/main/docs/verification.md).
+
+## First-run problems
+
+| Problem | Fix |
+|---|---|
+| Wrong Node version | Tests import `.ts` files via Node 24's type stripping, and `verify:doctor` rejects other major versions. Switch to Node 24 and re-run `npm ci`. |
+| Port 5177 already in use | `vite.config.ts` sets `strictPort: true` and exits instead of switching ports. Stop the process using 5177. |
+| `npm start` exits with a stale `dist/` error | Outside production, `server/index.js` checks `dist/index.html` build stamps against the checkout. Run `npm run build` or `npm run build:public`, or delete `dist/` to run the API only. |
+| `403 FORBIDDEN_HOST` | Local runtimes admit only `localhost`, `*.localhost`, and IP addresses. Open `http://127.0.0.1:5177/`, or add your hostname to `BABEL_DEV_ALLOWED_HOSTS` (and `BABEL_LISTEN_HOST=0.0.0.0` for Express on another device). |
+| Library save fails over HTTP on another host | Record hashing uses `crypto.subtle.digest`, which browsers restrict to `localhost`, `127.0.0.1`, or `https://`. |
+
+## Rules for coding agents
+
+Read [AGENTS.md](https://github.com/francisronge/SylvanBabel/blob/main/AGENTS.md) before editing. It says which file owns what. Do not break these constraints:
+
+- Keep `replay/` free of React and component imports; its modules must import in Node.
+- Never add or raise fault exceptions in `tests/helpers/*Exceptions.mjs`, and never regenerate `fixtures/normalized/` or `fixtures/replay-snapshots/` blind.
+- Keep the Library browser-local; never add server-side storage for it.
+- Treat provider endpoints, payloads, prompts, and route config as versioned contracts.
+- Do not run full suites automatically after targeted local edits.
+- Never substitute API keys or paid fallbacks during qualification runs.

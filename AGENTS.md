@@ -143,7 +143,7 @@ Node 24.x, ESM. Tests import `.ts` modules through Node's type stripping.
   as a Library side effect.
 - The Generation Archive (`server/generationArchive.js`) is Babel's only
   server-side parse storage: the hosted function's finished parses, production
-  only, never anything that names a visitor (`PRIVACY.md`), and capped below
+  only, never anything that names a visitor (`docs/privacy.md`), and capped below
   the bucket's free tier.
 - Provider endpoints and outgoing payloads are contracts. Change them only in a
   task that targets them, and verify every affected provider.

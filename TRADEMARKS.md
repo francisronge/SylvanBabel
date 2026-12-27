@@ -14,6 +14,7 @@ The official logo and its icon variants are excluded from the Apache-2.0 grant:
 - `public/share-card.jpg`
 - `public/apple-touch-icon.png`
 - `public/favicon.png`
-- `docs/research/relation-orchard/assets/babellogo.png`
+- `docs/research/relation-orchard/assets/babellogo.png` and `mark.webp`
+- `docs/assets/images/mark.webp`, and the copies of the icons above in `docs/play/`
 
 Logo copyright 2026 Francis Ronge. Logo design by Lona Noury.

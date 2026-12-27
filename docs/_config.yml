@@ -1,6 +1,5 @@
 title: Sylvan Babel Research
-description: Current Babel research, the interactive Relation Orchard, and an archive of earlier project history.
-theme: jekyll-theme-cayman
+description: Research notes from Sylvan Babel, where language models write syntactic derivations and Babel checks and draws them as trees you can replay.
 permalink: pretty
 markdown: kramdown
 kramdown:

@@ -46,6 +46,7 @@
     "start": "node server/index.js",
     "audit": "npm audit",
     "orchard:build": "node scripts/buildRelationOrchard.mjs",
+    "readme:play": "node scripts/readme/buildPlay.mjs",
     "lint": "eslint ."
   },
   "dependencies": {

@@ -11,7 +11,7 @@ import { anthropicEvents } from './helpers/anthropicStream.mjs';
 
 // The Generation Archive keeps every parse public
 // Babel's hosted function finishes, without anything that names the visitor
-// (PRIVACY.md), and never past the bucket's free tier (Francis, 5 Nov 2026:
+// (docs/privacy.md), and never past the bucket's free tier (Francis, 5 Nov 2026:
 // "I don't want to spend any real money on this").
 
 test('requests are signed exactly as AWS Signature Version 4 specifies', () => {

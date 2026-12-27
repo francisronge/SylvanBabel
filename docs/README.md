@@ -11,8 +11,9 @@ This file answers one question: which document should be trusted for what?
 | [`AGENTS.md`](../AGENTS.md) | Repository operating contract for coding agents. |
 | [`docs/verification.md`](verification.md) | What every check proves, how to run it and what it cannot see. |
 | [`docs/qualification-runs.md`](qualification-runs.md) | Generating model analyses with the Codex and Anthropic runners. |
-| [`README.md`](../README.md) | Product overview and how to run it. |
-| [`docs/guide.md`](guide.md) | How to use the app: Replay, the Library, editing and sharing. |
+| [`README.md`](../README.md) | What Babel is, shown: every picture opens Babel. |
+| [`docs/setup.md`](setup.md) | How to run it, for developers and coding agents. |
+| [`docs/privacy.md`](privacy.md) | The privacy notice. |
 | [`server/babelParser/systemInstruction.js`](../server/babelParser/systemInstruction.js) and [`prompts.js`](../server/babelParser/prompts.js) | Model-facing authored contract. |
 | [`docs/implementation/invention-boundary.md`](implementation/invention-boundary.md) | Deterministic compiler and elaboration boundary. |
 | [`docs/design/visual-relations-tier2-shape-dispatch-spec.md`](design/visual-relations-tier2-shape-dispatch-spec.md) | Intended Tier-2 behavior and earlier fixture verification. |
@@ -44,7 +45,9 @@ The public artifact is [`docs/research/relation-orchard/`](research/relation-orc
 ## Research Site And Studies
 
 [`docs/index.md`](index.md) and [`docs/research/`](research/index.md) are the
-published research site (GitHub Pages). Its
+published research site (GitHub Pages); its front page lists
+[`_data/research.yml`](_data/research.yml). `docs/play/` is the copy of public
+Babel the README opens, built by `npm run readme:play`. The site's
 [archive](research/archive/index.md) keeps earlier Codex-generated papers as
 project history. Two dated studies sit beside them and record the state they
 measured:
