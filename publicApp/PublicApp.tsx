@@ -40,9 +40,9 @@ import { PLACEHOLDER_SENTENCE } from '../components/workspace/placeholderSentenc
  */
 type Screen = 'input' | 'tree' | 'treeBank';
 
-// PRIVACY.md is the whole privacy notice. The public app gives a new visitor
+// docs/privacy.md is the whole privacy notice. The public app gives a new visitor
 // one quiet way to reach it, while the Library keeps the durable link.
-const PRIVACY_URL = 'https://github.com/francisronge/SylvanBabel/blob/main/PRIVACY.md';
+const PRIVACY_URL = 'https://francisronge.github.io/SylvanBabel/privacy/';
 
 // A device with a precise pointer that can hover is the best available sign
 // of a keyboard; phones and tablets get no hint, and their browsers are

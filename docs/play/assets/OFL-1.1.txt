@@ -1,0 +1,599 @@
+Sylvan Babel - bundled font notices
+
+The font files in this folder, and the small ones inlined into the
+stylesheet, are licensed under the SIL Open Font License 1.1. Each
+family's copyright notice and license text is copied from its installed
+package, with the files it supplies.
+
+================================================================================
+@fontsource/crimson-pro@5.2.8 (OFL-1.1)
+
+Font files:
+  assets/crimson-pro-latin-400-italic-BJbyz_Tg.woff2
+  assets/crimson-pro-latin-400-italic-iL-nM4zC.woff
+  assets/crimson-pro-latin-400-normal-B4SlG4wx.woff2
+  assets/crimson-pro-latin-400-normal-BzhyrSeK.woff
+  assets/crimson-pro-latin-600-normal-Ca4fy0Cf.woff
+  assets/crimson-pro-latin-600-normal-vJ8oEdKU.woff2
+  assets/crimson-pro-latin-700-normal-BfTu9YAt.woff2
+  assets/crimson-pro-latin-700-normal-CnzwvVon.woff
+  assets/crimson-pro-latin-ext-400-italic-C6Jf9c7d.woff2
+  assets/crimson-pro-latin-ext-400-italic-DuC2towc.woff
+  assets/crimson-pro-latin-ext-400-normal-B3ID4PT2.woff2
+  assets/crimson-pro-latin-ext-400-normal-BWiDT69a.woff
+  assets/crimson-pro-latin-ext-600-normal-ChXPf8Fx.woff
+  assets/crimson-pro-latin-ext-600-normal-DTIcmTiA.woff2
+  assets/crimson-pro-latin-ext-700-normal-B0XMIwQy.woff
+  assets/crimson-pro-latin-ext-700-normal-DB6BXmm8.woff2
+  assets/crimson-pro-vietnamese-400-italic-NXtqStND.woff2
+  assets/crimson-pro-vietnamese-400-italic-XRYdg6KH.woff
+  assets/crimson-pro-vietnamese-400-normal-C3m3Wqkz.woff2
+  assets/crimson-pro-vietnamese-400-normal-CEHt5KbE.woff
+  assets/crimson-pro-vietnamese-600-normal-BD5z241x.woff2
+  assets/crimson-pro-vietnamese-600-normal-WXpto_XS.woff
+  assets/crimson-pro-vietnamese-700-normal-CXdpdE-3.woff
+  assets/crimson-pro-vietnamese-700-normal-D0P6piNS.woff2
+--------------------------------------------------------------------------------
+Copyright 2018 The Crimson Pro Project Authors (https://github.com/Fonthausen/CrimsonPro) CrimsonPro-Italic[wght].ttf: Copyright 2018 The Crimson Pro Project Authors (https://github.com/Fonthausen/CrimsonPro)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+================================================================================
+@fontsource/eb-garamond@5.3.1 (OFL-1.1)
+
+Font files:
+  assets/eb-garamond-greek-400-italic-Dqr5KC66.woff2
+  assets/eb-garamond-greek-500-normal-BtA0fbXC.woff2
+  assets/eb-garamond-greek-ext-400-italic-CHZOQEtG.woff2
+  assets/eb-garamond-greek-ext-500-normal-DkhmZW4r.woff2
+--------------------------------------------------------------------------------
+Copyright 2017 The EB Garamond Project Authors (https://github.com/octaviopardo/EBGaramond12) EBGaramond-Italic[wght].ttf: Copyright 2017 The EB Garamond Project Authors (https://github.com/octaviopardo/EBGaramond12)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+================================================================================
+@fontsource/jetbrains-mono@5.2.8 (OFL-1.1)
+
+Font files:
+  assets/jetbrains-mono-cyrillic-400-normal-BEIGL1Tu.woff2
+  assets/jetbrains-mono-cyrillic-400-normal-ugxPyKxw.woff
+  assets/jetbrains-mono-cyrillic-500-normal-DJqRU3vO.woff
+  assets/jetbrains-mono-cyrillic-500-normal-DmUKJPL_.woff2
+  assets/jetbrains-mono-cyrillic-700-normal-BWTpRfYl.woff2
+  assets/jetbrains-mono-cyrillic-700-normal-CEoEElIJ.woff
+  assets/jetbrains-mono-cyrillic-800-normal-B6A7wovd.woff
+  assets/jetbrains-mono-cyrillic-800-normal-ByBGbHIv.woff2
+  assets/jetbrains-mono-greek-400-normal-B9oWc5Lo.woff
+  assets/jetbrains-mono-greek-400-normal-C190GLew.woff2
+  assets/jetbrains-mono-greek-500-normal-D7SFKleX.woff
+  assets/jetbrains-mono-greek-500-normal-JpySY46c.woff2
+  assets/jetbrains-mono-greek-700-normal-C6CZE3T8.woff2
+  assets/jetbrains-mono-greek-700-normal-DEigVDxa.woff
+  assets/jetbrains-mono-greek-800-normal-CHF5NZ22.woff2
+  assets/jetbrains-mono-greek-800-normal-kI_3BVxX.woff
+  assets/jetbrains-mono-latin-400-normal-6-qcROiO.woff
+  assets/jetbrains-mono-latin-400-normal-V6pRDFza.woff2
+  assets/jetbrains-mono-latin-500-normal-BWZEU5yA.woff2
+  assets/jetbrains-mono-latin-500-normal-CJOVTJB7.woff
+  assets/jetbrains-mono-latin-700-normal-BYuf6tUa.woff2
+  assets/jetbrains-mono-latin-700-normal-D3wTyLJW.woff
+  assets/jetbrains-mono-latin-800-normal-D2mQHRMK.woff2
+  assets/jetbrains-mono-latin-800-normal-Dj9qwObk.woff
+  assets/jetbrains-mono-latin-ext-400-normal-Bc8Ftmh3.woff2
+  assets/jetbrains-mono-latin-ext-400-normal-fXTG6kC5.woff
+  assets/jetbrains-mono-latin-ext-500-normal-Cut-4mMH.woff2
+  assets/jetbrains-mono-latin-ext-500-normal-ckzbgY84.woff
+  assets/jetbrains-mono-latin-ext-700-normal-CZipNAKV.woff2
+  assets/jetbrains-mono-latin-ext-700-normal-CxPITLHs.woff
+  assets/jetbrains-mono-latin-ext-800-normal-BTI8MNNQ.woff
+  assets/jetbrains-mono-latin-ext-800-normal-M9NLV9AA.woff2
+  assets/jetbrains-mono-vietnamese-400-normal-CqNFfHCs.woff
+  assets/jetbrains-mono-vietnamese-500-normal-DNRqzVM1.woff
+  assets/jetbrains-mono-vietnamese-700-normal-BDLVIk2r.woff
+  assets/jetbrains-mono-vietnamese-800-normal-PNBZwIr4.woff
+  jetbrains-mono-cyrillic-ext-400-normal.woff (inlined in assets/index-CBiO7RDr.css)
+  jetbrains-mono-cyrillic-ext-400-normal.woff2 (inlined in assets/index-CBiO7RDr.css)
+  jetbrains-mono-cyrillic-ext-500-normal.woff (inlined in assets/index-CBiO7RDr.css)
+  jetbrains-mono-cyrillic-ext-500-normal.woff2 (inlined in assets/index-CBiO7RDr.css)
+  jetbrains-mono-cyrillic-ext-700-normal.woff (inlined in assets/index-CBiO7RDr.css)
+  jetbrains-mono-cyrillic-ext-700-normal.woff2 (inlined in assets/index-CBiO7RDr.css)
+  jetbrains-mono-cyrillic-ext-800-normal.woff (inlined in assets/index-CBiO7RDr.css)
+  jetbrains-mono-cyrillic-ext-800-normal.woff2 (inlined in assets/index-CBiO7RDr.css)
+  jetbrains-mono-vietnamese-400-normal.woff2 (inlined in assets/index-CBiO7RDr.css)
+  jetbrains-mono-vietnamese-500-normal.woff2 (inlined in assets/index-CBiO7RDr.css)
+  jetbrains-mono-vietnamese-700-normal.woff2 (inlined in assets/index-CBiO7RDr.css)
+  jetbrains-mono-vietnamese-800-normal.woff2 (inlined in assets/index-CBiO7RDr.css)
+--------------------------------------------------------------------------------
+Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono) JetBrainsMono-Italic[wght].ttf: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+================================================================================
+@fontsource/quicksand@5.2.10 (OFL-1.1)
+
+Font files:
+  assets/quicksand-latin-400-normal-BSDtH9U0.woff2
+  assets/quicksand-latin-400-normal-BqXBKzPR.woff
+  assets/quicksand-latin-500-normal-7J1fbcAD.woff
+  assets/quicksand-latin-500-normal-_DbwbYKP.woff2
+  assets/quicksand-latin-600-normal-CkxN0sDw.woff
+  assets/quicksand-latin-600-normal-DTBPeRoM.woff2
+  assets/quicksand-latin-700-normal-Dpk7G9Y6.woff2
+  assets/quicksand-latin-700-normal-HjJN-aaT.woff
+  assets/quicksand-latin-ext-400-normal-BdPaGDPN.woff2
+  assets/quicksand-latin-ext-400-normal-BzqwlOho.woff
+  assets/quicksand-latin-ext-500-normal-BlYHgpcu.woff
+  assets/quicksand-latin-ext-500-normal-Rkq3IeWS.woff2
+  assets/quicksand-latin-ext-600-normal-BDPVAPCS.woff
+  assets/quicksand-latin-ext-600-normal-fxOF3zcr.woff2
+  assets/quicksand-latin-ext-700-normal-8b1JBoEj.woff2
+  assets/quicksand-latin-ext-700-normal-DbLsDSEV.woff
+  assets/quicksand-vietnamese-400-normal-CYVZRxRj.woff2
+  assets/quicksand-vietnamese-400-normal-D4WCpyCa.woff
+  assets/quicksand-vietnamese-500-normal-CMA0PiFa.woff2
+  assets/quicksand-vietnamese-500-normal-DdPH4leT.woff
+  assets/quicksand-vietnamese-600-normal-JmvBH-hY.woff
+  assets/quicksand-vietnamese-600-normal-dD2kotB2.woff2
+  assets/quicksand-vietnamese-700-normal-5oDqeHTF.woff2
+  assets/quicksand-vietnamese-700-normal-BsIWXrxI.woff
+--------------------------------------------------------------------------------
+Copyright 2019 The Quicksand Project Authors (https://github.com/andrew-paglinawan/QuicksandFamily.git), with Reserved Font Name "Quicksand"
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+================================================================================
+@fontsource/tiro-devanagari-hindi@5.3.1 (OFL-1.1)
+
+Font files:
+  assets/tiro-devanagari-hindi-devanagari-400-italic-DJZH_-Os.woff2
+  assets/tiro-devanagari-hindi-devanagari-400-normal-BN7hftjh.woff2
+--------------------------------------------------------------------------------
+Copyright 2020 The Indigo Project Authors (https://github.com/TiroTypeworks/Indigo) TiroDevanagariHindi-Italic.ttf: Copyright 2020 The Indigo Project Authors (https://github.com/TiroTypeworks/Indigo)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.

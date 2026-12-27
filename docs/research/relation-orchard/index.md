@@ -54,9 +54,11 @@ an unknown relation's name.
 
 ## Closing The Renderer
 
-The relation renderer was verified and closed on August 25, 2026. The current
-inventory contains 69 visual primitives across 70 output assignments and 52
+The relation renderer was verified and closed on August 25, 2026. The
+inventory then held 69 visual primitives across 70 output assignments and 52
 executable Tier-2 recipes. Tier 1 and Tier 2 use the same production pixels.
+Later audits removed the primitives that drew nothing of their own, which leaves
+64.
 
 That does not mean every possible syntactic relation is covered or that every
 analysis is beyond criticism. It means the deterministic architecture now has
