@@ -254,7 +254,10 @@ export function Catalogue({books,illustration,rooms,room,choose,create,read,prin
         {back}
         {choosing?<h2>Choose an original</h2>:<div className="lib-scope">
           <h2 title={reading.name}>{reading.name}</h2><ChevronDown size={16} aria-hidden="true"/>
-          <select aria-label="Gallery" value={room} onChange={event=>change(event.target.value,true)}>
+          <select aria-label="Gallery" value={room} onChange={event=>change(event.target.value,true)}
+            onPointerDown={event=>{event.currentTarget.dataset.direct='';}}
+            onKeyDown={event=>{delete event.currentTarget.dataset.direct;}}
+            onBlur={event=>{delete event.currentTarget.dataset.direct;}}>
             {rooms.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}
             <option value={FALLEN}>Recently deleted</option>
           </select>
