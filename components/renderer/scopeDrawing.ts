@@ -186,7 +186,9 @@ export function createScopeDrawing({
           const rect = scope ? anchorRect(scope) : null;
           const svgRect = svg.node()?.getBoundingClientRect();
           if (!rect || !svgRect) return;
-          const width = 420;
+          // The rows are set in a monospaced face, so their length gives their width.
+          const letter = 31 * 0.6, valueX = 244;
+          const width = Math.max(420, valueX + Math.max(...content.rows.map(({ value }) => Array.from(value).length)) * letter + 34);
           const height = 12 + content.rows.length * 46;
           const preferredX = treeRect ? treeRect.x + treeRect.width + 54 : rect.x + rect.width + 54;
           // A compact ledger keeps inside the viewport the settled camera shows.
@@ -218,10 +220,9 @@ export function createScopeDrawing({
               .text(label);
             plaque.append('text')
               .attr('class', 'babel-cooper-storage-value')
-              .attr('x', (x + 225).toFixed(1))
+              .attr('x', (x + valueX).toFixed(1))
               .attr('y', (y + 39 + index * 46).toFixed(1))
               .attr('text-anchor', 'start')
-              .attr('font-size', value.length > 13 ? '21' : null)
               .text(value);
           });
           return;
