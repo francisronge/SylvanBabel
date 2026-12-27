@@ -2183,9 +2183,6 @@ Constrain images and videos to the parent width and preserve their intrinsic asp
   opacity: 0.08;
   pointer-events: none;
 }
-:where(.babel-render-mount) .tree-canvas-bg:focus-visible::after {
-  opacity: 1;
-}
 
 :where(.babel-render-mount) ::-webkit-scrollbar {
   width: 8px;
@@ -2270,6 +2267,9 @@ Constrain images and videos to the parent width and preserve their intrinsic asp
   :where(.babel-render-mount) .keyboard-hint { animation: none; }
 }
 
+/* A branch that draws itself has a gap longer than the branch: with an equal
+   one, Chrome paints the next dash's round cap at the far end before it grows. */
+
 /* The Analyze button's tree draws its branches on hover, and keeps drawing
    while a request runs. */
 @keyframes analyze-glyph-draw {
@@ -2281,7 +2281,7 @@ Constrain images and videos to the parent width and preserve their intrinsic asp
   0% { transform: scaleX(0); }
   100% { transform: scaleX(1); }
 }
-:where(.babel-render-mount) .analyze-glyph-branch { stroke-dasharray: 1; stroke-dashoffset: 0; }
+:where(.babel-render-mount) .analyze-glyph-branch { stroke-dasharray: 1 2; stroke-dashoffset: 0; }
 :where(.babel-render-mount) .analyze-glyph-words { transform-box: fill-box; transform-origin: center; }
 :where(.babel-render-mount) .group:hover .analyze-glyph:not(.is-drawing) .analyze-glyph-branch { animation: analyze-glyph-draw 420ms ease-out both; }
 :where(.babel-render-mount) .group:hover .analyze-glyph:not(.is-drawing) .analyze-glyph-words { animation: analyze-glyph-words 300ms 320ms ease-out both; }
@@ -2294,7 +2294,7 @@ Constrain images and videos to the parent width and preserve their intrinsic asp
 
 /* A level of the Replay header's tree draws itself in when it appears. */
 @keyframes replay-growth-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-:where(.babel-render-mount) .replay-growth-branch { stroke-dasharray: 1; animation: replay-growth-draw 420ms ease-out both; }
+:where(.babel-render-mount) .replay-growth-branch { stroke-dasharray: 1 2; animation: replay-growth-draw 420ms ease-out both; }
 @media (prefers-reduced-motion: reduce) { :where(.babel-render-mount) .replay-growth-branch { animation: none; } }
 
 /* The Replay star answers a press: it swells once as it fills. */
