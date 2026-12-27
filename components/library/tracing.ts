@@ -184,7 +184,8 @@ function read(svg:SVGSVGElement):Mark[]{
     const scale=style.vectorEffect==='non-scaling-stroke'?1:sizeOf(matrix),raw=number(style.strokeWidth);
     const width=raw*scale;
     const stroke=strokePaint&&width>0?inkFor(strokePaint,strokeAlpha,'line'):undefined;
-    const fill=fillPaint?inkFor(fillPaint,fillAlpha,'area'):undefined;
+    // An arrowhead is as dark as the line it ends.
+    const fill=fillPaint?inkFor(fillPaint,fillAlpha,context?'line':'area'):undefined;
     const dash=style.strokeDasharray==='none'?undefined:style.strokeDasharray.split(/[\s,]+/).map(part=>number(part)*scale);
     const mask=byId(reference(style.mask||element.getAttribute('mask')||'')??reference(element.getAttribute('mask')??''));
     const glyphs=mask?.querySelector('text');
