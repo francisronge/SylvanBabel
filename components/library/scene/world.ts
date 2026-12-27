@@ -133,7 +133,9 @@ function architecture(scene: Object3D, materials: Materials) {
   });
   const voidMesh=new Mesh(new SphereGeometry(42,32,24),distance);
   voidMesh.frustumCulled=false;
-  voidMesh.renderOrder=-1;
+  // Nearly all of it is behind the room. Drawn after the walls, it only
+  // shades the few openings that show it.
+  voidMesh.renderOrder=1;
   scene.add(voidMesh);
   const galleryNear = gallery(true), galleryFar = gallery(false);
   const hall = passage(true), flight = stair(true);
@@ -174,8 +176,8 @@ function architecture(scene: Object3D, materials: Materials) {
     const z=(row+.5)*ROOM;
     const reach=Math.abs(z)<ROOM ? 10 : Math.abs(z)<2*ROOM ? 2 : 0;
     for (let level=-reach; level<=reach; level++) {
-      add(new Mesh(flight,materials.solid),level*LEVEL,z);
-      if (Math.abs(level)<=2) add(new Mesh(hall,materials.solid),level*LEVEL,z);
+      add(new Mesh(flight,materials.hall),level*LEVEL,z);
+      if (Math.abs(level)<=2) add(new Mesh(hall,materials.hall),level*LEVEL,z);
     }
   }
   return { volumes, adjacent, light, distance, sight };
