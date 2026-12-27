@@ -33,6 +33,7 @@ import { paperTransform, type CloseUp, type Inspect } from './closeUp';
 import { Edition } from './Edition';
 import { CopyBook } from './CopyBook';
 import { Backups } from './Backups';
+import { HUNDRED, hundredShelved, inHundred, shelveHundred } from '../../services/hundredTrees.ts';
 import { backupDue, requestedFullBackup, sawBackups } from '../../services/libraryStorage.ts';
 
 const Share=lazyView(()=>import('./Share'));
@@ -62,7 +63,15 @@ const impressions=new WeakMap<LibraryLookup,ReturnPage>();
 export default function Library(props:TreeBankViewProps & {initialSearch?:string;illustration?:Illustration}) {
   const {entries,removed=EMPTY,galleries=NO_ROOMS,onOpen,onDelete,error}=props;
   const opening=props.opening||!!props.generating;
-  const rooms=useMemo(()=>[FIRST_ROOM,...galleries],[galleries]);
+  const [hundred,setHundred]=useState(hundredShelved);
+  useEffect(()=>{
+    // Nothing waits for these. Without a network the building has a room less.
+    if(props.loading)return;
+    let here=true;
+    shelveHundred().then(books=>{if(here)setHundred(books);},()=>{});
+    return ()=>{here=false;};
+  },[props.loading]);
+  const rooms=useMemo(()=>[FIRST_ROOM,...galleries,...hundred.length?[HUNDRED]:[]],[galleries,hundred]);
   const viewport=useRef<HTMLDivElement>(null);
   const canvas=useRef<HTMLCanvasElement>(null);
   const browse=useRef<HTMLButtonElement>(null);
@@ -81,7 +90,7 @@ export default function Library(props:TreeBankViewProps & {initialSearch?:string
   },[]);
   const measurable=typeof ResizeObserver!=='undefined';
   const previous=props.lookup?.bookmark;
-  const shelf=useCallback((id:string)=>id===FALLEN?removed:id===ALL?entries:entries.filter(b=>b.gallery===id),[entries,removed]);
+  const shelf=useCallback((id:string)=>id===FALLEN?removed:id===ALL?entries:id===HUNDRED.id?hundred:entries.filter(b=>b.gallery===id),[entries,removed,hundred]);
   const [start]=useState(()=>{
     if(props.initialSearch!==undefined)return {volume:RED,room:ALL,section:0};
     const mark=previous;
@@ -133,8 +142,9 @@ export default function Library(props:TreeBankViewProps & {initialSearch?:string
   const placed=useMemo(()=>shelf(current).slice(row*SLOTS,(row+1)*SLOTS),[current,shelf,row]);
   const positions=useMemo(()=>new Map(placed.map((book,i)=>[slotKey(slotAt(i)),book])),[placed]);
   const fallen=browsing===FALLEN;
-  const records=fallen?removed:entries;
-  const findBook=(id:string)=>entries.find(b=>b.id===id)??removed.find(b=>b.id===id);
+  const lent=browsing===HUNDRED.id;
+  const records=fallen?removed:lent?hundred:entries;
+  const findBook=(id:string)=>(inHundred(id)?hundred:entries).find(b=>b.id===id)??removed.find(b=>b.id===id);
   const listed=volume?.kind==='book'&&volume.id?findBook(volume.id):undefined;
   // Keep the editor mounted if another tab erases or replaces the book.
   // Once the reader has taken the draft, return to the live shelves.
@@ -486,11 +496,12 @@ export default function Library(props:TreeBankViewProps & {initialSearch?:string
   }
   function bringOriginal(plates:Plates,page:PrintedPage) {
     const item=plates.book;
-    const index=entries.findIndex(e=>e.id===item.id);
+    const room=inHundred(item.id)?HUNDRED.id:ALL,books=shelf(room);
+    const index=books.findIndex(e=>e.id===item.id);
     const section=Math.floor(index/SLOTS);
     if(index>=0&&control.current?.makeCopy(plates,{
-      slot:slotAt(index%SLOTS),ids:entries.slice(section*SLOTS,(section+1)*SLOTS).map(e=>e.id),
-      arrive:()=>change(ALL,section),
+      slot:slotAt(index%SLOTS),ids:books.slice(section*SLOTS,(section+1)*SLOTS).map(e=>e.id),
+      arrive:()=>change(room,section),
     })){
       setPlate({id:item.id,workHash:item.workHash,page,resumed:true});
       choose({});
@@ -535,7 +546,7 @@ export default function Library(props:TreeBankViewProps & {initialSearch?:string
     <button onClick={()=>select(null)}><X size={15}/>Cancel</button>
   </>:<>
     <button className="lib-positive" onClick={()=>showMap(!map)}><MapIcon size={15}/>{map?'Catalogue':'Galleries'}</button>
-    <button onClick={()=>{select(new Set());showMap(false);}} disabled={!records.length}><CheckCheck size={15}/>Select</button>
+    <button onClick={()=>{select(new Set());showMap(false);}} disabled={!records.length||lent}><CheckCheck size={15}/>Select</button>
     <button onClick={backups}><Download size={15}/>Backups</button>
   </>:<>
     {book&&<button className="lib-positive" disabled={opening||!!next} onClick={event=>replay(book,event.detail===0)}><Play size={15} fill="currentColor"/>Replay</button>}
@@ -547,8 +558,8 @@ export default function Library(props:TreeBankViewProps & {initialSearch?:string
         <button disabled={!!next} onClick={()=>dialog({kind:'share'})}><Share2 size={15}/>Share</button>
         <button onClick={()=>makeCopy(book)} disabled={busy||!!next||ready==='scene'&&!print}>
           {book.stageCount?<><PenLine size={15}/>Edit</>:<><Copy size={15}/>Copy</>}</button>
-        <button onClick={()=>dialog({kind:'move',books:[book]})}><FolderInput size={15}/>Move</button>
-        <button className="lib-negative" onClick={()=>remove([book])}><Trash2 size={15}/>Delete</button>
+        {!inHundred(book.id)&&<><button onClick={()=>dialog({kind:'move',books:[book]})}><FolderInput size={15}/>Move</button>
+          <button className="lib-negative" onClick={()=>remove([book])}><Trash2 size={15}/>Delete</button></>}
       </>}
     </>}
   </>;
@@ -622,7 +633,7 @@ export default function Library(props:TreeBankViewProps & {initialSearch?:string
         }}
         choosing={!!choice} preparing={choice?.source?.id} layout={layout} visit={visit}
         selected={selection?new Set(marked.map(item=>item.id)):null} select={select} map={map} showMap={showMap}/>:
-        volume.id?book?<SavedBook key={book.workHash??book.id} book={book} unavailable={!!lostBook} exitGuard={props.exitGuard}
+        volume.id?book?<SavedBook key={book.workHash??book.id} book={book} lent={inHundred(book.id)} unavailable={!!lostBook} exitGuard={props.exitGuard}
           page={print?.page} resumed={print?.resumed} error={printError}
           single={layout.single} pending={next?.entry.activeParseIndex} choose={chooseReading} busy={opening||busy}
           edit={edit} write={write} group={galleryName(book.gallery??ALL)} inspect={inspect}/>:<p className="lib-missing">This book has moved.</p>:
@@ -643,7 +654,7 @@ export default function Library(props:TreeBankViewProps & {initialSearch?:string
         if(panel.gallery)await removeGallery(panel.gallery.id);
         setBrowsing(ALL);dismiss();
       })}/>}
-      {panel.kind==='move'&&<MoveBooks rooms={rooms} books={panel.books} move={target=>void run(async()=>{
+      {panel.kind==='move'&&<MoveBooks rooms={rooms.filter(room=>room!==HUNDRED)} books={panel.books} move={target=>void run(async()=>{
         const books=panel.books.map(item=>item.id);
         const gallery='id' in target?target.id:(await moveToNewGallery(target.name,books)).id;
         if('id' in target)await editBooks(books,{gallery:gallery||null});
@@ -668,7 +679,7 @@ export default function Library(props:TreeBankViewProps & {initialSearch?:string
         next={neighbours.next.id===current&&neighbours.next.section!==row?
           'Hexagon '+(neighbours.next.section+1):galleryName(neighbours.next.id)}/>}
       {panel.kind==='backup'&&<Backups busy={busy} save={()=>void run(()=>saveFile())}
-        gallery={browsing&&browsing!==FALLEN?()=>void run(()=>saveFile({gallery:browsing})):undefined}
+        gallery={browsing&&browsing!==FALLEN&&!lent?()=>void run(()=>saveFile({gallery:browsing})):undefined}
         choose={()=>file.current?.click()} visit={ready==='scene'?()=>travel({kind:'mirror',side:-1}):undefined}/>}
       {panel.kind==='backup'&&props.footer}
       {panel.kind==='copy'&&book&&<CopyBook book={book} page={print?.page} busy={busy} opening={opening} cancel={dismiss} keep={keepCopy}/>}
@@ -684,7 +695,7 @@ export default function Library(props:TreeBankViewProps & {initialSearch?:string
         <Edition id={book.id} initial={print?.page.saved} start={analysisIndex}>{saved=><Share saved={saved}/>}</Edition>
       </Suspense>}
       {panel.kind==='export'&&book&&<Suspense fallback={<p role="status">Preparing the tree…</p>}>
-        <Edition id={book.id} initial={print?.page.saved} start={analysisIndex}>{saved=><Export saved={saved} backup={()=>void run(()=>saveFile({ids:[book.id]}))}/>}</Edition>
+        <Edition id={book.id} initial={print?.page.saved} start={analysisIndex}>{saved=><Export saved={saved} backup={inHundred(book.id)?undefined:()=>void run(()=>saveFile({ids:[book.id]}))}/>}</Edition>
       </Suspense>}
       {problem&&<p role="alert">{problem}</p>}
     </Dialog>}

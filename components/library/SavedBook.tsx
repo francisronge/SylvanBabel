@@ -160,8 +160,8 @@ export function PagePress({book,initial,ready,failed}:{
   }}/>;
 }
 
-export function SavedBook({book,group,page,resumed,error,inspect,edit,write,exitGuard,unavailable,single,pending,choose,busy}:{
-  book:Book; group:string;page?:PrintedPage;resumed?:boolean;error?:string;
+export function SavedBook({book,lent,group,page,resumed,error,inspect,edit,write,exitGuard,unavailable,single,pending,choose,busy}:{
+  book:Book; lent?:boolean;group:string;page?:PrintedPage;resumed?:boolean;error?:string;
   single:boolean;pending?:number;choose:(index:number)=>void;busy:boolean;
   inspect:Inspect;edit:Field|null;write:(field:Field|null)=>void;exitGuard?:LibraryExitGuard;unavailable:boolean;
 }) {
@@ -196,6 +196,7 @@ export function SavedBook({book,group,page,resumed,error,inspect,edit,write,exit
     <Leaf left heading={group} numero={single&&picker?picker:1} show={!editing}>
       <div className="lib-title-page">
         {edit==='title'?<Editor field="title" book={book} exitGuard={exitGuard} finish={()=>write(null)} unavailable={unavailable}/>:
+        lent?<h2 className="lib-title-edit" title={titleOf(book)}><span dir="auto">{titleOf(book)}</span></h2>:
         <button aria-label="Edit title" disabled={editing} title={titleOf(book)} onClick={()=>write('title')} className="lib-title-edit">
           <span dir="auto">{titleOf(book)}</span><Pencil size={14} strokeWidth={1.45}/>
         </button>}
@@ -220,7 +221,8 @@ export function SavedBook({book,group,page,resumed,error,inspect,edit,write,exit
         {credit&&(credit.model||credit.copy)&&<div className="lib-credit" title={credit.byline}>{credit.byline}</div>}
       </div>}
     </Leaf>
-    {!editing&&<button onClick={()=>write('note')} className="lib-slip" disabled={!!edit}
+    {lent?<p className="lib-slip"><Feather size={17} strokeWidth={1.5}/><span dir="auto">{book.note}</span></p>:
+      !editing&&<button onClick={()=>write('note')} className="lib-slip" disabled={!!edit}
       aria-label={book.note?'Edit note':'Add a note'}>
       <Feather size={17} strokeWidth={1.5}/>
       <span dir="auto">{book.note||'Add a note'}</span>

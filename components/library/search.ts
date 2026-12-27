@@ -13,7 +13,7 @@ export function searchQuery(text:string) {
 
 type Word={kind:Term[0]|'Sentence'|'Analysis'|'Tree note';text:string;key:string;lower:string};
 
-function analysisTerms(parse:ParseBundle['analyses'][number]) {
+export function analysisTerms(parse:ParseBundle['analyses'][number]) {
   const words=new Map<string,Term>();
   function add(kind:Term[0],text?:string) {
     if(typeof text==='string'&&text)words.set(kind+text,[kind,text]);

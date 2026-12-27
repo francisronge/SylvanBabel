@@ -18,6 +18,7 @@ import { canonicalJson, copyJsonData } from "../derivationalDatabase/jsonData.js
 import { loadTreeBankBundleSnapshot } from "./treeBankSnapshot.js";
 import { assertBundleDisplayable } from "./analysisDisplay.ts";
 import { changedLibrary } from "./libraryStorage.ts";
+import { inHundred, readHundred } from "./hundredTrees.ts";
 export type { TreeBankSaveInput } from "./treeBankRecords.ts";
 export interface TreeBankEntrySummary {
   id: string;
@@ -98,7 +99,7 @@ function pruneUnused(tx: IDBTransaction, work: TreeBankWork, remaining: TreeBank
 
 const DATABASE = "sylvan-architect-babel";
 const STORE = "treeBank";
-const summary = (w: TreeBankWork): TreeBankEntrySummary => ({
+export const summary = (w: TreeBankWork): TreeBankEntrySummary => ({
   id: w.id,
   sentence: w.sentence,
   framework: w.framework,
@@ -438,12 +439,14 @@ export function createTreeBankStore(
             try {
               const details = checkDetails(note.result ?? blankDetails(entry.id));
               const work = original.result;
-              if (!work || details.removedAt)
+              // The hundred trees are not in this database and never change.
+              const lent = inHundred(entry.id);
+              if (!lent && (!work || details.removedAt))
                 throw new Error("The original is no longer in the library.");
               // Compare the book the reader chose from, even when the new
               // binding contains only one of its analyses.
-              if (entry.legacy ? canonicalJson(work.bundle) !== canonicalJson(source.bundle)
-                : work.sha256 !== entry.workHash)
+              if (!lent && (entry.legacy ? canonicalJson(work.bundle) !== canonicalJson(source.bundle)
+                : work.sha256 !== entry.workHash))
                 throw new Error("The original changed. Open it again to make a copy.");
               // Keep the reading visible even when the Catalogue shortens a long title.
               const reading = analysisIndex === undefined ? "" : "Parse " + (analysisIndex + 1) + " · ";
@@ -534,7 +537,8 @@ export function createTreeBankStore(
       abstractionMode: data.work.abstractionMode,
     };
   };
-  const loadTreeBankEntry = async (id: string) => openEntry((await readEntries([id]))[0]);
+  const loadTreeBankEntry = async (id: string): ReturnType<typeof openEntry> =>
+    inHundred(id) ? readHundred(id) : openEntry((await readEntries([id]))[0]);
   const loadTreeBankBatch = async (ids: string[]) =>
     Promise.allSettled((await readEntries(ids)).map(openEntry));
   const removeTreeBankEntry = async (id: string, confirmed?: Book) => {

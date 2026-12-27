@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { IDBFactory, IDBObjectStore } from 'fake-indexeddb';
@@ -477,4 +478,18 @@ test('a full disk cannot spoil a verified search, the save or its backup',async 
   assert.equal((await bank.readSyntax([key])).size,0);
   assert.equal(await bank.backup(),before);
   assert.deepEqual((await bank.loadTreeBankEntry('a')).bundle,input('a').bundle);
+});
+
+test('a tree of the Polyglot Gallery is read from its file, and only a copy of it is saved',async t=>{
+  const bank=db();
+  const root=new URL('../public',import.meta.url);
+  t.mock.method(globalThis,'fetch',async path=>new Response(await readFile(root.pathname+path)));
+  const id='hundred-087';
+  const source=await bank.loadTreeBankEntry(id);
+  assert.equal(source.entry.id,id);
+  assert.deepEqual((await bank.library()).entries,[]);
+  const copy=await bank.copyTreeBankEntry(source);
+  assert.notEqual(copy.id,id);
+  const {entries}=await bank.library();
+  assert.deepEqual(entries.map(book=>[book.title,book.gallery,book.sentence]),[['Copy of '+source.entry.sentence,null,source.entry.sentence]]);
 });
