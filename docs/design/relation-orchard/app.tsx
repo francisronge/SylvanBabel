@@ -44,6 +44,60 @@ const Specimen = memo(({ t, open }: { t: Tree; open: (t: Tree) => void }) => (
   </a>
 ));
 
+/** A family's trees in order, shared evenly between as few rows as hold them, so that none is left alone on a row. */
+function Row({ trees, open }: { trees: Tree[]; open: (t: Tree) => void }) {
+  const ref = useRef<HTMLDivElement>(null),
+    shown = trees.map((t) => t.code).join();
+  useLayoutEffect(() => {
+    const row = ref.current!,
+      all = [...row.children] as HTMLElement[];
+    const share = () => {
+      all.forEach((n) => (n.style.width = ''));
+      // On a phone the stylesheet sets the columns.
+      if (matchMedia('(max-width: 760px)').matches) return;
+      const gap = parseFloat(getComputedStyle(row).columnGap),
+        room = row.clientWidth,
+        own = all.map((n) => Math.ceil(n.getBoundingClientRect().width));
+      const slack = (from: number, to: number) => room - own.slice(from, to).reduce((a, b) => a + b, gap * (to - from - 1));
+      // best[i]: the fewest rows for the first i trees, then the most even ones, and where the last of them starts.
+      const best = [{ rows: 0, uneven: 0, from: 0 }];
+      for (let to = 1; to <= all.length; to++)
+        for (let from = to - 1; from >= 0; from--) {
+          const left = slack(from, to);
+          if (to - from > 4 || (left < 0 && to - from > 1)) break;
+          const rows = best[from].rows + 1,
+            uneven = best[from].uneven + left * left;
+          if (!best[to] || rows < best[to].rows || (rows === best[to].rows && uneven < best[to].uneven)) best[to] = { rows, uneven, from };
+        }
+      for (let to = all.length; to; to = best[to].from) {
+        const { from } = best[to],
+          more = Math.max(0, Math.floor(slack(from, to) / (to - from)));
+        for (let i = from; i < to; i++) all[i].style.width = own[i] + more + 'px';
+      }
+    };
+    share();
+    let width = row.clientWidth;
+    const seen = new ResizeObserver(() => {
+      if (row.clientWidth !== width) share();
+      width = row.clientWidth;
+    });
+    seen.observe(row);
+    let gone = false;
+    document.fonts.ready.then(() => gone || share());
+    return () => {
+      gone = true;
+      seen.disconnect();
+    };
+  }, [shown]);
+  return (
+    <div className="row" ref={ref}>
+      {trees.map((t) => (
+        <Specimen key={t.code} t={t} open={open} />
+      ))}
+    </div>
+  );
+}
+
 /** One claim, role by role. Its name can be typed over; pointing at a role lights it in the tree. */
 function Claim({
   claim,
@@ -537,11 +591,7 @@ function App() {
               return l.length ? (
                 <section className="family" key={f} data-name={f}>
                   <h2>{f}</h2>
-                  <div className="row">
-                    {l.map((t) => (
-                      <Specimen key={t.code} t={t} open={open} />
-                    ))}
-                  </div>
+                  <Row trees={l} open={open} />
                 </section>
               ) : null;
             })}

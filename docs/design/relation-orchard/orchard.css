@@ -175,10 +175,6 @@ h1 {
   line-height: 1.1;
   letter-spacing: -0.016em;
 }
-.row::after {
-  content: '';
-  flex: 1000 1 0;
-}
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -188,7 +184,7 @@ h1 {
   color: var(--ink);
 }
 .tree {
-  flex: 1 0 auto;
+  flex: none;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -222,7 +218,8 @@ h1 {
   line-height: 1.3;
   color: var(--soft);
   min-height: 2.6em;
-  max-width: max(18em, 100%);
+  width: 0;
+  min-width: min(100%, 24em);
 }
 .tree:is(:hover, :focus-visible) .b {
   opacity: 1;
@@ -580,10 +577,20 @@ figcaption a:hover {
 #app .to-marks {
   margin-top: 18px;
 }
+@media (max-width: 1340px) {
+  :root {
+    --k: 0.88;
+  }
+}
+@media (max-width: 1200px) {
+  :root {
+    --k: 0.76;
+  }
+}
 @media (max-width: 1000px) {
   :root {
     --rail: 186px;
-    --k: 0.8;
+    --k: 0.7;
   }
 }
 @media (max-width: 760px) {
