@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test, { after, before, beforeEach } from 'node:test';
 
 import { ParseApiError } from '../server/babelParser/error.js';
-import { buildAnthropicRequestBody, buildOpenAIRequestBody, generateAnthropicStructuredContent, generateOpenAIStructuredContent } from '../server/babelParser/modelRuntime.js';
+import { buildAnthropicRequestBody, buildGeminiRequestBody, buildOpenAIRequestBody, generateAnthropicStructuredContent, generateGeminiStructuredContent, generateOpenAIStructuredContent } from '../server/babelParser/modelRuntime.js';
 import { runProviderAttempt, withTimeout } from '../server/babelParser/providerTransport.js';
 import { assertGenerationComplete } from '../server/babelParser/generationOutcome.js';
 
@@ -424,7 +424,7 @@ test('OpenAI completed failure and cancellation never trigger replacement genera
 
 test('received HTTP bodies and explicit HTTP errors keep their retry classification on read failure', async (t) => {
   for (const generate of [
-    generateOpenAIStructuredContent, generateAnthropicStructuredContent
+    generateOpenAIStructuredContent, generateAnthropicStructuredContent, generateGeminiStructuredContent
   ]) {
     for (const status of [200, 429]) {
       await t.test(`${generate.name} ${status}`, async (t) => {
@@ -467,9 +467,56 @@ test('active provider builders use the shared prompt and ordinary text without c
     model: options.model, instructions: options.systemInstruction, input: options.contents,
     reasoning: { effort: 'high' }, max_output_tokens: 1234
   });
+  assert.deepEqual(buildGeminiRequestBody(options), {
+    model: options.model, system_instruction: options.systemInstruction, input: options.contents,
+    generation_config: { thinking_level: 'high', max_output_tokens: 1234 }, background: true, store: true
+  });
   assert.deepEqual(buildAnthropicRequestBody({ ...options, thinking: { type: 'adaptive' } }), {
     model: options.model, system: options.systemInstruction,
     messages: [{ role: 'user', content: options.contents }],
     thinking: { type: 'adaptive' }, output_config: { effort: 'high' }, max_tokens: 1234
+  });
+});
+
+test('a Gemini interaction is polled until it finishes, and its thinking counts as output', async (t) => {
+  const interactions = 'https://generativelanguage.googleapis.com/v1beta/interactions';
+  const calls = stubFetch(t, [
+    jsonResponse({ id: 'v1_a', status: 'in_progress' }),
+    jsonResponse({ id: 'v1_a', status: 'in_progress' }),
+    jsonResponse({ id: 'v1_a', status: 'completed', model: 'gemini-snapshot',
+      steps: [{ type: 'thought' }, { type: 'model_output', content: [{ type: 'text', text: '{"a":' }, { type: 'text', text: '1}' }] }],
+      usage: { total_input_tokens: 7, total_output_tokens: 23, total_thought_tokens: 49, total_tokens: 79 } })
+  ]);
+  const generation = await generateGeminiStructuredContent(options);
+  assert.deepEqual(calls.map(({ url, method }) => [method, url]),
+    [['POST', interactions], ['GET', `${interactions}/v1_a`], ['GET', `${interactions}/v1_a`]]);
+  assert.equal(generation.text, '{"a":1}');
+  assert.equal(generation.returnedModel, 'gemini-snapshot');
+  assert.deepEqual(generation.usageMetadata,
+    { inputTokenCount: 7, outputTokenCount: 72, totalTokenCount: 79, reasoningTokenCount: 49 });
+  assert.equal(assertGenerationComplete({ generation, provider: 'gemini' }).finishReason, 'COMPLETED');
+});
+
+test('a Gemini interaction that fails, stops at its limit or loses its polling is one failed attempt', async (t) => {
+  await t.test('failed on the server', async (t) => {
+    const calls = stubFetch(t, [jsonResponse({ id: 'v1_a', status: 'in_progress' }),
+      jsonResponse({ id: 'v1_a', status: 'failed', errors: [{ code: 'RESOURCE_EXHAUSTED', message: 'Quota exceeded.' }] })]);
+    await assert.rejects(runProviderAttempt({ run: () => generateGeminiStructuredContent(options) }), (error) =>
+      error.completedStopState && error.finishReason === 'FAILED' && error.message === 'RESOURCE_EXHAUSTED: Quota exceeded.');
+    assert.equal(calls.length, 2);
+  });
+  await t.test('output limit', async (t) => {
+    stubFetch(t, [jsonResponse({ id: 'v1_a', status: 'incomplete', steps: [],
+      usage: { total_output_tokens: 234, total_thought_tokens: 1000 } })]);
+    const generation = await generateGeminiStructuredContent(options);
+    assert.throws(() => assertGenerationComplete({ generation, provider: 'gemini' }),
+      (error) => error.details.failure.ruleId === 'GENERATION_LENGTH_STOP');
+  });
+  await t.test('polling lost', async (t) => {
+    const calls = stubFetch(t, [jsonResponse({ id: 'v1_a', status: 'in_progress' }),
+      jsonResponse({ error: { message: 'down' } }, 503), jsonResponse({})]);
+    await assert.rejects(generateGeminiStructuredContent(options), (error) => error.status === 503 && error.providerResponseId === 'v1_a');
+    assert.match(calls[2].url, /v1_a\/cancel$/);
+    assert.equal(calls.length, 3);
   });
 });

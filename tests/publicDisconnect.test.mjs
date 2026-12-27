@@ -8,7 +8,8 @@ import { restateAsSpellout } from './helpers/spelloutPayload.mjs';
 
 const endpoints = {
   openai: 'https://api.openai.com/v1/responses',
-  anthropic: 'https://api.anthropic.com/v1/messages'
+  anthropic: 'https://api.anthropic.com/v1/messages',
+  google: 'https://generativelanguage.googleapis.com/v1beta/interactions'
 };
 const fixture = JSON.parse(readFileSync(new URL('../fixtures/raw/what-did-mia-see.xbar.json', import.meta.url), 'utf8'));
 const normalized = JSON.parse(readFileSync(new URL('../fixtures/normalized/what-did-mia-see.xbar.json', import.meta.url), 'utf8'));
@@ -19,7 +20,7 @@ for (const entry of ['express', 'function']) {
       stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
       // Each provider's transport is checked, so the server honours the requested model.
       env: { ...process.env, NODE_ENV: 'production', PORT: '0', BABEL_PUBLIC_REQUEST_ONLY: '0',
-        OPENAI_API_KEY: 'test-only', ANTHROPIC_API_KEY: 'test-only',
+        OPENAI_API_KEY: 'test-only', ANTHROPIC_API_KEY: 'test-only', GEMINI_API_KEY: 'test-only',
         BABEL_TEST_SERVERLESS_ENTRY: entry === 'function' ? '1' : '0',
         OPENAI_BACKGROUND_POLL_INTERVAL_MS: '1000', BABEL_PROVIDER_MODEL_TIMEOUT_MS: '30000',
         // The remote cancellation gives up after five seconds.

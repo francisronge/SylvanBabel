@@ -4,6 +4,7 @@ import { buildGenerationRecord, describeInputTokenization } from '../server/babe
 import { SPELLOUT_CONTRACT_VERSION } from '../server/babelParser/spellout.js';
 import {
   buildAnthropicRequestBody,
+  buildGeminiRequestBody,
   buildOpenAIRequestBody
 } from '../server/babelParser/modelRuntime.js';
 import { buildParseContentsPrompt } from '../server/babelParser/prompts.js';
@@ -52,6 +53,13 @@ const requestBodies = () => ({
     maxOutputTokens: 8192,
     effort: 'max',
     thinking: { type: 'adaptive', display: 'omitted' }
+  }),
+  gemini: buildGeminiRequestBody({
+    model: 'gemini-test',
+    contents: 'Analyse sentence one.',
+    systemInstruction: SYSTEM_TEXT,
+    maxOutputTokens: 8192,
+    reasoningEffort: 'high'
   })
 });
 
@@ -102,6 +110,8 @@ test('sent generation config preserves provider asymmetry without key-bearing fi
   }
   assert.equal(records.gpt.sentGenerationConfig.background, true);
   assert.equal(records.claude.sentGenerationConfig.effort, 'max');
+  assert.equal(records.gemini.sentGenerationConfig.thinkingLevel, 'high');
+  assert.equal(records.gemini.sentGenerationConfig.maxOutputTokens, 8192);
 
   const forbiddenKeys = new Set(['apiKey', 'Authorization', 'x-api-key', 'headers']);
   const visit = (value) => {
@@ -158,7 +168,7 @@ test('generation records name the spell-out version and the runtime Unicode data
 test('generation records name the version of the generation routes that sent them', () => {
   const record = buildGenerationRecord({ provider: 'gpt', framework: 'xbar', promptRoute: 'gpt', sentRequest: { model: 'm', input: [] },
     requestStartedAt: Date.parse('2026-11-03T00:00:00Z'), durationMs: 1 });
-  assert.equal(record.routeConfigVersion, 'model-routes-v4');
+  assert.equal(record.routeConfigVersion, 'model-routes-v5');
 });
 
 const directory = t => {

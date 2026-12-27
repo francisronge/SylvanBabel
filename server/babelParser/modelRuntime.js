@@ -2,7 +2,7 @@ import { delayWithAbort, fetchProvider, mutableProviderError, readResponseText, 
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { OPENAI_BACKGROUND_POLL_INTERVAL_MS } from './routeConfig.js';
+import { BACKGROUND_POLL_INTERVAL_MS } from './routeConfig.js';
 import { drainSseEvents, sseEventData } from './sseEvents.js';
 
 /** A file-name piece; `dots` keeps periods, as in model names and response ids. */
@@ -144,7 +144,7 @@ export const generateOpenAIStructuredContent = async ({
   maxOutputTokens,
   reasoningEffort,
   background,
-  pollIntervalMs = OPENAI_BACKGROUND_POLL_INTERVAL_MS,
+  pollIntervalMs = BACKGROUND_POLL_INTERVAL_MS,
   abortSignal
 }) => {
   const response = await fetchProvider('https://api.openai.com/v1/responses', {
@@ -422,4 +422,87 @@ export const readAnthropicHeldResponse = async ({ responseId, held }) => {
   if (!outcome) return { pending: true };
   if (outcome.failure) throw Object.assign(new Error(outcome.failure.message), outcome.failure, { generationEnded: true });
   return { pending: false, generation: outcome.generation };
+};
+
+export const buildGeminiRequestBody = ({ model, contents, systemInstruction, maxOutputTokens, reasoningEffort }) => ({
+  model,
+  system_instruction: systemInstruction,
+  input: contents,
+  generation_config: { thinking_level: reasoningEffort, max_output_tokens: maxOutputTokens },
+  background: true,
+  store: true
+});
+
+const GEMINI_INTERACTIONS_URL = 'https://generativelanguage.googleapis.com/v1beta/interactions';
+const GEMINI_PENDING_STATUSES = new Set(['queued', 'in_progress']);
+
+const requestGemini = async ({ apiKey, path: interactionPath = '', body, abortSignal }) => {
+  const response = await fetchProvider(`${GEMINI_INTERACTIONS_URL}${interactionPath}`, {
+    method: body ? 'POST' : 'GET',
+    headers: { 'x-goog-api-key': apiKey, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+    signal: abortSignal
+  });
+  const payload = await readResponseText(response, abortSignal);
+  if (!response.ok) {
+    throw providerHttpError(providerErrorMessage(payload, `Gemini request failed (${response.status})`), response, payload);
+  }
+  return payload;
+};
+
+const cancelGeminiInteraction = ({ apiKey, id }) => withTimeout(
+  (abortSignal) => requestGemini({ apiKey, path: `/${encodeURIComponent(id)}/cancel`, body: {}, abortSignal }),
+  5000, 'Gemini background cancellation'
+).catch(() => {});
+
+/** A finished interaction's generation; a failed or cancelled one is a completed stop failure. */
+const geminiGeneration = (payload, maxOutputTokens) => {
+  const { status, steps, usage, model, errors } = payload.json ?? {};
+  if (status === 'failed' || status === 'cancelled') {
+    const [fault] = Array.isArray(errors) ? errors : [];
+    throw Object.assign(new Error([fault?.code, fault?.message].filter(Boolean).join(': ') || `Gemini interaction ${status}.`), {
+      status: 502, code: fault?.code, responseBody: payload.text, completedStopState: true, finishReason: status.toUpperCase()
+    });
+  }
+  // Google counts thinking apart from output; Babel's output count includes it, as the other providers' do.
+  const written = Number(usage?.total_output_tokens || 0) + Number(usage?.total_thought_tokens || 0);
+  const finishReason = status === 'incomplete'
+    ? `INCOMPLETE_${written >= maxOutputTokens ? 'MAX_OUTPUT_TOKENS' : 'UNKNOWN'}`
+    : String(status || 'UNKNOWN').toUpperCase();
+  return {
+    text: (Array.isArray(steps) ? steps : [])
+      .filter((step) => step?.type === 'model_output')
+      .flatMap((step) => Array.isArray(step.content) ? step.content : [])
+      .filter((part) => part?.type === 'text')
+      .map((part) => String(part.text || ''))
+      .join(''),
+    rawProviderResponse: payload.text,
+    returnedModel: model,
+    status: String(status || 'unknown'),
+    candidates: [{ finishReason }],
+    usageMetadata: {
+      inputTokenCount: usage?.total_input_tokens,
+      outputTokenCount: written || undefined,
+      totalTokenCount: usage?.total_tokens,
+      reasoningTokenCount: usage?.total_thought_tokens
+    }
+  };
+};
+
+export const generateGeminiStructuredContent = async ({
+  apiKey, abortSignal, pollIntervalMs = BACKGROUND_POLL_INTERVAL_MS, ...request
+}) => {
+  let payload = await requestGemini({ apiKey, body: buildGeminiRequestBody(request), abortSignal });
+  const id = String(payload.json?.id || '').trim();
+  try {
+    while (id && GEMINI_PENDING_STATUSES.has(payload.json?.status)) {
+      await delayWithAbort(pollIntervalMs, abortSignal);
+      payload = await requestGemini({ apiKey, path: `/${encodeURIComponent(id)}`, abortSignal });
+    }
+  } catch (error) {
+    // Best-effort and unawaited, as for OpenAI: the original failure is what counts.
+    void cancelGeminiInteraction({ apiKey, id });
+    throw Object.assign(mutableProviderError(error), { providerResponseId: id });
+  }
+  return geminiGeneration(payload, request.maxOutputTokens);
 };

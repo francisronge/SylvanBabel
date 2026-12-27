@@ -22,7 +22,8 @@ const rawOutput = JSON.stringify(spelledPayload);
 const decode = (artifact) => Buffer.from(artifact.data, 'base64').toString('utf8');
 const providers = {
   openai: { endpoint: 'https://api.openai.com/v1/responses', key: 'OPENAI_API_KEY' },
-  anthropic: { endpoint: 'https://api.anthropic.com/v1/messages', key: 'ANTHROPIC_API_KEY' }
+  anthropic: { endpoint: 'https://api.anthropic.com/v1/messages', key: 'ANTHROPIC_API_KEY' },
+  google: { endpoint: 'https://generativelanguage.googleapis.com/v1beta/interactions', key: 'GEMINI_API_KEY' }
 };
 
 const isolate = (t) => {
@@ -44,6 +45,11 @@ const envelopeFor = (model, text = rawOutput) => {
     model: model.providerModel, stop_reason: 'end_turn',
     content: [{ type: 'thinking', thinking: 'not Babel JSON' }, { type: 'text', text }],
     usage: { input_tokens: 11, output_tokens: 22 }
+  };
+  if (model.provider === 'google') return {
+    id: 'interaction_test', model: model.providerModel, status: 'completed',
+    steps: [{ type: 'thought', signature: 'not Babel JSON' }, { type: 'model_output', content: [{ type: 'text', text }] }],
+    usage: { total_input_tokens: 11, total_output_tokens: 10, total_thought_tokens: 12, total_tokens: 33 }
   };
   return {
     id: 'response_test', model: model.providerModel, status: 'completed',
@@ -99,7 +105,7 @@ for (const modelId of GENERATION_MODEL_IDS) {
       assert.equal(url, providers[model.provider].endpoint);
       assert.equal(options.method, 'POST');
       assert.ok(options.signal instanceof AbortSignal);
-      const credential = options.headers.Authorization || options.headers['x-api-key'];
+      const credential = options.headers.Authorization || options.headers['x-api-key'] || options.headers['x-goog-api-key'];
       assert.ok(credential.endsWith('test-only-provider-key'));
       sentBody = JSON.parse(options.body);
       return new Response(responseText, { status: 200 });
@@ -111,7 +117,7 @@ for (const modelId of GENERATION_MODEL_IDS) {
       const bundle = await parseFromBody({ sentence: fixture.sentence, framework: fixture.framework, modelId, settings });
       assert.equal(calls, before + 1);
       assert.equal(sentBody.model, model.providerModel);
-      assert.equal(sentBody.reasoning?.effort || sentBody.output_config?.effort, effort);
+      assert.equal(sentBody.reasoning?.effort || sentBody.output_config?.effort || sentBody.generation_config?.thinking_level, effort);
       assert.equal(sentBody.temperature, undefined);
       assert.equal(sentBody.top_p, undefined);
       if (model.provider === 'anthropic') {
@@ -127,7 +133,7 @@ for (const modelId of GENERATION_MODEL_IDS) {
       assert.equal(bundle.generationRecord.returnedModel, model.providerModel);
       assert.deepEqual(bundle.generationRecord.modelSelection.nativeSettings, settings);
       assert.equal(bundle.generationRecord.sentRequestSha256, sha256Hex(JSON.stringify(sentBody)));
-      const system = sentBody.instructions || sentBody.system;
+      const system = sentBody.instructions || sentBody.system || sentBody.system_instruction;
       const prompt = sentBody.input || sentBody.messages[0].content;
       assert.equal(bundle.generationRecord.promptContract.systemInstructionSha256, sha256Hex(system));
       assert.equal(bundle.generationRecord.promptContract.promptSha256, sha256Hex(prompt));
@@ -450,7 +456,8 @@ test('provider errors, malformed output, and incomplete replies retain evidence 
     if (model.provider === 'anthropic') incomplete.stop_reason = 'max_tokens';
     else {
       incomplete.status = 'incomplete';
-      incomplete.incomplete_details = { reason: 'max_output_tokens' };
+      if (model.provider === 'google') incomplete.usage.total_output_tokens = 128000;
+      else incomplete.incomplete_details = { reason: 'max_output_tokens' };
     }
     if (model.provider === 'anthropic') delete missingFinish.stop_reason;
     else delete missingFinish.status;

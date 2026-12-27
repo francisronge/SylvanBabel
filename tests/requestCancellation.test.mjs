@@ -54,7 +54,7 @@ test('body routing forwards cancellation separately from model-authored input', 
     assert.equal(args.at(-1).abortSignal, controller.signal);
     return { analyses: [], ambiguityDetected: false };
   };
-  for (const modelId of ['openai:gpt-6-astra', 'anthropic:claude-opus-5']) {
+  for (const modelId of ['openai:gpt-6-astra', 'anthropic:claude-opus-5', 'google:gemini-4-neon']) {
     await parseFromBodyWithProviders({ sentence: 'Mia laughed.', modelId }, { research: provider },
       { abortSignal: controller.signal });
   }
@@ -105,7 +105,7 @@ test('a request cancelled before its attempt starts makes no provider call', asy
 });
 
 test('every generation route propagates cancellation without normalizing or retrying', async t => {
-  for (const key of ['OPENAI_API_KEY', 'ANTHROPIC_API_KEY']) {
+  for (const key of ['OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'GEMINI_API_KEY']) {
     const previous = process.env[key]; process.env[key] = 'test-only';
     t.after(() => { if (previous === undefined) delete process.env[key]; else process.env[key] = previous; });
   }
@@ -114,8 +114,8 @@ test('every generation route propagates cancellation without normalizing or retr
   const generate = ({ abortSignal }) => { calls++; attemptSignal = abortSignal; return new Promise(() => {}); };
   const unexpected = () => assert.fail('Cancelled work must not be normalized');
   const routes = createParseRoutes({ ParseApiError, normalizeParseBundle: unexpected, parseModelJsonDetailed: unexpected,
-    generateOpenAI: generate, generateClaude: generate });
-  for (const modelId of ['openai:gpt-6-astra', 'anthropic:claude-opus-5']) {
+    generateOpenAI: generate, generateClaude: generate, generateGemini: generate });
+  for (const modelId of ['openai:gpt-6-astra', 'anthropic:claude-opus-5', 'google:gemini-4-neon']) {
     const controller = new AbortController(), before = calls;
     const pending = routes.parseSentenceWithResearchModel('Mia laughed.', 'xbar', modelId, { abortSignal: controller.signal });
     assert.equal(calls, before + 1);

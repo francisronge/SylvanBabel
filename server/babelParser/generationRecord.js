@@ -70,10 +70,27 @@ const describeSentRequest = (provider, body = {}) => {
     });
   }
 
+  if (provider === 'gemini') {
+    return compactScalars({
+      model: body.model,
+      textFormatType: 'text',
+      thinkingLevel: body.generation_config?.thinking_level,
+      background: Boolean(body.background),
+      store: Boolean(body.store),
+      maxOutputTokens: body.generation_config?.max_output_tokens
+    });
+  }
+
   return compactScalars({ model: body.model });
 };
 
 const extractPromptMaterial = (provider, body = {}) => {
+  if (provider === 'gemini') {
+    return {
+      systemInstruction: body.system_instruction,
+      prompt: body.input
+    };
+  }
   if (provider === 'gpt') {
     return {
       systemInstruction: body.instructions,

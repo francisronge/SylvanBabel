@@ -33,7 +33,7 @@ test('apostrophe-s is not English morphology: the prompt sends no split, and the
   for (const sentence of ["Mia's book", "It's blue", 'Mia’s book', 'It’s blue']) {
     // The tokenizer still reads older records this way.
     assert.deepEqual(tokenizeSentenceSurfaceOrder(sentence), sentence.split(' '));
-    for (const route of ['gpt', 'claude']) {
+    for (const route of ['gpt', 'claude', 'gemini']) {
       assert.equal(buildParseContentsPrompt(sentence, 'xbar', route), `Sentence: ${JSON.stringify(sentence)}`);
     }
     const [whole] = convertSpelloutPayload(spelledPayloadFor(sentence.split(' ')), sentence);
@@ -121,7 +121,7 @@ test('written token addresses permit separate morphemes across scripts without d
 });
 
 test('every generation route sends only the sentence and takes the word list from the model\'s spelling', async t => {
-  for (const key of ['OPENAI_API_KEY', 'ANTHROPIC_API_KEY']) {
+  for (const key of ['OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'GEMINI_API_KEY']) {
     const previous = process.env[key];
     process.env[key] = 'offline-test-only';
     t.after(() => {
@@ -139,9 +139,9 @@ test('every generation route sends only the sentence and takes the word list fro
   const routes = createParseRoutes({ ParseApiError,
     normalizeParseBundle: normalizeParseBundle,
     parseModelJsonDetailed: parseModelJsonDetailed,
-    generateOpenAI: generate, generateClaude: generate
+    generateOpenAI: generate, generateClaude: generate, generateGemini: generate
   });
-  const modelIds = ['openai:gpt-6-astra', 'anthropic:claude-opus-5'];
+  const modelIds = ['openai:gpt-6-astra', 'anthropic:claude-opus-5', 'google:gemini-4-neon'];
   for (const modelId of modelIds) {
     const bundle = await routes.parseSentenceWithResearchModel(sentence, 'xbar', modelId);
     assert.equal(prompts.at(-1), 'Sentence: "Mia’s book"');
