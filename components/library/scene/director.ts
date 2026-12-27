@@ -137,6 +137,9 @@ export async function enterLibrary(canvas: HTMLCanvasElement, events: Visitors, 
   let blank:ReturnType<typeof copying>|undefined;
   let pairTime:number|undefined, written=0, wet=0;
   let inventory:Shelves|undefined,queued:Shelves|undefined;
+  // The spread hides the shelves behind it, but not the doorways beside it.
+  // Their galleries wait until the reader stands close to a shelf.
+  let passagesWait=false;
   const clearHover=()=>{
     window.clearTimeout(previewTimer);
     previewTimer=undefined;
@@ -324,6 +327,7 @@ export async function enterLibrary(canvas: HTMLCanvasElement, events: Visitors, 
       }}});
       return;
     }
+    if(passagesWait&&!carrying)fillPassages();
     inView=active?.ref;
     // Skip and reduced motion can reveal the landing controls before
     // the next draw. Their hit rays must already use the arrival view.
@@ -499,7 +503,7 @@ export async function enterLibrary(canvas: HTMLCanvasElement, events: Visitors, 
   // Keep the slot empty until the book physically leaves its gallery.
   // Storage notifications may arrive while the last leaf is still closing.
   function releaseInventory(){
-    carrying=false;
+    carrying=passagesWait=false;
     if(queued)setBooks(queued);
     queued=undefined;
   }
@@ -549,6 +553,7 @@ export async function enterLibrary(canvas: HTMLCanvasElement, events: Visitors, 
       // from the shelf to the passage, without opening it to put it down.
       ref={kind:'book',slot:fetch.slot,id};
       shots.push(leaveCatalogue(active.ref,ref.slot),hold(ref,false,FETCH_TIME,'fetch'));
+      passagesWait=true;
       setBooks({ids:fetch.ids});
       fetch.arrive();
     }else{
@@ -664,6 +669,7 @@ export async function enterLibrary(canvas: HTMLCanvasElement, events: Visitors, 
     };
     if(previous?.kind==='catalogue'&&ref.kind==='book'){
       const departure=leaveCatalogue(previous,ref.slot,printTree);
+      passagesWait=true;
       change?.();
       startShots([departure,hold(ref)],'gallery',ref.id);
       return;
@@ -777,18 +783,25 @@ export async function enterLibrary(canvas: HTMLCanvasElement, events: Visitors, 
       light.value=mix(was,direction<0?LOWER_LIGHT:0,interval(t,.26,.74));
     }},journey(walk(arrive(trip.sample(1)),ARRIVAL))]);
   }
+  function fillPassages() {
+    passagesWait=false;
+    if(!inventory)return;
+    const {ids,next=ids,previous=ids}=inventory;
+    world.invalidate();
+    world.adjacent(-1).fill(slotsFor(next),next);
+    world.adjacent(1).fill(slotsFor(previous),previous);
+  }
   function setBooks(shelves:Shelves) {
     if(carrying){queued=shelves;return;}
     inventory=shelves;
-    const {ids,next=ids,previous=ids,below}=shelves;
+    const {ids,below}=shelves;
     held=undefined;
     world.invalidate();
     const slots=slotsFor(ids);
     saved.clear();
     for(const s of slots)saved.add(slotKey(s));
     volumes.fill(slots,ids);
-    world.adjacent(-1).fill(slotsFor(next),next);
-    world.adjacent(1).fill(slotsFor(previous),previous);
+    if(!passagesWait)fillPassages();
     if(active?.ref.kind==='book'&&green.paint.uniforms.bindingWeight.value===1)volumes.reserve([active.ref.slot]);
     world.materials.uniforms.redRoom.value=below?LOWER_LIGHT:0;
     wake();
