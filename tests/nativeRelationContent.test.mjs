@@ -569,6 +569,20 @@ test('a compact Cooper ledger keeps inside the viewport of the settled camera', 
   assert.equal(screen({ attrs: { x: rightX, y: 0 } }).x, 378, 'its right edge meets the settled right inset');
 });
 
+test('a Cooper bracket closes after its longest stored value', () => {
+  const plan = compile({ relation: 'CooperStorage', anchors: { scope: 'root' },
+    values: { category: 'S', qstore: ['everyone', 'someone'] } });
+  const svg = drawNative('scheduleAcceptedScopeInformationRelation', plan.frames[0].items);
+  const [, right] = svg('babel-cooper-storage-bracket');
+  const closing = Number(right.attrs.d.match(/H (-?[\d.]+)/)[1]);
+  const values = svg('babel-cooper-storage-value');
+  assert.ok(values.some((value) => value.textContent === '[everyone, someone]'));
+  for (const value of values) {
+    // JetBrains Mono advances 0.6 em at the stylesheet's 31px.
+    assert.ok(Number(value.attrs.x) + value.textContent.length * 31 * 0.6 < closing, value.textContent);
+  }
+});
+
 test('native local dislocation paints the same changed partitions from either public tier', () => {
   const a = { id: 'a', label: 'X', word: 'a', children: [] };
   const b = { id: 'b', label: 'X', word: 'b', children: [] };

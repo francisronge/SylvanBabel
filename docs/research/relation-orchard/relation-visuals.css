@@ -723,7 +723,7 @@
   stroke: rgba(1, 8, 5, 0.86);
   stroke-width: 2.8px;
   paint-order: stroke;
-  font: 800 31px/1 "IBM Plex Mono", monospace;
+  font: 800 31px/1 "JetBrains Mono", monospace;
   letter-spacing: 0;
 }
 .babel-cooper-storage-value {
