@@ -10,7 +10,7 @@ import { checkCancelled } from './cancellation.ts';
 const FINISHED=Number.MAX_SAFE_INTEGER;
 const sizes:Record<Format,string>={PNG:'4K image',SVG:'Vector',GIF:'Animation',MP4:'Video',ZIP:'PNG frames'};
 type Request={index:number;resolve:(value:Print)=>void;reject:(error:Error)=>void};
-type Props={saved:Saved;backup:()=>void};
+type Props={saved:Saved;backup?:()=>void};
 
 function Preview({image}:{image:SVGSVGElement}){
   const holder=useRef<HTMLDivElement>(null);
@@ -169,7 +169,7 @@ export default function Export({saved,backup}:Props){
         <span role="status">{single(format)?'Preparing '+format+'…':'Preparing frame '+Math.min(total,progress+1)+' of '+total}</span>
         <button onClick={stop}>Cancel export</button>
       </>:<>
-        <button onClick={backup} title="Save all analyses, the title and the note in a private Babel file">Back up book</button>
+        {backup&&<button onClick={backup} title="Save all analyses, the title and the note in a private Babel file">Back up book</button>}
         {downloaded&&<span role="status">Download started</span>}
         <button className="lib-primary" disabled={!sheet||selected!==sheet.step} onClick={()=>void save()}>
           <Download size={16}/>Download {format}

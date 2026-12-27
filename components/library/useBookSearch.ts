@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ALL, FALLEN, workOf, type Book } from '../../services/libraryShelf.ts';
 import type { Term } from '../../services/libraryVocabulary.ts';
 import { analysisKeys, loadTreeBankBatch, readSyntax, rememberSyntax } from '../../services/treeBankStore.ts';
+import { hundredTerms, inHundred } from '../../services/hundredTrees.ts';
 import { syntaxTerms, matchBook, searchQuery, searchWords } from './search.ts';
 
 type Terms=ReturnType<typeof searchWords>;
@@ -41,6 +42,11 @@ export function useBookSearch(list:Book[],room:string,query:string){
       const needed=search.unread.filter(book=>!vocabulary.has(workOf(book)));
       const raw=await readSyntax(needed.flatMap(book=>analysisKeys(workOf(book))));
       if(!live)return;
+      // The hundred trees come with their words. Never fetch them all to search.
+      if(needed.some(book=>inHundred(book.id))){
+        const terms=await hundredTerms().catch(()=>undefined);
+        for(const book of needed)if(terms?.has(book.id))vocabulary.set(workOf(book),searchWords(terms.get(book.id)!));
+      }
       const cached=new Map<string,Terms>();
       for(const [id,terms] of raw)cached.set(id,searchWords(terms));
       const missing:Book[]=[];

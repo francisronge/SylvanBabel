@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 're
 import { BookOpen, ChevronLeft, ChevronRight, Pencil, Plus } from 'lucide-react';
 import type { Gallery } from '../../services/libraryShelf.ts';
 import { ALL, FALLEN } from '../../services/libraryShelf.ts';
+import { HUNDRED } from '../../services/hundredTrees.ts';
 
 export function Fleuron() {
   return <svg className="lib-fleuron" aria-hidden="true" viewBox="-100 -10 200 20" fill="none" stroke="currentColor">
@@ -87,7 +88,7 @@ export function Directory({rooms,room,choose,create}:DirectoryProps) {
     const places=new Map(rooms.map(r=>[r.number,r]));
     const plans=[...new Set(rooms.filter(r=>r.id!==ALL).map(r=>planOf(r.number)))].sort((a,b)=>a-b);
     if(!plans.length)plans.push(0);
-    return {plans,places,next:rooms.reduce((max,r)=>Math.max(max,r.number),0)+1};
+    return {plans,places,next:rooms.reduce((max,r)=>r===HUNDRED?max:Math.max(max,r.number),0)+1};
   },[rooms]);
   const [turned,turn]=useState<number>();
   const [indicated,indicate]=useState<string>();
@@ -177,7 +178,7 @@ export function Directory({rooms,room,choose,create}:DirectoryProps) {
           <span aria-hidden="true">{item.id?numeral(item.number):<BookOpen size={16}/>}</span>
           <strong dir="auto">{item.name}</strong>
         </button>
-        {item.id&&<button aria-label={'Edit '+item.name} onClick={()=>create(item)}><Pencil size={14}/></button>}
+        {item.id&&item!==HUNDRED&&<button aria-label={'Edit '+item.name} onClick={()=>create(item)}><Pencil size={14}/></button>}
       </div>)}
     </div></div>
     <div className="lib-directory-actions">

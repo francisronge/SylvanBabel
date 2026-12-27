@@ -544,7 +544,7 @@ test('the engraved plan assigns the hall no numeral and keeps named galleries in
   assert.equal(await spot('Wh movement').getAttribute('transform'),place);
   const list=page.locator('.lib-room-list');
   assert.deepEqual(await list.locator('strong').allTextContents(),
-    ['All trees','Agreement','Binding','Clitics','Comparatives','Control','Islands','Projection','Wh movement']);
+    ['All trees','Agreement','Binding','Clitics','Comparatives','Control','Islands','Projection','Wh movement','Hexagon of Tongues']);
   assert.equal(await list.getByRole('button',{name:/Wh movement/}).first().locator('span').textContent(),'I');
   assert.ok(await button('Next set of galleries').isVisible());
   await click('Next set of galleries');
@@ -653,7 +653,7 @@ test('short landscape gallery plans leave space for six choices and the full nam
   assert.equal(await page.evaluate(()=>document.activeElement.getAttribute('aria-label')),'Find a tree');
 });
 
-test('Next gallery follows catalogue order through the passage and wraps to the first room', {timeout:50_000}, async t=>{
+test('Next gallery follows catalogue order through the passage and wraps to the first room', {timeout:65_000}, async t=>{
   const {page,click}=await library(t);
   await click('Explore library');
   await click('Next gallery');
@@ -666,9 +666,11 @@ test('Next gallery follows catalogue order through the passage and wraps to the 
   });
   await click('Open catalogue');
   await click('Galleries');
-  await page.getByRole('button',{name:'Browse Agreement',exact:true}).waitFor();
+  await page.getByRole('button',{name:'Browse Hexagon of Tongues',exact:true}).waitFor();
+  await page.locator('.lib-room-list').getByRole('button',{name:'Agreement',exact:true}).waitFor();
   await click('Close catalogue');
-  for(const title of ['Agreement','Clitics','All trees']){
+  // The first passage led to the hundred trees, the last room on the floor.
+  for(const title of ['All trees','Agreement','Clitics','Hexagon of Tongues']){
     await click('Explore library');
     const next=page.getByRole('button',{name:'Next gallery',description:title,exact:true});
     assert.equal(await next.count(),1,'the route should announce the room on the other side');
