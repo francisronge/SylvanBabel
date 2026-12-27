@@ -320,8 +320,10 @@ function App() {
   const last = useRef<Tree | null>(null);
   const go = (d: number) => {
     const l = list.includes(cur.current) ? list : ordered,
-      i = l.indexOf(cur.current!);
-    open(l[(i + d + l.length) % l.length]);
+      i = l.indexOf(cur.current!),
+      next = l[(i + d + l.length) % l.length];
+    // A search can leave one tree, which is its own neighbour and is already open.
+    if (next !== cur.current) open(next);
   };
   useEffect(() => {
     const here = () => {
