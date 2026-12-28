@@ -160,3 +160,29 @@ export class Joinery {
     return g;
   }
 }
+
+// The finishes that cover most of a frame. Each is drawn with a shader of its
+// own, since a chip pays for every branch that one shader for all would carry.
+export const PARTS = {
+  gallery: [Surface.wood, Surface.floor, Surface.brass],
+  hall: [Surface.wood, Surface.floor, Surface.brass, Surface.panelling],
+  book: [Surface.spine, Surface.leather, Surface.paper],
+} as const;
+
+// Sort the triangles by finish, in the order of the materials. The last group
+// holds every finish that has no shader of its own.
+export function partition(g: BufferGeometry, parts: readonly Finish[]) {
+  const from=g.index!.array, {pigment}=g.attributes;
+  const groups: number[][]=Array.from({length:parts.length+1},()=>[]);
+  for(let i=0;i<from.length;i+=3) {
+    const part=parts.indexOf(Math.round(pigment.getW(from[i])) as Finish);
+    groups[part<0?parts.length:part].push(from[i],from[i+1],from[i+2]);
+  }
+  g.setIndex(groups.flat());
+  let start=0;
+  for(const [i,{length}] of groups.entries()) {
+    if(length)g.addGroup(start,length,i);
+    start+=length;
+  }
+  return g;
+}

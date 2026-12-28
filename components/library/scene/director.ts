@@ -257,21 +257,20 @@ export async function enterLibrary(canvas: HTMLCanvasElement, events: Visitors, 
     // Leaning over the desk moves the eye, not the feet. The reader's
     // figure and its shadow stay where they stand.
     reflecting=silver.reflect(view,camera,time,focus>.75,stride,scribe?.cast);
-    // Turning in place preserves the sight line from the eye to the
-    // floating book. After a step the railing or the sides of the hall
-    // can hide the book, so we still need the depth of the room.
+    // Turning in place at the entrance needs only the colour plate. Elsewhere
+    // in the Library the still exposure keeps room depth so railings and jambs
+    // still occlude the floating book, motes and mirror.
     const atEntry=view.x===ARRIVAL.x&&view.y===ARRIVAL.y&&view.z===ARRIVAL.z;
-    // The well, shelves and camera stand still for the entire flight.
-    // The cover, its halo and the glints remain live above the exposure.
-    const still=atEntry&&inFrame&&!media.matches&&!entering
-      &&(active?.ref.kind==='catalogue'||!running&&!active)&&!lit&&!grab?.dragged&&!keys.size;
+    const still=(inFrame||reflecting)&&!media.matches&&!entering
+      &&(active?.ref.kind==='catalogue'||!running&&!active)&&!lit&&!grab?.dragged&&!keys.size
+      &&!walking&&uniform.shaftSource.value.w===0;
     const slot=active?.ref.kind==='book'&&active.fraction<.36?active.ref.slot:undefined;
     // A new set of ribbons can change the foreground without moving
     // the reading camera. Keep its exposure until the next pose, size
     // or inventory change.
     const rest=!running&&!scribe&&active?.fraction===1?active:undefined;
     if(rest&&held===rest)world.foreground();
-    else world.paint(focus,still,slot);
+    else world.paint(focus,still,slot,!atEntry);
     held=rest;
   }
 
@@ -788,6 +787,7 @@ export async function enterLibrary(canvas: HTMLCanvasElement, events: Visitors, 
     if(!inventory)return;
     const {ids,next=ids,previous=ids}=inventory;
     world.invalidate();
+    silver.invalidate();
     world.adjacent(-1).fill(slotsFor(next),next);
     world.adjacent(1).fill(slotsFor(previous),previous);
   }
@@ -797,6 +797,7 @@ export async function enterLibrary(canvas: HTMLCanvasElement, events: Visitors, 
     const {ids,below}=shelves;
     held=undefined;
     world.invalidate();
+    silver.invalidate();
     const slots=slotsFor(ids);
     saved.clear();
     for(const s of slots)saved.add(slotKey(s));

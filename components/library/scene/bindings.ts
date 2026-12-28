@@ -5,7 +5,7 @@ import {
   BOARDS, CASE, COLUMNS, DEPTH, HEIGHT, ROWS, SIDE, SLOTS, WALLS, WIDTH,
   bindingSetback, inscription, randomSource, slotKey, slotX, slotY, spineDies, wallPoint, type Slot,
 } from './architecture.ts';
-import { Joinery, Surface, type XYZ } from './joinery.ts';
+import { Joinery, PARTS, Surface, partition, type XYZ } from './joinery.ts';
 import { MAP_SIZE, type Chart } from './irradiance.ts';
 import type { Materials } from './light';
 
@@ -56,11 +56,11 @@ function binding(detail: number) {
   const w = WIDTH-.002;
   if (detail) bookBlock(g,w,HEIGHT,DEPTH);
   curvedSpine(g,w,HEIGHT,DEPTH,0x245044,detail);
-  return g.bake();
+  return partition(g.bake(),PARTS.book);
 }
 
-function batch(materials:Materials, geometry:ReturnType<Joinery['bake']>) {
-  const mesh = new InstancedMesh(geometry, materials.books, SLOTS);
+function batch(material:Materials['books'] | Materials['glints'], geometry:ReturnType<Joinery['bake']>) {
+  const mesh = new InstancedMesh(geometry, material, SLOTS);
   const style = new InstancedBufferAttribute(new Float32Array(SLOTS * 4), 4);
   geometry.setAttribute('binding', style);
   const chart = new InstancedBufferAttribute(new Float32Array(SLOTS * 4),4);
@@ -70,7 +70,7 @@ function batch(materials:Materials, geometry:ReturnType<Joinery['bake']>) {
 
 export function shelve(materials: Materials, detail: number, charts?: Chart[], animate=false) {
   const rand = randomSource(410), stamp = spineDies();
-  const {mesh,style,chart}=batch(materials,binding(detail));
+  const {mesh,style,chart}=batch(materials.books,binding(detail));
   const slotIndices = new Map<number,number>();
   const impressions: number[] = [];
   const temp = new Object3D();
@@ -128,7 +128,7 @@ export function shelve(materials: Materials, detail: number, charts?: Chart[], a
   function glints(){
     const g=new Joinery();
     curvedSpine(g,WIDTH-.002,HEIGHT,DEPTH,0x245044,detail);
-    const active=batch(materials,g.bake());
+    const active=batch(materials.glints??materials.books,g.bake());
     active.mesh.visible=false;
     active.mesh.frustumCulled=false;
     active.mesh.count=0;

@@ -9,6 +9,7 @@ import { polish } from './polish';
 import { motes } from './motes';
 import { sightLines } from './sight';
 import { mapSurfaces } from './irradiance';
+import { PARTS, partition } from './joinery';
 import { DOOR, gallery, shelfDepth } from './gallery';
 import { stair, passage } from './passage';
 import { shelve } from './bindings';
@@ -23,6 +24,7 @@ const mist = () => new ShaderMaterial({
     void main(){
       vec4 center=modelViewMatrix*vec4(0.,0.,0.,1.);
       depth=-center.z;
+      if(depth<=.12||depth>=10.){ gl_Position=vec4(2.,2.,2.,1.); return; }
       center.xy+=position.xy*2.6;
       coord=uv-.5;
       gl_Position=projectionMatrix*center;
@@ -103,30 +105,33 @@ function architecture(scene: Object3D, materials: Materials) {
       }
       void main(){
         vec3 ray=normalize(direction);
-        vec3 farEnd=galleries(ray);
         float steep=smoothstep(.56,.95,abs(ray.y));
-        // The shaft goes on past the last storey that is built. Follow the ray
-        // to the side it meets, and find the railing or the open floor there.
-        vec2 p=vec2(cameraPosition.x,mod(cameraPosition.z+${ROOM/2},${ROOM})-${ROOM/2});
-        float reach=1e4;
-        for(int i=0;i<3;i++){
-          float a=float(i)*${SIDE};
-          vec2 side=vec2(sin(a),cos(a));
-          float m=dot(ray.xz,side);
-          if(abs(m)>1e-5)reach=min(reach,(sign(m)*${WELL}-dot(p,side))/m);
+        vec3 farEnd=steep<1.?galleries(ray):vec3(0.);
+        vec3 shaft=vec3(0.);
+        if(steep>0.){
+          // The shaft goes on past the last storey that is built. Follow the ray
+          // to the side it meets, and find the railing or the open floor there.
+          vec2 p=vec2(cameraPosition.x,mod(cameraPosition.z+${ROOM/2},${ROOM})-${ROOM/2});
+          float reach=1e4;
+          for(int i=0;i<3;i++){
+            float a=float(i)*${SIDE};
+            vec2 side=vec2(sin(a),cos(a));
+            float m=dot(ray.xz,side);
+            if(abs(m)>1e-5)reach=min(reach,(sign(m)*${WELL}-dot(p,side))/m);
+          }
+          float y=cameraPosition.y+ray.y*max(reach,0.);
+          float storey=mod(y+.21,${LEVEL});
+          float soft=clamp(fwidth(y),.001,4.);
+          float wood=1.-smoothstep(.045,.045+soft,abs(storey-.745));
+          float brass=1.-smoothstep(.022,.022+soft,abs(storey-.700));
+          brass+=1.-smoothstep(.02,.02+soft,abs(storey-.29));
+          float boards=1.-smoothstep(.21,.21+soft,storey);
+          vec3 seen=mix(vec3(.30,.215,.095),vec3(.045,.085,.062),boards)+vec3(.62,.41,.17)*brass;
+          seen=mix(seen,vec3(.17,.078,.036),wood);
+          seen=mix(seen,vec3(.36,.275,.125),smoothstep(.25,1.6,soft));
+          float height=abs(y-cameraPosition.y);
+          shaft=mix(seen,wellLight(height),1.-exp(-.034*height));
         }
-        float y=cameraPosition.y+ray.y*max(reach,0.);
-        float storey=mod(y+.21,${LEVEL});
-        float soft=clamp(fwidth(y),.001,4.);
-        float wood=1.-smoothstep(.045,.045+soft,abs(storey-.745));
-        float brass=1.-smoothstep(.022,.022+soft,abs(storey-.700));
-        brass+=1.-smoothstep(.02,.02+soft,abs(storey-.29));
-        float boards=1.-smoothstep(.21,.21+soft,storey);
-        vec3 seen=mix(vec3(.30,.215,.095),vec3(.045,.085,.062),boards)+vec3(.62,.41,.17)*brass;
-        seen=mix(seen,vec3(.17,.078,.036),wood);
-        seen=mix(seen,vec3(.36,.275,.125),smoothstep(.25,1.6,soft));
-        float height=abs(y-cameraPosition.y);
-        vec3 shaft=mix(seen,wellLight(height),1.-exp(-.034*height));
         gl_FragColor=vec4(mix(farEnd,shaft,steep),1.);
       }
     `,
@@ -137,9 +142,12 @@ function architecture(scene: Object3D, materials: Materials) {
   // shades the few openings that show it.
   voidMesh.renderOrder=1;
   scene.add(voidMesh);
+  const nonDepth: Object3D[]=[voidMesh];
   const galleryNear = gallery(true), galleryFar = gallery(false);
   const hall = passage(true), flight = stair(true);
   const { shelves }=mapSurfaces([galleryNear,hall,flight]);
+  for(const g of [galleryNear,galleryFar])partition(g,PARTS.gallery);
+  for(const g of [hall,flight])partition(g,PARTS.hall);
   const volumes = shelve(materials,1,shelves,true), farVolumes = shelve(materials,0,shelves);
   const next=shelve(materials,1,shelves), previous=shelve(materials,1,shelves);
   const adjacent=(side:number)=>side<0?next:previous;
@@ -163,6 +171,7 @@ function architecture(scene: Object3D, materials: Materials) {
       const halo = new Mesh(plane,light);
       halo.position.set(sign*LAMP_X,LAMP_Y,.0);
       room.add(halo);
+      nonDepth.push(halo);
     }
     add(room,level*LEVEL,row*ROOM,near);
     if(cases)for(const wall of cases)sight.track(wall);
@@ -180,7 +189,7 @@ function architecture(scene: Object3D, materials: Materials) {
       if (Math.abs(level)<=2) add(new Mesh(hall,materials.hall),level*LEVEL,z);
     }
   }
-  return { volumes, adjacent, light, distance, sight };
+  return { volumes, adjacent, light, distance, sight, nonDepth };
 }
 
 export function releaseGeometry(root: Object3D) {
@@ -237,8 +246,10 @@ export async function makeWorld(canvas: HTMLCanvasElement, signal?:AbortSignal) 
   try {
     mirror.link();
     materials=await loadMaterials(signal);
+    // Cap each texture to the device limit without forcing 8x anisotropy
+    // onto the un-mipmapped light maps or raising the printed dies past 4x.
     const anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-    for(const texture of materials.textures)texture.anisotropy=anisotropy;
+    for(const texture of materials.textures)texture.anisotropy=Math.min(texture.anisotropy,anisotropy);
     // Upload even the hidden edges before the entrance clock starts.
     // Leave time for the Catalogue to respond between uploads.
     let start=performance.now();
@@ -262,18 +273,20 @@ export async function makeWorld(canvas: HTMLCanvasElement, signal?:AbortSignal) 
   }
   const room=new Scene();
   scene.add(room);
-  const { volumes, adjacent, light, distance, sight } = architecture(room,materials);
+  const { volumes, adjacent, light, distance, sight, nonDepth } = architecture(room,materials);
   // The reflected eye sees different openings from the reader. The
   // still exposure also renders the room as a scene of its own.
   scene.onBeforeRender=room.onBeforeRender=(_renderer,_scene,eye)=>{
     if(room.visible)sight.prepare(eye.userData.sight??eye,eye!==camera);
   };
   const glints=volumes.glints!;
+  glints.renderOrder=-1;
   scene.add(glints);
   const {freezeSpines,stillRoom,overStill,screenSize}=materials.uniforms;
   const dust=motes(materials.uniforms.sparkle,screenSize);
   scene.add(dust.dust);
   const lens = optics(renderer), wax = polish(renderer,materials);
+  scene.add(lens.backdrop);
   const stage=new PerspectiveCamera(62,1,.008,44), actors=new Scene();
   const shelves=new Mesh(shelfDepth(),new MeshBasicMaterial({colorWrite:false}));
   // Reading uses its own depth buffer. Keep the neighbouring spines
@@ -320,7 +333,7 @@ export async function makeWorld(canvas: HTMLCanvasElement, signal?:AbortSignal) 
       // The binding uses a different pipeline in the hand and in the room.
       // Exercise both before the canvas is shown or the entrance clock runs.
       const prior=renderer.getViewport(new Vector4());
-      const z=stage.position.z;
+      const z=stage.position.z, bound=glints.count;
       try{
         stage.position.z=.45;
         renderer.setViewport(0,0,1,1);
@@ -332,16 +345,23 @@ export async function makeWorld(canvas: HTMLCanvasElement, signal?:AbortSignal) 
         // openings on the same graphics driver.
         await waitForDraws(renderer,signal);
         renderer.render(wrist,stage);
+        wax.reflect(room,camera);
+        lens.warmDepth(room,camera);
+        lens.backdrop.visible=glints.visible=true;
+        glints.count=1;
         lens.expose(scene,camera,0);
         lens.compose();
       }finally{
+        wax.release();
+        lens.backdrop.visible=glints.visible=false;
+        glints.count=bound;
         occluders.visible=false;
         stage.position.z=z;
         renderer.setViewport(prior);
       }
       await waitForDraws(renderer,signal);
     },
-    paint(focus = 0, still=false, slot?:Slot) {
+    paint(focus = 0, still=false, slot?:Slot, needDepth=false) {
       occluders.visible=slot!==undefined;
       if(slot){
         shelves.matrix.makeRotationY(-slot.wall*SIDE).premultiply(camera.matrixWorldInverse);
@@ -356,13 +376,17 @@ export async function makeWorld(canvas: HTMLCanvasElement, signal?:AbortSignal) 
       }
       dust.follow(camera.position);
       const backdrop=scene.background;
+      const red=materials.uniforms.redRoom.value;
       try {
-        if(!still||!lens.exposed(camera))wax.reflect(room,camera);
+        if(!still||!lens.exposed(camera,red))wax.reflect(room,camera);
         if(still){
           freezeSpines.value=true;
-          stillRoom.value=scene.background=lens.still(room,camera);
+          const plate=lens.still(room,camera,needDepth,nonDepth,red);
+          stillRoom.value=plate;
           freezeSpines.value=false;
           room.visible=false;
+          if(needDepth)lens.backdrop.visible=true;
+          else scene.background=plate;
           overStill.value=true;
           glints.visible=glints.count>0;
         }else lens.release();
@@ -371,6 +395,7 @@ export async function makeWorld(canvas: HTMLCanvasElement, signal?:AbortSignal) 
         wax.release();
         freezeSpines.value=false;
         stillRoom.value=null;
+        lens.backdrop.visible=false;
         glints.visible=overStill.value=false;
         room.visible=true;
         scene.background=backdrop;

@@ -53,6 +53,16 @@ export function mirrorCamera(camera:PerspectiveCamera,view:View,hall:number,floo
   camera.updateMatrixWorld();
 }
 
+const diffuseTaps=Array.from({length:10},(_,i)=>{
+  const t=i*2.399963, r=Math.sqrt((i+.5)*.1);
+  const dx=Math.cos(t)*r, dy=Math.sin(t)*r;
+  return `{vec4 nearby=texture2D(otherSide,through(uv+vec2(${(dx*.00276).toFixed(7)},${(dy*.00142).toFixed(7)})));diffused+=nearby;outward+=vec2(${dx.toFixed(6)},${dy.toFixed(6)})*nearby.a;}`;
+}).join('\n    ');
+const rimTaps=Array.from({length:8},(_,i)=>{
+  const t=i*2.399963+.7;
+  return `glow+=texture2D(otherSide,through(uv+vec2(${(Math.cos(t)*.0069).toFixed(7)},${(Math.sin(t)*.00355).toFixed(7)}))).a;`;
+}).join('\n      ');
+
 const silver=/* glsl */ `
   uniform sampler2D otherSide,grain;
   uniform vec4 crop, windowUV;
@@ -73,32 +83,27 @@ const silver=/* glsl */ `
     vec4 reflected=texture2D(otherSide,through(uv));
     vec4 diffused=vec4(0.);
     vec2 outward=vec2(0.);
-    for(int i=0;i<10;i++){
-      float t=float(i)*2.399963;
-      vec2 delta=vec2(cos(t),sin(t))*sqrt((float(i)+.5)*.1);
-      vec4 nearby=texture2D(otherSide,through(uv+vec2(.00276,.00142)*delta));
-      diffused+=nearby;
-      outward+=delta*nearby.a;
-    }
+    ${diffuseTaps}
     diffused*=.1;
     vec4 scene=mix(reflected,diffused,mix(.36,.79,min(reflected.a,diffused.a)));
     float remote=scene.a;
     vec3 reflection=scene.rgb*mix(vec3(1.,.98,.94),vec3(.76,.87,.82),remote);
     // The lamps behind the reader draw one thin line around the outline,
     // brightest on the shoulders and the side towards the gallery.
-    float glow=0.;
-    for(int i=0;i<8;i++){
-      float t=float(i)*2.399963+.7;
-      glow+=texture2D(otherSide,through(uv+vec2(.0069,.00355)*vec2(cos(t),sin(t)))).a;
-    }
     float inside=1.-reflected.a;
-    float rim=inside*(.85*diffused.a+.055*glow);
-    vec2 away=outward/max(length(outward),1e-4);
-    reflection+=rim*(vec3(1.05,.68,.30)*(.20+.80*max(0.,dot(away,vec2(.62,.78))))
-      +vec3(.38,.34,.19)*max(0.,dot(away,vec2(-.80,.60))));
+    if(inside>.001){
+      float glow=0.;
+      ${rimTaps}
+      float rim=inside*(.85*diffused.a+.055*glow);
+      vec2 away=outward/max(length(outward),1e-4);
+      reflection+=rim*(vec3(1.05,.68,.30)*(.20+.80*max(0.,dot(away,vec2(.62,.78))))
+        +vec3(.38,.34,.19)*max(0.,dot(away,vec2(-.80,.60))));
+    }
     float bevel=smoothstep(.013,.019,border)-smoothstep(.019,.029,border);
-    vec2 cut=uv+(.5-uv)*.042;
-    reflection=mix(reflection,texture2D(otherSide,through(cut)).rgb,bevel*.63);
+    if(bevel>0.){
+      vec2 cut=uv+(.5-uv)*.042;
+      reflection=mix(reflection,texture2D(otherSide,through(cut)).rgb,bevel*.63);
+    }
     float corners=dot(paper-.5,paper-.5);
     float bloom=pow(max(0.,1.-abs(.79-uv.x*.44-uv.y)*1.46),3.);
     float patina=1.-smoothstep(.009,.071,border+.055*fleck.g+.06*fleck.r);
@@ -220,6 +225,18 @@ export function glasswork(renderer:WebGLRenderer,scene:Scene,canvas:HTMLCanvasEl
   let visitor:Librarian|undefined;
   let approaching=false,used=false;
   let placed:ReturnType<typeof lettering>|undefined,resting=0;
+  // When standing still in front of the mirror only the breathing silhouette
+  // changes; cache the static reflected room so breathing skips a 3.7M-px pass.
+  const plate=new WebGLRenderTarget(1,1,{minFilter:LinearFilter,depthBuffer:false});
+  const plateScene=new Scene();
+  let plateReady=false, plateKey='';
+  function clearPlate(){
+    if(!plateReady)return;
+    plateScene.background=null;
+    plate.dispose();
+    plateReady=false;
+    plateKey='';
+  }
   function fitReflection(ratio:number){
     const aspect=Math.min(1.28,Math.max(.55,ratio));
     const budget=Math.min(3_740_000,canvas.width*canvas.height*2.14);
@@ -313,6 +330,7 @@ export function glasswork(renderer:WebGLRenderer,scene:Scene,canvas:HTMLCanvasEl
       if(used){
         target.setSize(1,1);
         target.scissorTest=false;
+        clearPlate();
         used=false;
       }
     }else if(target.width>1)used=true;
@@ -388,8 +406,27 @@ export function glasswork(renderer:WebGLRenderer,scene:Scene,canvas:HTMLCanvasEl
     target.scissorTest=scale<1;
     windowUV.set(w/width,h/height,.5/width,.5/height);
 
+    // Nothing stands between the mirror and a reader standing directly in
+    // front of it, so the static room reflection can be reused while breathing.
+    const canCache=!stride&&scale===1&&Math.abs(view.z-hall)<.95&&view.x<.25;
+    const key=canCache?[view.x,view.y,view.z,view.yaw,view.pitch,width,height,
+      visible.crop.x,visible.crop.y,visible.crop.z,visible.crop.w,materials.uniforms.redRoom.value].join(','):'';
     renderer.setRenderTarget(target);
-    renderer.render(scene,virtual);
+    if(canCache&&plateReady&&plateKey===key){
+      plateScene.background=plate.texture;
+      renderer.render(plateScene,virtual);
+    }else{
+      renderer.render(scene,virtual);
+      if(canCache){
+        renderer.setRenderTarget(null);
+        plate.setSize(width,height);
+        renderer.initRenderTarget(plate);
+        renderer.copyTextureToTexture(target.texture,plate.texture);
+        plateKey=key;
+        plateReady=true;
+        renderer.setRenderTarget(target);
+      }else clearPlate();
+    }
     if(visitor) {
       renderer.autoClear=false;
       renderer.render(silhouettes,virtual);
@@ -402,9 +439,10 @@ export function glasswork(renderer:WebGLRenderer,scene:Scene,canvas:HTMLCanvasEl
     placed=projection;
     return animate||Boolean(visitor)&&near<1.32;
   }
-  return {resident,reflect,primeReflection,dispose(){
+  return {resident,reflect,primeReflection,invalidate:clearPlate,dispose(){
     lifetime.abort();
     clearLettering();
+    clearPlate();
     visitor?.dispose();
     shadow.dispose();
     pane.removeFromParent();
