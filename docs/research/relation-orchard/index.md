@@ -27,10 +27,9 @@ permalink: /research/relation-orchard/
 
 ## The Original Problem
 
-Babel's old relation rendering only knew how to draw movement. That made an
-open model-authored relation contract visually narrow and theory-biased: the
-model could state many kinds of relations, but the interface kept turning the
-interesting part back into movement.
+Babel's old renderer only knew how to draw movement. The model could write any
+relation it wanted, but the renderer had no way of visualising what the model
+wrote.
 
 ## The Open-Contract Dilemma
 
