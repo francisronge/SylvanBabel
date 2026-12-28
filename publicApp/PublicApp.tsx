@@ -16,7 +16,6 @@ import { TreeBankView, TreeBankDeleteDialog, type TreeBankViewProps } from '../c
 import BabelTitle from '../components/workspace/BabelTitle';
 import TreeBankBranch from '../components/workspace/TreeBankBranch';
 import SentenceBar from '../components/workspace/SentenceBar';
-import PrivacyPeek from '../components/workspace/PrivacyPeek';
 import ParseBough from './ParseBough';
 import { EmptyWorkspace } from '../components/workspace/WorkspaceStates';
 import WaitingTree from '../components/workspace/WaitingTree';
@@ -40,8 +39,6 @@ import { PLACEHOLDER_SENTENCE } from '../components/workspace/placeholderSentenc
  */
 type Screen = 'input' | 'tree' | 'treeBank';
 
-// docs/privacy.md is the whole privacy notice. The public app gives a new visitor
-// one quiet way to reach it, while the Library keeps the durable link.
 const PRIVACY_URL = 'https://francisronge.github.io/SylvanBabel/privacy/';
 
 // A device with a precise pointer that can hover is the best available sign
@@ -69,7 +66,6 @@ const PublicApp: React.FC<{startInLibrary?:boolean}> = ({startInLibrary}) => {
   const libraryProgress = useLibraryProgress(screen === 'treeBank', loading, Boolean(error));
   // The running parse's sentence and start, which the waiting tree grows from.
   const [waiting, setWaiting] = useState<{ sentence: string; startedAt: number } | null>(null);
-  const [privacyPeek, setPrivacyPeek] = useState(!startInLibrary);
   const [unsaved, setUnsaved] = useState<{ bundle: ParseBundle; sentence: string; settled: () => void }[]>([]);
   const hasUnsaved = unsaved.length > 0;
   useEffect(() => {
@@ -78,11 +74,6 @@ const PublicApp: React.FC<{startInLibrary?:boolean}> = ({startInLibrary}) => {
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [hasUnsaved]);
-  useEffect(() => {
-    if (!privacyPeek) return;
-    const timer = window.setTimeout(() => setPrivacyPeek(false), 7000);
-    return () => window.clearTimeout(timer);
-  }, [privacyPeek]);
 
   const activeParse = analysisBundle?.analyses[activeParseIndex] ?? null;
   // Each analysis keeps the Replay step it was left on, so leaving for the
@@ -370,6 +361,7 @@ const PublicApp: React.FC<{startInLibrary?:boolean}> = ({startInLibrary}) => {
 
             {!loading && !showsTree && !showsFailure && (
               <SentenceBar
+                privacyUrl={PRIVACY_URL}
                 inputRef={sentenceInputRef}
                 value={input}
                 onChange={setInput}
@@ -379,7 +371,6 @@ const PublicApp: React.FC<{startInLibrary?:boolean}> = ({startInLibrary}) => {
                 onDismiss={() => { sentenceInputRef.current?.focus(); dismissFailure(); }}
               />
             )}
-            {!loading && !showsTree && !showsFailure && privacyPeek && <PrivacyPeek href={PRIVACY_URL} />}
           </>
         )}
 

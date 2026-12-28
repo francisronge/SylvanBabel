@@ -82,13 +82,27 @@ test('the archive never breaks a parse: a failing bucket or a missing counter on
   await counter.add(ARCHIVE_BYTES_KEY, -body.length, 1);
   const uncounted = createGenerationArchive({ store: memoryBucket(), counter: null, log: line => logs.push(line) });
   assert.equal(await uncounted.record({ request, outcome: { failure: { code: 'PROVIDER_TIMEOUT' } } }), 'unavailable');
-  // One generation is one record: a finished parse checked twice keeps its first.
+});
+
+test('one result has a stable archive ID and no pickup metadata, even on a later day', async () => {
   const bucket = memoryBucket();
-  const archive = createGenerationArchive({ store: bucket, counter, log: () => {} });
-  const first = await archive.record({ request, outcome: { response: { analyses: [] } }, responseId: 'resp_9', startedAt: Date.parse('2026-11-05T23:59:00Z') });
-  const again = await archive.record({ request, outcome: { response: { analyses: [] } }, responseId: 'resp_9', startedAt: Date.parse('2026-11-05T23:59:00Z') });
-  assert.deepEqual([first, again], ['archived', 'already']);
-  assert.deepEqual([...bucket.objects.keys()], ['parses/2026-11-05/resp_9.json.gz']);
+  const counter = createMemoryCounterStore();
+  const options = { store: bucket, counter, idKey: 'test-key', log: () => {} };
+  const outcome = { runId: 'run-9', attempts: [{ responseId: 'resp_9', attemptNumber: 1 }] };
+  const parse = {
+    request, responseId: 'resp_9', startedAt: Date.parse('2026-11-05T23:59:00Z'),
+    outcome: { response: { generationRecord: { outcome } } }
+  };
+  const write = now => createGenerationArchive({ ...options, now: () => now }).record(parse);
+  assert.equal(await write(parse.startedAt), 'archived');
+  assert.equal(await write(parse.startedAt + 120_000), 'already');
+  const [[key, packed]] = bucket.objects;
+  const { id, response } = JSON.parse(gunzipSync(packed));
+  assert.equal(key, `parses/2026-11-05/${id}.json.gz`);
+  assert.ok(id && !id.includes('resp_9'), 'the archive has its own stable name');
+  assert.deepEqual(response.generationRecord.outcome, { attempts: [{ attemptNumber: 1 }] });
+  assert.equal(outcome.runId, 'run-9');
+  assert.equal(outcome.attempts[0].responseId, 'resp_9');
 });
 
 const endpoint = 'https://api.anthropic.com/v1/messages';
@@ -164,7 +178,7 @@ test('the hosted function archives each finished parse, success or failure, with
   const finished = await answer('ok', analysis('Mia', 'laughed.'), started.body.ticket);
   assert.equal(finished.status, 200, output);
   assert.equal(puts.length, 1, output);
-  assert.match(puts[0].key, /^\/babel-generation-archive\/parses\/\d{4}-\d{2}-\d{2}\/held_[0-9a-f-]{36}\.json\.gz$/);
+  assert.match(puts[0].key, /^\/babel-generation-archive\/parses\/\d{4}-\d{2}-\d{2}\/[A-Za-z0-9_-]+\.json\.gz$/);
   assert.equal(puts[0].headers['if-none-match'], '*');
   const parsed = record(puts[0]);
   assert.equal(parsed.outcome, 'parsed');
@@ -200,15 +214,19 @@ test('the hosted function archives each finished parse, success or failure, with
   assert.equal(JSON.parse(providerFailure).outcome, 'failed');
   assert.ok(!providerFailure.includes('org-acme-secret') && !providerFailure.includes('sk-proj-abcd'), providerFailure.slice(0, 2000));
 
-  const browser = JSON.parse(Buffer.from(started.body.ticket.split('.')[0], 'base64url')).browser;
-  assert.ok(browser && cookie);
-  // Neither the cookie nor the signed ticket's temporary refund counter belongs in the archive.
+  const temporary = [started, second].flatMap(({ body }) => {
+    const { browser, responseId, runId } = JSON.parse(Buffer.from(body.ticket.split('.')[0], 'base64url'));
+    assert.ok(browser && responseId && runId);
+    return [body.ticket, browser, responseId, runId];
+  });
+  assert.ok(cookie);
+  // Check both the object name and the unpacked record, on success and failure.
   for (const put of puts) {
     const text = gunzipSync(Buffer.from(put.body, 'base64')).toString('utf8');
-    for (const secret of [VISITOR, browser, cookie.split('=')[1], started.body.ticket, second.body.ticket, 'test-only-provider-key', 'test-secret']) {
-      assert.ok(!text.includes(secret), `a record must not hold ${secret.slice(0, 12)}`);
+    for (const secret of [VISITOR, ...temporary, cookie.split('=')[1], 'test-only-provider-key', 'test-secret']) {
+      assert.ok(!put.key.includes(secret) && !text.includes(secret), `a record must not hold ${secret.slice(0, 12)}`);
     }
-    assert.doesNotMatch(text, /"(?:ticket|address|ip|visitor)"/i);
+    assert.doesNotMatch(text, /"(?:ticket|address|ip|visitor|runId|responseId)"/i);
   }
 
   // A refused request archives nothing: no parse was made.
@@ -225,7 +243,9 @@ test('the hosted function archives each finished parse, success or failure, with
   assert.deepEqual(await post(start), left);
   const kept = new Promise(resolve => child.on('message', result => { if (result.type === 'archive-put') resolve(result); }));
   child.send({ type: 'answer', stream: 'left', events: anthropicEvents(JSON.stringify(analysis('Mia', 'laughed.'))) });
-  assert.equal(record(await kept).outcome, 'parsed');
+  const other = record(await kept);
+  assert.equal(other.outcome, 'parsed');
+  assert.notEqual(other.id, parsed.id, 'two parses of the same words stay distinct');
   child.send({ type: 'stop' });
 });
 

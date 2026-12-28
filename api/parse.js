@@ -32,7 +32,10 @@ const allowance = counterStore
 // previews and forks never upload.
 const archiveStore = readArchiveStore(process.env);
 const archive = archiveStore
-  ? createGenerationArchive({ store: archiveStore, counter: counterStore, commit: process.env.VERCEL_GIT_COMMIT_SHA })
+  ? createGenerationArchive({
+      store: archiveStore, counter: counterStore, commit: process.env.VERCEL_GIT_COMMIT_SHA,
+      idKey: readTicketKey(process.env)
+    })
   : null;
 
 /**

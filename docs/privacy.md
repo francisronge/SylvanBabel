@@ -8,7 +8,7 @@ description: What happens to the sentences you type
 
 Do not type personal information. Babel keeps every sentence you submit and its result, even if parsing fails. It stores them permanently for research and may publish them.
 
-They are saved without your IP address or any other identifier. That also means Babel cannot tell which ones are yours, so it cannot delete them for you.
+The archive leaves out your IP address, browser ID and pickup ticket. Babel has no account history it can use to find and delete your submissions. The words you enter can still identify you.
 
 No accounts, ads, or analytics.
 
@@ -39,7 +39,7 @@ Your browser makes exports locally. The file name includes the sentence. Turning
 
 When you submit a sentence, Babel sets a temporary first-party cookie with a random ID so browsers on one network get separate daily limits. It expires at midnight UTC and goes only to Babel's parse endpoint. Without cookies, browsers on one network share one limit.
 
-Upstash stores counts under hashes of the cookie ID and your network address for up to two days. It also holds a started parse and its finished result under random names for a day, so your browser can collect them. None of these identifiers reach the research archive.
+Upstash stores counts under hashes of the cookie ID and your network address for up to two days. It also holds a started parse and its finished result under random names for a day, so your browser can collect them. The research archive uses a separate record ID to avoid saving the same result twice. Early records reused the random result ID and kept a run ID. Those IDs refer to a single parse.
 
 Library search runs in this browser. For faster repeat searches, Babel can store a local list of node labels and relation names for each unedited analysis. Some labels include words from the sentence. Backups skip these lists, and Babel deletes each one when you permanently erase the last copy of its analysis.
 
