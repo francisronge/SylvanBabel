@@ -23,12 +23,12 @@ import FailureScreen from '../components/workspace/FailureScreen';
 import { PUBLIC_GENERATION } from './publicGeneration';
 import { loadFarmerTree } from './farmerTree';
 import { PLACEHOLDER_SENTENCE } from '../components/workspace/placeholderSentence';
+import { useDevPreview, type DevAnalysisOptions, type SavedPreview } from '../hooks/useDevPreview';
 
 /**
- * Public Babel: today's first screen without the framework switch, model and
- * effort controls, constituent glyphing or the input panel's label, and
- * Replay as the only view of an analysis. The internal app (App.tsx) keeps
- * those controls. Both share the engine, renderer and Library records.
+ * Public Babel is the only browser workspace. It keeps the visitor's screen
+ * focused on the sentence, Replay and Library. Development-only preview hooks
+ * let headless batch tools load saved analyses into this same public renderer.
  *
  * Nothing but the logo and the Library sits above the tree (Francis,
  * 3-4 Nov 2026): the logo returns to the sentence box, and F toggles
@@ -53,7 +53,7 @@ const typingInto = (target: EventTarget | null) => target instanceof HTMLElement
 const PublicApp: React.FC<{startInLibrary?:boolean}> = ({startInLibrary}) => {
   const sentenceInputRef = useRef<HTMLTextAreaElement>(null);
   const [input, setInput] = useState('');
-  const { loading, error, generate, clearFailure, dismissFailure } = useGeneration();
+  const { loading, error, generate, clearFailure, dismissFailure, reportError } = useGeneration();
   const [analysisBundle, setAnalysisBundle] = useState<ParseBundle | null>(null);
   const [parsedSentence, setParsedSentence] = useState('');
   const [activeParseIndex, setActiveParseIndex] = useState(0);
@@ -137,6 +137,32 @@ const PublicApp: React.FC<{startInLibrary?:boolean}> = ({startInLibrary}) => {
     setActiveParseIndex(parseIndex);
     setInitialReplayStep(replayStep);
   };
+
+  const acceptDevAnalysis = useCallback((bundle: ParseBundle, options: DevAnalysisOptions = {}) => {
+    const sentence = String(options.sentence || bundle.sentence || '').trim();
+    clearFailure();
+    setWaiting(null);
+    setInput(sentence);
+    selectAnalysis(bundle, sentence, 0, null);
+    setScreen('tree');
+  }, [clearFailure]);
+
+  const acceptSavedPreview = useCallback((preview: SavedPreview) => {
+    clearFailure();
+    setWaiting(null);
+    setInput(preview.sentence);
+    selectAnalysis(preview.bundle, preview.sentence, 0, null);
+    setScreen('tree');
+  }, [clearFailure]);
+
+  // The bridge is compiled out of production. Batch review and Replay capture
+  // use it to inject a validated saved analysis into the public workspace.
+  useDevPreview({
+    analysisBundle,
+    onAnalysis: acceptDevAnalysis,
+    onPreview: acceptSavedPreview,
+    onError: reportError
+  });
 
   const saveBundle = async (bundle: ParseBundle, sentence: string, settled: () => void) => {
     const saved = await treeBank.save({ sentence, framework: 'minimalism', activeParseIndex: 0, bundle });

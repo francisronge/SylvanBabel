@@ -20,7 +20,6 @@ const sheets = [
   { file: 'arrival-portrait', width: 1152, room: 1440, across: 1.73, down: 1, quality: .76 },
 ];
 
-process.env.BABEL_APP = 'public';
 const server = await startBrowserTestServer({ root: root + '/' });
 const browser = await chromium.launch({ headless: true, args: ['--use-angle=metal', '--enable-gpu'] });
 try {

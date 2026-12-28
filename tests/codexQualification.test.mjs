@@ -48,19 +48,19 @@ const chunkedResponse = (bytes, { status = 200, failAfterBytes = false } = {}) =
 test('subscription requests contain exactly Babel prompts, without agent instructions or history', () => {
   assert.equal(GENERATION_MODEL_IDS.includes('openai:gpt-6-sol'), true);
   assert.equal(GENERATION_MODEL_IDS.includes('openai:gpt-5.6-sol'), false);
-  for (const framework of ['minimalism', 'xbar']) {
-    for (const model of ['openai:gpt-6.1-sol', 'openai:gpt-6-sol', 'openai:gpt-6-astra', 'openai:gpt-6.3-astra']) {
-      const { body } = request({ framework, model });
-      assert.deepEqual(body, {
-        model: model.slice('openai:'.length),
-        instructions: buildSystemInstruction(framework, 'gpt'),
-        input: [{ role: 'user', content: [{ type: 'input_text',
-          text: buildParseContentsPrompt('  Which book did John buy?\n', framework, 'gpt') }] }],
-        reasoning: { effort: 'high' }, store: false, stream: true
-      });
-    }
+  for (const model of ['openai:gpt-6.1-sol', 'openai:gpt-6-sol', 'openai:gpt-6-astra', 'openai:gpt-6.3-astra']) {
+    const { body } = request({ model });
+    assert.deepEqual(body, {
+      model: model.slice('openai:'.length),
+      instructions: buildSystemInstruction('minimalism', 'gpt'),
+      input: [{ role: 'user', content: [{ type: 'input_text',
+        text: buildParseContentsPrompt('  Which book did John buy?\n', 'minimalism', 'gpt') }] }],
+      reasoning: { effort: 'high' }, store: false, stream: true
+    });
   }
+  assert.throws(() => request({ framework: 'xbar' }), /Minimalism only/);
   assert.throws(() => request({ model: 'anthropic:claude-opus-5' }), /OpenAI/);
+  assert.throws(() => request({ model: 'xai:grok-4.6' }), /OpenAI/);
   assert.throws(() => request({ model: 'openai:gpt-5.6-sol' }), /GPT-6/);
   assert.throws(() => request({ effort: 'invented-effort' }), /must be one of/);
 });
@@ -248,11 +248,11 @@ test('completed subscription text uses the existing Babel normalization, Replay 
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const fixture = JSON.parse(fs.readFileSync(new URL('../fixtures/raw/mia-laughed.xbar.json', import.meta.url), 'utf8'));
   const text = JSON.stringify(fixture.payload);
-  const { body, selection } = request({ sentence: fixture.sentence, framework: fixture.framework });
+  const { body, selection } = request({ sentence: fixture.sentence });
   const transport = await requestCodexQualification({ body, credentials,
     fetchImpl: async () => chunkedResponse(Buffer.from(streamFor(text))) });
   assert.equal(transport.status, 'completed');
-  const attempt = { id: 'parse', request: { sentence: fixture.sentence, framework: fixture.framework },
+  const attempt = { id: 'parse', request: { sentence: fixture.sentence, framework: 'minimalism' },
     model: selection, source: { kind: 'raw-text-file', path: 'output.txt' } };
   const rawBytes = Buffer.from(transport.text);
   const expected = runQualificationAttempt({ attempt, rawOutputBytes: rawBytes });

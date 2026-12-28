@@ -10,7 +10,6 @@ import { normalizeParseBundle } from '../../server/babelParser/parseNormalizatio
 import { catalogueTitles, readTreeBankSnapshot } from '../helpers/browserTreeBank.mjs';
 
 // Exercise the actual split production bundle. A dev-server import has no hashed URL.
-process.env.BABEL_APP = 'public';
 const root = path.resolve(import.meta.dirname, '../..');
 const saved = JSON.parse(await readFile(path.join(root, 'fixtures/normalized/mia-laughed.xbar.json'), 'utf8'));
 const sentence = 'Mia laughed.';

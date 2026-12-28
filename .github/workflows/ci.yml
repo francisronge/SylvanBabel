@@ -146,14 +146,8 @@ jobs:
       - name: Verify provider-free parse contract
         run: npm run verify:parse-contract
 
-      - name: Build the internal app
-        run: npm run build
-
-      - name: Verify internal assets and links
-        run: npm run release:verify-assets
-
       - name: Build public Babel
-        run: npm run build:public
+        run: npm run build
 
       - name: Verify public assets and links
         run: npm run release:verify-assets

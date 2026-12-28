@@ -18,9 +18,7 @@ const explicitSections = {
     'server/babelParser/prompts.js'
   ],
   requestBoundary: [
-    'App.tsx',
-    'hooks/useModelSelection.ts',
-    'components/ModelControls.tsx',
+    'publicApp/PublicApp.tsx',
     'hooks/useGeneration.ts',
     'services/generationState.ts',
     'api/parse.js',
@@ -47,7 +45,8 @@ const explicitSections = {
   qualificationTools: [
     'scripts/buildContractQualificationDryRun.mjs',
     'scripts/runCodexQualification.mjs',
-    'scripts/serveCodexQualification.mjs',
+    'scripts/runAnthropicQualification.mjs',
+    'scripts/runBabelBatch.mjs',
     'scripts/buildContractQualificationReview.mjs',
     'scripts/captureReplayArtifact.mjs',
     'scripts/browserSession.mjs',

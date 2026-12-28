@@ -11,7 +11,7 @@
 //   replay: a changed file is something the Replay checks read: the static
 //     geometry and camera audit, Replay motion against the base, renderer
 //     performance and the painted browser-visual check. Each of them builds
-//     its own page around the renderer (never App.tsx), so a change to the
+//     its own page around the renderer, so a change to the
 //     app's own screens skips them and still runs typecheck, the offline
 //     tests, the build and browser behavior.
 //
@@ -103,11 +103,9 @@ const readReplaySurface = perCheckout(root => new Set([...importClosure(REPLAY_E
 export const replaySurface = (root = repoRoot) => readReplaySurface(root);
 
 // The modules behind each `page` of a browser spec. A Library spec walks in
-// through public Babel, but the app around the Library is only its door: the
-// specs that open 'public' and 'internal' judge the door, and also walk through it.
+// through public Babel, but the app around the Library is only its door.
 export const BROWSER_PAGES = {
-  internal: ['index.html', 'index.tsx'],
-  public: ['index.html', 'publicApp/main.tsx'],
+  public: ['index.html', 'index.tsx', 'publicApp/main.tsx'],
   library: ['components/library/Entry.tsx', 'components/library/Library.tsx', 'components/library/library.css', 'styles.css']
 };
 

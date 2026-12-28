@@ -187,7 +187,7 @@ export const validateParseRequest = (requestBody, { publicRequestOnly = false } 
 
 /**
  * Public Babel's bundle without the analyses whose words are the sentence's in
- * another order (those carrying a `sentenceCheck`). The internal app and the
+ * another order (those carrying a `sentenceCheck`). Babel and the
  * qualification runners keep them as research evidence; public Babel's
  * visitors are students, so there such an analysis is a failed parse they can
  * retry (Francis, 5 Nov 2026: "Let's do public Babel failing and offering a

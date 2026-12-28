@@ -10,10 +10,9 @@ import { importClosure } from '../scripts/importGraph.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-test('public Babel never reaches the research controls or the internal app', () => {
+test('public Babel has one browser entry and never reaches research controls', () => {
   const reached = importClosure(['publicApp/main.tsx'], root);
-  for (const file of ['App.tsx', 'index.tsx', 'components/ModelControls.tsx', 'hooks/useModelSelection.ts',
-    'server/babelParser/researchModelCatalog.js']) {
+  for (const file of ['server/babelParser/researchModelCatalog.js']) {
     assert.ok(!reached.has(file), `public Babel must not import ${file}`);
   }
   assert.ok(reached.has('components/LazyTreeVisualizer.tsx'), 'public Babel shows Replay');
@@ -21,7 +20,7 @@ test('public Babel never reaches the research controls or the internal app', () 
 
 const loadComponent = async (file) => (await loadTsx(file)).default;
 
-test('the public first screen is the sentence box and Analyze, without the internal controls', async () => {
+test('the public first screen is the sentence box and Analyze, without research controls', async () => {
   const PublicApp = await loadComponent('publicApp/PublicApp.tsx');
   const html = renderToStaticMarkup(React.createElement(PublicApp));
   assert.match(html, /aria-label="Sentence to analyse"/);
@@ -87,7 +86,7 @@ test('the waiting screen escapes the sentence and announces where to find the re
   assert.ok(!/\d:\d\d/.test(html.replace(/<[^>]*>/g, ' ')), 'no timer');
 });
 
-test('Vercel builds public Babel, never the internal app with its research controls', async () => {
+test('Vercel builds the single public Babel app', async () => {
   const vercel = JSON.parse(await readFile(path.join(root, 'vercel.json'), 'utf8'));
   assert.equal(vercel.buildCommand, 'npm run build:public');
 });

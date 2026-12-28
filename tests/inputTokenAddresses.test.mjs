@@ -39,7 +39,7 @@ test('apostrophe-s is not English morphology: the prompt sends no split, and the
     const [whole] = convertSpelloutPayload(spelledPayloadFor(sentence.split(' ')), sentence);
     assert.deepEqual(whole.inputTokens, sentence.split(' '));
   }
-  const request = { sentence: 'Mia’s book', framework: 'xbar' };
+  const request = { sentence: 'Mia’s book', framework: 'minimalism' };
   const codex = buildCodexQualificationRequest({ ...request, model: 'openai:gpt-6-sol', effort: 'high' });
   assert.equal(codex.inputTokens, undefined);
   assert.equal(codex.body.input[0].content[0].text, 'Sentence: "Mia’s book"');

@@ -51,7 +51,7 @@ export function readTreeBankSnapshot(page) {
 
 // Deliver the second response only after the editor has focus and a draft.
 // The reader can stay in the book, finish writing, then return to the result.
-export async function finishParseWhileWriting(page, url, bundle, autoSave) {
+export async function finishParseWhileWriting(page, url, bundle) {
   const button = name => page.getByRole('button', { name, exact: true });
   const requested = Promise.withResolvers();
   let requests = 0;
@@ -60,19 +60,17 @@ export async function finishParseWhileWriting(page, url, bundle, autoSave) {
     return route.fulfill({ status: 200, json: bundle });
   });
   await page.goto(url);
-  if (!autoSave) await button('Minimalist Program').click();
   await page.getByRole('textbox', { name: 'Sentence to analyse' }).fill(bundle.sentence);
   await button('Analyse sentence').click();
   await page.locator('[data-babel-replay-panel]').waitFor();
-  if (!autoSave) await button('Save to Library').click();
-  const bank = button(autoSave ? 'Library, 1 saved' : 'Library (1)');
+  const bank = page.getByRole('button', { name: /^Library, \d+ saved$/ });
   await bank.waitFor();
   await button('Babel, parse a new sentence').click();
   await button('Analyse sentence').click();
   const route = await requested.promise;
   await bank.click();
   await button('Open catalogue').click();
-  await button('Read ' + bundle.sentence).click();
+  await page.getByRole('button', { name: new RegExp('^Read ' + bundle.sentence.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }).first().click();
   await button('Add a note').click();
   const note = page.getByRole('textbox', { name: 'Note', exact: true });
   const text = 'The subject has already moved.';
@@ -82,7 +80,7 @@ export async function finishParseWhileWriting(page, url, bundle, autoSave) {
     if (!process.env.BABEL_BROWSER_EVIDENCE) return;
     const dir = path.join(process.env.BABEL_BROWSER_EVIDENCE, 'parse-while-writing');
     await mkdir(dir, { recursive: true });
-    await page.screenshot({ path: path.join(dir, (autoSave ? 'public-' : 'internal-') + phase + '.png') });
+    await page.screenshot({ path: path.join(dir, 'public-' + phase + '.png') });
   };
   await capture('waiting');
   await route.fulfill({ status: 200, json: bundle });
@@ -103,6 +101,6 @@ export async function finishParseWhileWriting(page, url, bundle, autoSave) {
   await ready.click();
   await page.locator('[data-babel-replay-panel]').waitFor();
   const entries = await page.evaluate(async () => (await (await import('/services/treeBankStore.ts')).library()).entries);
-  assert.deepEqual(entries.map(b => b.note), autoSave ? ['', text] : [text]);
+  assert.deepEqual(entries.map(b => b.note), ['', text]);
   assert.equal(requests, 2);
 }

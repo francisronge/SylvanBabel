@@ -49,7 +49,7 @@ prerequisites, not rendered correctness, and starts no server or provider reques
 | `npm run verify:browser-webkit` | The bounded Chromium/WebKit renderer and comparison-visibility matrix. Not a substitute for reviewing UI changes in the macOS in-app browser. |
 | `npm run verify:browser-visual` | Renders the human-catalogue analyses with the production renderer in Chromium at 1440×900 and 390×844 and judges every painted frame and the Canopy with the shared geometry rules, index letters, settled poses against the camera policy, and every animation frame of each Next step, rapid Next run and resize (empty or faded frames, off-canvas, jumping or blinking syntax and marks, jitter). Fails on findings not in `tests/helpers/browserVisualExceptions.mjs`, beyond their bound or stale, and on unjudged places. A rapid run that shows no fault is repeated once and a fault either run shows counts, so browser timing cannot make a listed fault look gone. A flagged Next step is re-run along the same route of Next presses, since the camera a step starts from depends on the steps before it. A node's own path (in tree coordinates) and the camera's are judged apart for fly-ins, so one move followed by the stage's zoom is not read as flying out and back. macOS only (see CI). |
 | `npm run verify:renderer-performance -- --baseline-root /base --report /tmp/timing.json` | First-paint budget against a base checkout; both need locked dependencies. A set too noisy to judge (`unstable`) is measured once more and that fresh set is judged; a regression is final. Full preparation is reported but has no budget yet. |
-| `npm run release:check` | Runs `verify:all` and `verify:replay-offline`, then builds the internal app and public Babel in turn, checking assets and notices after each build. Finishes with `verify:browser` and `verify:browser-visual`. Stops at the first failure. Run renderer performance separately. |
+| `npm run release:check` | Runs `verify:all` and `verify:replay-offline`, then builds public Babel, checks assets and notices, and finishes with `verify:browser` and `verify:browser-visual`. Stops at the first failure. Run renderer performance separately. |
 
 ### Layout fingerprint
 
@@ -191,7 +191,7 @@ A pull request runs only the checks its files can affect
 - Nothing the Replay checks read: typecheck, offline tests, the build and
   any browser specs it reaches run; static Replay geometry and camera, Replay motion and
   renderer performance are skipped. Those checks build their own page around
-  the renderer and never load `App.tsx`, so a change to the app's screens
+  the renderer and never load the browser shell, so a change to the app's screens
   cannot reach them. "What they read" is the import graph of their entry
   scripts, the files their package.json commands name (the exception lists,
   the layout fingerprint), plus `fixtures/`, `public/`, dependency locks,
@@ -210,7 +210,7 @@ opens, and the files, fixtures and scripts it names. `BROWSER_SPECS` in
 
 - `page`: which page the spec opens. A Library spec walks in through public
   Babel but judges the Library, so a change to the sentence screen does not run
-  it; the specs that open `public` or `internal` still walk through that door.
+  it; the specs that open `public` still walk through that door.
 - `tree: false`: a spec about the Library's rooms and paper, which judges
   nothing that `TreeVisualizer.tsx` or the Replay compiler decides.
 
