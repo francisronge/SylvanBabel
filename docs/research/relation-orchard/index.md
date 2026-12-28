@@ -27,8 +27,8 @@ permalink: /research/relation-orchard/
 
 ## The Original Problem
 
-Babel's old renderer only knew how to draw movement. The model could write any
-relation it wanted, but the renderer had no way of visualising what the model
+Babel's old renderer only knew how to draw movement. The model could write
+anything it wanted, but the renderer had no way of visualising what the model
 wrote.
 
 ## The Open-Contract Dilemma
