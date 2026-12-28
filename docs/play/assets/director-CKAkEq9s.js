@@ -1,4 +1,4 @@
-import{aY as Ut,aZ as On,a_ as $f,a$ as Gt,q as ye,b0 as Ct,b1 as At,K as G,b2 as jn,b3 as Rs,b4 as nl,b5 as lt,a as nt,b6 as In,M as br,b7 as kn,b8 as tt,b9 as Ia,ba as Ht,bb as Cn,_ as yp,bc as _i,bd as wi,be as Bi,bf as Mr,bg as Un,bh as bn,g as fs,bi as Zt,e as ro,R as dr,H as Bt,W as Lo,f as ss,bj as _n,bk as vt,bl as Oa,bm as za,bn as Dn,bo as ac,bp as lc,bq as $r,br as Fa,bs as Co,bt as _s,bu as hr,bv as mo,bw as dh,U as ts,S as pr,bx as bp,by as Xi,bz as ff,bA as il,bB as Mp,b as oo,bC as Sp,bD as wp,bE as Tp,bF as hh,bG as _p,bH as Fi,C as us,bI as ph,Z as Ep}from"./index-D0q7zw2k.js";import{c as Hi}from"./cancellation-C1NoID6E.js";import{b as Ap,e as mh,L as Rp,S as ao,s as Pp,C as Lp,f as Go,g as ai,R as go,h as gh,i as Cp,j as eu,l as Np,k as Dp,m as Ip,n as Op,o as tu,r as zp,q as Fp}from"./Library-CkTrNob3.js";import"./book-open-BEk51gHs.js";import"./WritingPen-dxejseWJ.js";/**
+import{aY as Ut,aZ as On,a_ as $f,a$ as Gt,q as ye,b0 as Ct,b1 as At,K as G,b2 as jn,b3 as Rs,b4 as nl,b5 as lt,a as nt,b6 as In,M as br,b7 as kn,b8 as tt,b9 as Ia,ba as Ht,bb as Cn,_ as yp,bc as _i,bd as wi,be as Bi,bf as Mr,bg as Un,bh as bn,g as fs,bi as Zt,e as ro,R as dr,H as Bt,W as Lo,f as ss,bj as _n,bk as vt,bl as Oa,bm as za,bn as Dn,bo as ac,bp as lc,bq as $r,br as Fa,bs as Co,bt as _s,bu as hr,bv as mo,bw as dh,U as ts,S as pr,bx as bp,by as Xi,bz as ff,bA as il,bB as Mp,b as oo,bC as Sp,bD as wp,bE as Tp,bF as hh,bG as _p,bH as Fi,C as us,bI as ph,Z as Ep}from"./index-B6eOaxLR.js";import{c as Hi}from"./cancellation-C1NoID6E.js";import{b as Ap,e as mh,L as Rp,S as ao,s as Pp,C as Lp,f as Go,g as ai,R as go,h as gh,i as Cp,j as eu,l as Np,k as Dp,m as Ip,n as Op,o as tu,r as zp,q as Fp}from"./Library-DgRlXrHB.js";import"./book-open-CVN6RrZp.js";import"./WritingPen-Da4SCX5V.js";/**
  * @license
  * Copyright 2010-2026 Three.js Authors
  * SPDX-License-Identifier: MIT
@@ -4348,6 +4348,9 @@ vec3 developed(vec3 light) {
       vec3 at(float x,float y){
         vec3 c=texture2D(source,v+texel*vec2(x,y)).rgb;
         if(first){
+          // One pixel without a finite value would blacken a whole tile. Read
+          // its bits, since a driver may assume that no such number exists.
+          if(any(greaterThanEqual(floatBitsToUint(c)&uvec3(0x7fffffffu),uvec3(0x7f800000u))))return vec3(0.);
           float peak=max(c.r,max(c.g,c.b));
           c*=smoothstep(.42,1.25,peak)/(1.+.16*peak);
         }
@@ -5228,7 +5231,9 @@ void main(){
           }
         }
       #endif
-      float rim=min(min(coords.x,1.-coords.x),min(coords.y,1.-coords.y)*1.52);
+      // A cover seen edge-on is sampled past its own edge, where the wear
+      // below would grow without limit.
+      float rim=max(0.,min(min(coords.x,1.-coords.x),min(coords.y,1.-coords.y)*1.52));
       base*=.79+.23*smoothstep(0.,.164,rim);
       base+=.115*vec3(.64,.35,.201)*exp(-rim*166.)*hide.r;
       base*=1.-stamp.g*.77;
