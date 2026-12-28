@@ -884,7 +884,9 @@ void main(){
           }
         }
       #endif
-      float rim=min(min(coords.x,1.-coords.x),min(coords.y,1.-coords.y)*1.52);
+      // A cover seen edge-on is sampled past its own edge, where the wear
+      // below would grow without limit.
+      float rim=max(0.,min(min(coords.x,1.-coords.x),min(coords.y,1.-coords.y)*1.52));
       base*=.79+.23*smoothstep(0.,.164,rim);
       base+=.115*vec3(.64,.35,.201)*exp(-rim*166.)*hide.r;
       base*=1.-stamp.g*.77;

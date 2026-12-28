@@ -412,6 +412,42 @@ test('a phone-sized gallery compiles only binding materials for instanced books'
   assert.deepEqual(result,{samplers:['dies','irradiance','leather','spineGreen','timber','visible'],lost:false,error:0});
 });
 
+test('a pixel without a finite value cannot blacken the picture around it', {timeout:45_000},async t=>{
+  const browser=await chromium.launch({headless:true,args:launchArgs});
+  t.after(()=>browser.close());
+  const page=await browser.newPage();
+  await page.goto(server.url);
+  const row=await page.evaluate(async()=>{
+    const [{makeWorld},{optics}]=await Promise.all(
+      ['world','optics'].map(name=>import(`/components/library/scene/${name}.ts`)));
+    const world=await makeWorld(document.createElement('canvas'));
+    const {renderer,scene,camera}=world;
+    try{
+      renderer.setPixelRatio(1);
+      renderer.setSize(256,256,false);
+      const lens=optics(renderer), plain=lens.backdrop.material.clone();
+      plain.vertexShader='void main(){gl_Position=vec4(position.xy,0.,1.);}';
+      plain.fragmentShader=`void main(){
+        vec2 off=abs(gl_FragCoord.xy-128.);
+        gl_FragColor=vec4(max(off.x,off.y)<2.?vec3(uintBitsToFloat(0x7fc00000u)):vec3(.5),1.);
+      }`;
+      lens.resize(256,256);
+      const quad=lens.backdrop.clone();
+      quad.material=plain;quad.visible=true;
+      const flat=new scene.constructor();
+      flat.add(quad);
+      lens.expose(flat,camera,0);
+      lens.compose();
+      const gl=renderer.getContext(),pixel=new Uint8Array(4);
+      return [40,90,115,140,165,215].map(x=>{
+        gl.readPixels(x,128,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+        return pixel[1];
+      });
+    }finally{world.dispose();}
+  });
+  assert.ok(Math.min(...row)>60,'brightness around the broken pixel: '+row);
+});
+
 test('the floating catalogue resumes when the reader turns off reduced motion without touching the scene', {timeout:45_000}, async t => {
   const {page} = await library(t,1,{width:720,height:560});
   const height = coverHeight(page);

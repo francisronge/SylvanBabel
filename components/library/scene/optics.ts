@@ -112,6 +112,9 @@ export function optics(renderer: WebGLRenderer) {
       vec3 at(float x,float y){
         vec3 c=texture2D(source,v+texel*vec2(x,y)).rgb;
         if(first){
+          // One pixel without a finite value would blacken a whole tile. Read
+          // its bits, since a driver may assume that no such number exists.
+          if(any(greaterThanEqual(floatBitsToUint(c)&uvec3(0x7fffffffu),uvec3(0x7f800000u))))return vec3(0.);
           float peak=max(c.r,max(c.g,c.b));
           c*=smoothstep(.42,1.25,peak)/(1.+.16*peak);
         }
