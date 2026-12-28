@@ -15,6 +15,8 @@ interface SentenceBarProps {
   onDismiss: () => void;
   /** Extra notices inside the failure panel. */
   failureNotice?: React.ReactNode;
+  /** Only public Babel keeps submitted sentences for research. */
+  privacyUrl?: string;
 }
 
 /**
@@ -23,7 +25,7 @@ interface SentenceBarProps {
  * shown, so it never takes the tree's room.
  */
 const SentenceBar: React.FC<SentenceBarProps> = ({
-  inputRef, value, onChange, onSubmit, loading, error, onDismiss, failureNotice
+  inputRef, value, onChange, onSubmit, loading, error, onDismiss, failureNotice, privacyUrl
 }) => (
   <div
     data-babel-tree-controls="bottom"
@@ -50,6 +52,7 @@ const SentenceBar: React.FC<SentenceBarProps> = ({
         </FailurePanel>
       )}
       <SentenceForm
+        describedBy={privacyUrl ? 'sentence-privacy' : undefined}
         inputRef={inputRef}
         value={value}
         onChange={onChange}
@@ -57,6 +60,12 @@ const SentenceBar: React.FC<SentenceBarProps> = ({
         loading={loading}
       />
     </div>
+    {privacyUrl && (
+      <p className="sentence-privacy" id="sentence-privacy">
+        Babel keeps sentences permanently for research and may publish them.{' '}
+        <a href={privacyUrl} target="_blank" rel="noreferrer" aria-label="Privacy policy">Privacy</a>
+      </p>
+    )}
   </div>
 );
 

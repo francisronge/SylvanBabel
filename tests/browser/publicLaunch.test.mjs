@@ -159,19 +159,22 @@ describe('public launch screens', () => {
         assert.equal(state.requests, 1);
       });
 
-      check('the public input screen gives a transient privacy link without cluttering the sentence card', async page => {
+      check('the public input keeps its privacy notice while the visitor types', async page => {
         await page.clock.install();
         await page.goto('https://babel.test/');
         const link = page.getByRole('link', { name: 'Privacy policy', exact: true });
         await link.waitFor();
         assert.equal(await link.getAttribute('href'), 'https://francisronge.github.io/SylvanBabel/privacy/');
         assert.equal(await link.getAttribute('target'), '_blank');
-        assert.equal(await page.locator('[data-babel-tree-controls="bottom"] .glass-dark a').count(), 0);
-        assert.equal(await page.locator('[data-babel-privacy-peek]').count(), 1);
-        assert.equal(await page.locator('.privacy-peek-label').textContent(), 'Privacy');
-        assert.equal(await page.locator('.privacy-peek').locator('span').count(), 1, 'the welcome notice is only one word');
+        const box = page.getByRole('textbox', { name: 'Sentence to analyse' });
+        await box.fill('Mia laughed.');
         await page.clock.runFor(7100);
-        assert.equal(await page.locator('[data-babel-privacy-peek]').count(), 0, 'the welcome link disappears after its brief introduction');
+        assert.ok(await link.isVisible(), 'the privacy link remains available');
+        const notice = page.getByText('Babel keeps sentences permanently for research and may publish them.');
+        assert.ok(await notice.isVisible());
+        const id = await notice.getAttribute('id');
+        assert.ok(id);
+        assert.equal(await box.getAttribute('aria-describedby'), id);
       });
 
       check('the welcome words and the privacy link stay clear of the sentence box in a short window', async page => {
@@ -179,11 +182,12 @@ describe('public launch screens', () => {
         const words = page.getByText('Type a sentence below to begin its derivation.');
         const link = page.getByRole('link', { name: 'Privacy policy', exact: true });
         const card = page.locator('[data-babel-tree-controls="bottom"] .glass-dark');
-        for (const [width, height] of [[1200, 630], [844, 390], [375, 667]]) {
+        for (const [width, height] of [[1200, 630], [1024, 580], [844, 390], [375, 667]]) {
           await page.setViewportSize({ width, height });
-          const [text, privacy, box] = await Promise.all([words, link, card].map(item => item.boundingBox()));
+          await page.evaluate(() => document.fonts.ready);
+          const [text, privacy, box] = await Promise.all([words, link.locator('..'), card].map(item => item.boundingBox()));
           assert.ok(box.y - text.y - text.height >= 40, `the words crowd the box at ${width} x ${height}`);
-          assert.ok(privacy.y + privacy.height < box.y || privacy.x > box.x + box.width, `Privacy touches the box at ${width} x ${height}`);
+          assert.ok(privacy.y > box.y + box.height && privacy.y + privacy.height <= height, `Privacy touches the box at ${width} x ${height}`);
         }
       });
 

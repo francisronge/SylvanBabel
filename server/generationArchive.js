@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 
 /**
@@ -27,8 +27,18 @@ export const ARCHIVE_BYTES_KEY = 'babel:archive:bytes';
 const ARCHIVE_BYTES_TTL_SECONDS = 10 * 365 * 24 * 60 * 60;
 
 const day = (time) => new Date(time).toISOString().slice(0, 10);
-// Provider response IDs are letters, digits, '_' and '-'; anything else gets a fresh ID.
-const safeId = (value) => (typeof value === 'string' && /^[A-Za-z0-9_-]{1,200}$/.test(value) ? value : null);
+
+// Only the research copy drops these identifiers. The browser still receives
+// its original generation receipt, including the run ID for diagnostics.
+const archiveResult = (result) => {
+  const record = result.generationRecord;
+  if (!record?.outcome) return result;
+  const { runId, attempts, ...outcome } = record.outcome;
+  if (Array.isArray(attempts)) {
+    outcome.attempts = attempts.map(({ responseId, ...receipt }) => receipt);
+  }
+  return { ...result, generationRecord: { ...record, outcome } };
+};
 
 /** The archive's record for one finished parse. `outcome` is { response } or { failure }. */
 export const buildArchiveRecord = ({ id, archivedAt, request, outcome, commit }) => ({
@@ -42,7 +52,7 @@ export const buildArchiveRecord = ({ id, archivedAt, request, outcome, commit })
     modelId: request.modelId,
     settings: request.settings ?? {}
   },
-  ...(outcome.response ? { response: outcome.response } : { failure: outcome.failure }),
+  ...(outcome.response ? { response: archiveResult(outcome.response) } : { failure: archiveResult(outcome.failure) }),
   babel: { commit: commit || null }
 });
 
@@ -52,15 +62,18 @@ export const buildArchiveRecord = ({ id, archivedAt, request, outcome, commit })
  * It answers what happened: 'archived', 'already' (this generation's record
  * exists), 'full', 'unavailable' (no counter store) or 'failed'.
  */
-export const createGenerationArchive = ({ store, counter, capBytes = ARCHIVE_CAP_BYTES, now = Date.now, newId = randomUUID, commit = null, log = console.error }) => ({
+export const createGenerationArchive = ({ store, counter, idKey, capBytes = ARCHIVE_CAP_BYTES, now = Date.now, newId = randomUUID, commit = null, log = console.error }) => ({
   async record({ request, outcome, responseId, startedAt }) {
     if (!counter) {
       log('[archive] not archiving: no shared counter store to keep the archive under its cap');
       return 'unavailable';
     }
     const archivedAt = now();
-    // One generation is one record: a finished parse checked twice keeps its first.
-    const id = safeId(responseId) ?? newId();
+    // Completion and later pickups must name the same object without storing
+    // the pickup ID. The ticket key stays stable for the ticket's lifetime.
+    const id = responseId && idKey
+      ? createHmac('sha256', idKey).update(`babel-archive-v1:${responseId}`).digest('hex')
+      : newId();
     const body = gzipSync(JSON.stringify(buildArchiveRecord({ id, archivedAt, request, outcome, commit })));
     const key = `parses/${day(startedAt ?? archivedAt)}/${id}.json.gz`;
     let reserved = false;
