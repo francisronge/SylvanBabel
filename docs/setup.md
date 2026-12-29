@@ -54,7 +54,7 @@ Analyzing a new sentence in the browser sends one request to Anthropic’s paid 
 
 ## Headless batch workbench
 
-Run a set of sentences from the command line with one model and reasoning effort per batch. To compare models, repeat the batch with another model and a fresh output directory. All batches use Minimalism.
+Run a set of sentences from the command line with one model and reasoning effort per batch. To compare models, repeat the batch with another model and a fresh output directory.
 
 This example prepares two requests without contacting a provider.
 
