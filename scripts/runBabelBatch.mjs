@@ -12,12 +12,27 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { startBrowserTestServer } from '../tests/helpers/browserTestServer.mjs';
 
 export const BATCH_FRAMEWORK = 'minimalism';
 const repoRoot = path.resolve(import.meta.dirname, '..');
+
+// A provider selects one billing path. Never choose an account by probing for credentials.
+const anthropic = { runner: 'runAnthropicQualification.mjs', model: 'anthropic:claude-opus-5-6', effort: 'medium' };
+const providers = {
+  anthropic: { ...anthropic, args: ['--env-key'] },
+  openai: { runner: 'runBackgroundQualification.mjs', args: ['--provider', 'openai'], model: 'openai:gpt-6.1-sol', effort: 'high' },
+  google: { runner: 'runBackgroundQualification.mjs', args: ['--provider', 'google'], model: 'google:gemini-4-neon', effort: 'high' },
+  'anthropic-keychain': anthropic,
+  codex: { runner: 'runCodexQualification.mjs', model: 'openai:gpt-6.1-sol', effort: 'high' }
+};
+
+const providerConfig = provider => {
+  if (!Object.hasOwn(providers, provider)) throw new Error(`Provider must be one of: ${Object.keys(providers).join(', ')}.`);
+  return providers[provider];
+};
 
 const slug = sentence => sentence.toLowerCase().normalize('NFKD')
   .replace(/[\u0300-\u036f]/gu, '')
@@ -50,7 +65,7 @@ export const readSentenceFile = file => {
 
 export const makeBatchPlan = ({ sentences, provider, model, effort, out }) => {
   if (!Array.isArray(sentences) || !sentences.length) throw new Error('Provide at least one sentence.');
-  if (!['codex', 'anthropic'].includes(provider)) throw new Error('Provider must be codex or anthropic.');
+  providerConfig(provider);
   if (!model) throw new Error('A model is required.');
   if (!effort) throw new Error('A reasoning effort is required.');
   return sentences.map((sentence, index) => {
@@ -86,11 +101,11 @@ const runChild = ({ command, args, cwd, logPath }) => new Promise((resolve, reje
   });
 });
 
-const runnerFor = provider => provider === 'codex' ? 'runCodexQualification.mjs' : 'runAnthropicQualification.mjs';
-
 const runOne = async (plan, { execute, render, appUrl, browser, batchOutput }) => {
+  const config = providerConfig(plan.provider);
   const args = [
-    path.join(repoRoot, 'scripts', runnerFor(plan.provider)),
+    path.join(repoRoot, 'scripts', config.runner),
+    ...(config.args || []),
     `--sentence=${plan.sentence}`,
     '--model', plan.model,
     '--effort', plan.effort,
@@ -112,6 +127,7 @@ const runOne = async (plan, { execute, render, appUrl, browser, batchOutput }) =
     fs.copyFileSync(fallbackLog, logPath);
     fs.rmSync(fallbackLog, { force: true });
   }
+  if (result.code !== 0) console.error('See', logPath);
   const receipt = readJsonIfPresent(path.join(plan.directory, 'run-receipt.json'));
   const record = {
     ...plan,
@@ -201,9 +217,18 @@ export const runBatch = async ({ sentences, provider, model, effort, out, execut
   return manifest;
 };
 
-const help = `Babel headless batch workbench\n\n  npm run babel:batch -- --sentences FILE --provider anthropic --model anthropic:claude-opus-5-6 --effort medium --out DIR --run --render\n\nFILE is newline-delimited text or a JSON array of strings. The workbench is Minimalism-only.\nWithout --run it prepares exact requests and provenance without contacting a provider. --render captures every Replay frame through public Babel.\nNo request is retried and no result is rewritten.`;
+const help = `Babel headless batch workbench
+
+  npm run babel:batch -- --sentences FILE --provider anthropic --model anthropic:claude-opus-5-6 --effort medium --out DIR
+
+--provider anthropic (default), openai or google uses ANTHROPIC_API_KEY, OPENAI_API_KEY or GEMINI_API_KEY.
+Use anthropic-keychain for the macOS Babel Anthropic API item or codex for ChatGPT login.
+FILE is newline-delimited text or a JSON array of strings.
+Without --run Babel only prepares requests. --run bills the selected account.
+--render captures every Replay frame through public Babel. No retries or credential fallback.`;
 
 const main = async () => {
+  process.umask(0o077);
   const { values } = parseArgs({ options: {
     sentences: { type: 'string' }, sentence: { type: 'string', multiple: true },
     provider: { type: 'string', default: 'anthropic' }, model: { type: 'string' },
@@ -215,8 +240,9 @@ const main = async () => {
   const fileSentences = values.sentences ? readSentenceFile(path.resolve(values.sentences)) : [];
   const sentences = [...fileSentences, ...(values.sentence || [])];
   const provider = values.provider;
-  const model = values.model || (provider === 'codex' ? 'openai:gpt-6.1-sol' : 'anthropic:claude-opus-5-6');
-  const effort = values.effort || (provider === 'codex' ? 'high' : 'medium');
+  const defaults = providerConfig(provider);
+  const model = values.model ?? defaults.model;
+  const effort = values.effort ?? defaults.effort;
   await runBatch({ sentences, provider, model, effort, out: values.out, execute: values.run, render: values.render, browser: values.browser || '' });
 };
 

@@ -46,6 +46,7 @@ const explicitSections = {
     'scripts/buildContractQualificationDryRun.mjs',
     'scripts/runCodexQualification.mjs',
     'scripts/runAnthropicQualification.mjs',
+    'scripts/runBackgroundQualification.mjs',
     'scripts/runBabelBatch.mjs',
     'scripts/buildContractQualificationReview.mjs',
     'scripts/captureReplayArtifact.mjs',

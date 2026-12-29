@@ -71,7 +71,19 @@ Open `.artifacts/example-batch/batch.json` for the status of each sentence. Each
 - To send the requests, choose a fresh `--out` directory and add `--run`. The workbench saves the raw responses and the analyses that pass validation.
 - To capture every Replay frame through the public app, install Chromium once with `npx --no-install playwright install chromium` and use `--run --render`.
 
-The `anthropic` runner uses the macOS Keychain item `Babel Anthropic API` and bills that key’s account. The `codex` runner uses your ChatGPT subscription login. See [Qualification runs](https://github.com/francisronge/SylvanBabel/blob/main/docs/qualification-runs.md) for credentials, supported models and output files.
+For a live batch, set the key for your provider in the shell or in `.env`. You only need one key. Omit `--model` and `--effort` to use the defaults below.
+
+| Provider | API key | Default model | Effort |
+|---|---|---|---|
+| `--provider anthropic` | `ANTHROPIC_API_KEY` | `anthropic:claude-opus-5-6` | medium |
+| `--provider openai` | `OPENAI_API_KEY` | `openai:gpt-6.1-sol` | high |
+| `--provider google` | `GEMINI_API_KEY` | `google:gemini-4-neon` | high |
+
+API runs bill the selected key’s account. OpenAI and Google store the background job on their servers while Babel waits for it.
+
+If you used the macOS Keychain item `Babel Anthropic API` for batches, use `--provider anthropic-keychain`. For a ChatGPT subscription, use `--provider codex`. Babel never switches credentials automatically.
+
+See [Qualification runs](https://github.com/francisronge/SylvanBabel/blob/main/docs/qualification-runs.md) for supported models and output files.
 
 ## Check a change
 
