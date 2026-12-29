@@ -18,17 +18,23 @@ execFileSync('npx', ['--no-install', 'vite', 'build', `--base=${base}`, '--outDi
 // The app fetches these from the site's root, which the project's site does not own.
 const ROOTED = /(["'`])\/(library\/|farmer-tree\.json|babellogo-320\.webp)/g;
 const WAITING = 'Type a sentence below to begin its derivation.';
+// doors.js answers locally, so the hosted app's retention notice would be inaccurate here.
+const HOSTED_NOTICE = 'Babel keeps sentences permanently for research and may publish them.';
+const DEMO_NOTICE = 'This demo uses saved examples. What you type stays in your browser.';
 let moved = 0;
 let reworded = 0;
+let notices = 0;
 for (const name of (await readdir(new URL('assets/', out))).filter(file => file.endsWith('.js'))) {
   const file = new URL(`assets/${name}`, out);
   const source = await readFile(file, 'utf8');
   const placed = source
     .replace(ROOTED, (_, quote, path) => { moved++; return quote + base + path; })
+    .replaceAll(HOSTED_NOTICE, () => { notices++; return DEMO_NOTICE; })
     .replaceAll(WAITING, () => { reworded++; return 'Type the sentence below to begin its derivation.'; });
   if (placed !== source) await writeFile(file, placed);
 }
 if (moved < 11 || reworded < 1) throw new Error(`The build no longer matches: ${moved} addresses and ${reworded} lines moved.`);
+if (!notices) throw new Error('The hosted privacy notice changed. Check the demo wording before publishing.');
 
 const page = new URL('index.html', out);
 const doors = await readFile(new URL('doors.js', import.meta.url), 'utf8');
