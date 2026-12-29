@@ -4,7 +4,7 @@ description: For developers and coding agents
 
 # Run it yourself
 
-You need Node 24 and Chrome or Edge 98, Firefox 125, Safari 15.4, or newer. You need an API key only to analyze new sentences.
+You need Node 24 and Chrome or Edge 98, Firefox 125, Safari 15.4, or newer. You can try the example sentence and explore the Library without an API key.
 
 ## Start locally
 
@@ -12,48 +12,66 @@ You need Node 24 and Chrome or Edge 98, Firefox 125, Safari 15.4, or newer. You 
 git clone https://github.com/francisronge/SylvanBabel.git
 cd SylvanBabel
 npm ci
-npm run dev:public
+npm run dev
 ```
 
-Open `http://127.0.0.1:5177/`. You can run the bundled example and browse the Library immediately, with no API key. The Vite server also handles `/api/parse`, so you do not need a second process.
+Open [http://127.0.0.1:5177/](http://127.0.0.1:5177/) and submit the empty box to see “The farmer ate the pig.” in Replay. The Vite server also handles `/api/parse`, so you do not need a second process.
 
-## Two apps
+## The public app
 
-| Command | App | What you get |
-|---|---|---|
-| `npm run dev:public` | Public app | Minimalism only, Replay only, fixed to Claude Opus 5.6 at medium effort. Auto-saves finished parses to the Library. |
-| `npm run dev` | Research app | Model, effort, and framework (Minimalism or X-bar) menus, Constituent Glyphing, and manual Save to Library. |
-| `npm run build:public && npm start` | Built public app | Express server on `http://127.0.0.1:3000/` serving `dist/`. Use `npm run build` for the research app. |
+Babel has one browser app. It uses Minimalism and shows each derivation in Replay. New analyses are saved automatically to the Library in your browser.
 
-The research app is outdated: its design and features are behind the public app. You can still run it locally to compare models, or have your coding agent change it however you like.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the public app with live reloading on port 5177. |
+| `npm run build && npm start` | Builds the same app in `dist/` and serves it with Express at `http://127.0.0.1:3000/`. |
+
+`npm run dev:public` and `npm run build:public` are aliases for `npm run dev` and `npm run build`.
 
 When `NODE_ENV=production`, `npm start` ignores `.env` files, reads host environment variables, and pins `/api/parse` to the public request unless `BABEL_PUBLIC_REQUEST_ONLY=0`.
 
 ## API keys and models
 
-To analyze new sentences, copy [.env.example](https://github.com/francisronge/SylvanBabel/blob/main/.env.example) to `.env`, add keys for the providers you want, clear unused placeholder lines, and restart the server. Outside production, Babel reads `.env.local`, then `.env`, at startup; shell variables override both.
+The browser uses Claude Opus 5.6 at medium reasoning effort. To analyze your own sentences, copy [.env.example](https://github.com/francisronge/SylvanBabel/blob/main/.env.example) to `.env` if you don’t already have one.
 
 ```sh
 cp .env.example .env
 ```
 
-| Variable | Models from |
-|---|---|
-| `ANTHROPIC_API_KEY` | Anthropic. The public app needs this one. |
-| `OPENAI_API_KEY` | OpenAI |
-| `GEMINI_API_KEY` | Google |
+Set `ANTHROPIC_API_KEY` in `.env`, remove unused placeholder keys, and restart the server. Outside production, Babel reads `.env.local` and then `.env` at startup. Shell variables override both.
 
-Without a key for the chosen provider, the app still runs. Submitting a sentence to that provider returns HTTP 500 with `API_KEY_MISSING`.
+Without the key, the app still runs. Requests for new analyses return HTTP 500 with `API_KEY_MISSING`.
 
 ## What costs money
 
-Analyzing a new sentence sends one request to the selected provider's paid API. Babel never retries failed requests automatically.
+Analyzing a new sentence in the browser sends one request to Anthropic’s paid API. Babel never retries failed requests automatically.
 
-Everything else is free and works without keys:
+### Free to use without a key
 
 - Submitting the empty box (or `"The farmer ate the pig."`) in the public app loads [farmer-tree.json](https://github.com/francisronge/SylvanBabel/blob/main/public/farmer-tree.json).
 - Opening the Library on a fresh browser loads 12 finished trees from [crimson-hexagon.json](https://github.com/francisronge/SylvanBabel/blob/main/public/library/crimson-hexagon.json). You can replay them, copy and edit them, and export them offline.
 - Every automated test and `npm run verify:*` script is provider-free.
+
+## Headless batch workbench
+
+Run a set of sentences from the command line with one model and reasoning effort per batch. To compare models, repeat the batch with another model and a fresh output directory. All batches use Minimalism.
+
+This example prepares two requests without contacting a provider.
+
+```sh
+npm run babel:batch -- \
+  --sentence 'Mia laughed.' --sentence 'What did Mia see?' \
+  --provider anthropic --model anthropic:claude-opus-5-6 --effort medium \
+  --out .artifacts/example-batch
+```
+
+Open `.artifacts/example-batch/batch.json` for the status of each sentence. Each sentence has its own directory with the exact request and a record of the code that prepared it.
+
+- For a longer list, replace the `--sentence` arguments with `--sentences sentences.txt`, one sentence per line.
+- To send the requests, choose a fresh `--out` directory and add `--run`. The workbench saves the raw responses and the analyses that pass validation.
+- To capture every Replay frame through the public app, install Chromium once with `npx --no-install playwright install chromium` and use `--run --render`.
+
+The `anthropic` runner uses the macOS Keychain item `Babel Anthropic API` and bills that key’s account. The `codex` runner uses your ChatGPT subscription login. See [Qualification runs](https://github.com/francisronge/SylvanBabel/blob/main/docs/qualification-runs.md) for credentials, supported models and output files.
 
 ## Check a change
 
