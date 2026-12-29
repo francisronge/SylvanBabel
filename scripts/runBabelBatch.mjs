@@ -88,7 +88,7 @@ const runChild = ({ command, args, cwd, logPath }) => new Promise((resolve, reje
 
 const runnerFor = provider => provider === 'codex' ? 'runCodexQualification.mjs' : 'runAnthropicQualification.mjs';
 
-const runOne = async (plan, { execute, render, appUrl, browser }) => {
+const runOne = async (plan, { execute, render, appUrl, browser, batchOutput }) => {
   const args = [
     path.join(repoRoot, 'scripts', runnerFor(plan.provider)),
     `--sentence=${plan.sentence}`,
@@ -98,8 +98,20 @@ const runOne = async (plan, { execute, render, appUrl, browser }) => {
     '--working-tree',
     ...(execute ? ['--run'] : [])
   ];
-  const result = await runChild({ command: process.execPath, args, cwd: repoRoot,
-    logPath: path.join(plan.directory, 'runner.log') });
+  // Qualification runners validate their request before creating their output
+  // directory. Keep a log path in the batch directory so an early rejection
+  // cannot mask the runner's error with ENOENT.
+  const fallbackLog = path.join(batchOutput, 'runner-logs',
+    `${String(plan.index).padStart(3, '0')}-${plan.provider}.log`);
+  fs.mkdirSync(path.dirname(fallbackLog), { recursive: true, mode: 0o700 });
+  const result = await runChild({ command: process.execPath, args, cwd: repoRoot, logPath: fallbackLog });
+  let logPath = fallbackLog;
+  const runnerDirectoryExists = fs.existsSync(plan.directory);
+  if (runnerDirectoryExists) {
+    logPath = path.join(plan.directory, 'runner.log');
+    fs.copyFileSync(fallbackLog, logPath);
+    fs.rmSync(fallbackLog, { force: true });
+  }
   const receipt = readJsonIfPresent(path.join(plan.directory, 'run-receipt.json'));
   const record = {
     ...plan,
@@ -108,7 +120,7 @@ const runOne = async (plan, { execute, render, appUrl, browser }) => {
     signal: result.signal,
     receiptStatus: receipt?.status || null,
     status: result.code === 0 ? (execute ? 'completed' : 'prepared') : 'failed',
-    log: 'runner.log',
+    log: runnerDirectoryExists ? 'runner.log' : path.relative(batchOutput, logPath),
     captures: []
   };
   if (!render || !execute) return record;
@@ -173,7 +185,7 @@ export const runBatch = async ({ sentences, provider, model, effort, out, execut
       server = await startBrowserTestServer({ root: repoRoot });
     }
     for (const plan of plans) {
-      const record = await runOne(plan, { execute, render, appUrl: server?.url || '', browser });
+      const record = await runOne(plan, { execute, render, appUrl: server?.url || '', browser, batchOutput: output });
       manifest.runs.push(record);
       fs.writeFileSync(path.join(output, 'batch.json'), `${JSON.stringify(manifest, null, 2)}\n`);
       console.log(`${record.status}: ${plan.sentence}`);

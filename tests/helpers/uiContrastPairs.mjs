@@ -40,20 +40,19 @@ export const UI_CONTRAST_PAIRS = [
   { where: 'Failure screen: first action ("Try again", "Open the Library")', file: 'components/workspace/FailureScreen.tsx', snippet: 'bg-[#a7f3d0] text-[#04261b]', fg: '[#04261b]', bg: ['#a7f3d0'], min: TEXT },
   { where: 'Failure screen: second action ("Edit sentence")', file: 'components/workspace/FailureScreen.tsx', snippet: 'text-[#a7f3d0] border border-[#a7f3d0]/45', fg: '[#a7f3d0]', bg: [...SHELL, 'rgba(2,8,6,0.95)'], min: TEXT },
   { where: 'Failure screen: second action border', file: 'components/workspace/FailureScreen.tsx', snippet: 'border-[#a7f3d0]/45', fg: '[#a7f3d0]/45', bg: [...SHELL, 'rgba(2,8,6,0.95)'], min: ICON },
-  { where: 'Public: Privacy link', file: 'styles.css', snippet: 'color: rgba(167, 243, 208, .66)', fg: 'rgba(167,243,208,0.66)', bg: ['#062018'], min: TEXT },
+  { where: 'Public: Privacy notice', file: 'styles.css', snippet: 'color: #6e897c', fg: '#6e897c', bg: ['#062018'], min: TEXT },
+  { where: 'Public: Privacy link', file: 'styles.css', snippet: 'color: #7d9d90', fg: '#7d9d90', bg: ['#062018'], min: TEXT },
   { where: 'Public: slash in the parse counter', file: 'publicApp/parseBough.css', snippet: 'font-style: normal; color: #78a693;', fg: '#78a693', bg: ['#062018'], min: TEXT },
-  { where: 'Empty workspace: "Cast a thought…"', file: 'components/workspace/WorkspaceStates.tsx', snippet: 'text-emerald-500/85 font-black uppercase text-[9px] md:text-[10px] tracking-[0.5em] md:tracking-[0.8em]', fg: 'emerald-500/85', bg: SHELL, min: TEXT },
+  { where: 'Empty workspace: "Type a sentence…"', file: 'components/workspace/WorkspaceStates.tsx', snippet: 'text-emerald-500/85 font-black uppercase text-[9px] md:text-[10px] tracking-[0.5em] md:tracking-[0.8em]', fg: 'emerald-500/85', bg: SHELL, min: TEXT },
 
   // Sentence console
   { where: 'Sentence text', file: 'components/workspace/SentenceForm.tsx', snippet: 'text-emerald-50 serif italic', fg: 'emerald-50', bg: [...GLASS, 'black/40'], min: TEXT },
   { where: 'Sentence placeholder', file: 'components/workspace/SentenceForm.tsx', snippet: 'placeholder:text-emerald-500/75', fg: 'emerald-500/75', bg: [...GLASS, 'black/40'], min: TEXT },
-
   // Footer
-
   // View failure notice
-  { where: 'View failure title and Retry', file: 'components/ViewErrorBoundary.tsx', snippet: 'p-6 text-emerald-200', fg: 'emerald-200', bg: SHELL, min: TEXT },
-  { where: 'View failure message', file: 'components/ViewErrorBoundary.tsx', snippet: 'text-sm text-emerald-100/70', fg: 'emerald-100/70', bg: SHELL, min: TEXT },
-  { where: 'View failure details', file: 'components/ViewErrorBoundary.tsx', snippet: 'text-sm text-emerald-100/60', fg: 'emerald-100/60', bg: SHELL, min: TEXT },
+  { where: 'View failure title', file: 'components/workspace/FailureScreen.tsx', snippet: '<p role="alert" className="serif text-[22px] md:text-[24px] md:roomy:text-[34px] leading-tight text-emerald-50">', fg: 'emerald-50', bg: SHELL, min: TEXT },
+  { where: 'View failure message', file: 'components/workspace/FailureScreen.tsx', snippet: 'leading-relaxed text-emerald-300/90 max-w-[24rem] md:roomy:max-w-[32rem]', fg: 'emerald-300/90', bg: SHELL, min: TEXT },
+  { where: 'View failure details', file: 'components/ViewErrorBoundary.tsx', snippet: 'text-[13px] text-emerald-100/60', fg: 'emerald-100/60', bg: SHELL, min: TEXT },
 
   // Generation failure panel
   { where: 'Failure panel text', file: 'components/FailurePanel.tsx', snippet: 'px-4 py-3 text-xs text-rose-300', fg: 'rose-300', bg: FAILURE, min: TEXT },
@@ -85,7 +84,8 @@ export const UI_CONTRAST_PAIRS = [
   { where: 'Sentence check line labels', file: 'components/TreeVisualizer.tsx', snippet: 'tracking-[0.3em] text-emerald-100/80', fg: 'emerald-100/80', opacity: 0.75, bg: TREE, min: TEXT },
   { where: 'Sentence check words', file: 'components/TreeVisualizer.tsx', snippet: 'serif italic text-[15px] text-emerald-50/80', fg: 'emerald-50/80', opacity: 0.75, bg: TREE, min: TEXT },
   { where: 'Sentence check words out of order', file: 'components/TreeVisualizer.tsx', snippet: "outOfOrderSpan ? 'text-amber-400'", fg: 'amber-400', opacity: 0.75, bg: TREE, min: TEXT },
-  { where: 'Replay layout message', file: 'components/TreeVisualizer.tsx', snippet: 'text-center text-emerald-100', fg: 'emerald-100', bg: [...TREE, 'rgba(3,19,14,0.9)'], min: TEXT },
+  { where: 'Undrawable tree: title', file: 'components/workspace/FailureScreen.tsx', snippet: 'leading-tight text-emerald-50', fg: 'emerald-50', bg: [...TREE, 'rgba(3,19,14,0.9)'], min: TEXT },
+  { where: 'Undrawable tree: message', file: 'components/workspace/FailureScreen.tsx', snippet: 'leading-relaxed text-emerald-300/90', fg: 'emerald-300/90', bg: [...TREE, 'rgba(3,19,14,0.9)'], min: TEXT },
 
   // Library
   ...LIBRARY_CONTRAST_PAIRS,
