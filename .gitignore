@@ -34,9 +34,6 @@ dist-ssr
 !.artifacts/quarantine/legacy-harnesses/README.md
 test-results/
 skills/
-!.agents/skills/
-.agents/skills/*
-!.agents/skills/verify-babel/
 .vercel/
 *.local
 .env

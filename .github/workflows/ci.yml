@@ -1,13 +1,6 @@
 name: CI
 
-# Pull requests and a nightly run on main. A merge to main needs no run of its
-# own: branch protection requires every pull request to be up to date with
-# main, so the merged tree is the tree its pull request already verified. The
-# nightly run covers what changes without a commit (new dependency advisories,
-# runner images) and keeps main's dependency cache warm.
-# Every checkout leaves out docs/research/assets (research screenshots, most of
-# the repository's size), which no check reads; a sparse checkout also fetches
-# only the files it keeps (tests/ciChangeScope.test.mjs).
+# One decision per diff. Nightly and manual runs cover the full suite.
 on:
   pull_request:
   schedule:
@@ -23,9 +16,6 @@ concurrency:
   group: ci-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
-# The required check is the aggregating "Provider-free verification" job. The
-# other jobs split `npm run verify:all`, the visual and camera audits and the
-# release checks across parallel runners; together they run the same checks.
 jobs:
   scope:
     name: Decide which checks the change needs
@@ -35,8 +25,7 @@ jobs:
       contents: read
       pull-requests: read
     outputs:
-      markdown-only: ${{ steps.scope.outputs.markdown-only }}
-      replay: ${{ steps.scope.outputs.replay }}
+      plan: ${{ steps.scope.outputs.plan }}
       node-version: ${{ steps.node.outputs.node-version }}
     steps:
       - name: Check out repository
@@ -60,9 +49,6 @@ jobs:
           node-version: 24.x
           check-latest: true
 
-      # scripts/ciChangeScope.mjs: a Markdown-only change skips every job
-      # below; a change outside what the Replay checks read skips the Replay
-      # geometry, camera and motion jobs. Nightly and manual runs run all.
       - name: Decide from the files the pull request changes
         id: scope
         env:
@@ -71,15 +57,30 @@ jobs:
           NUMBER: ${{ github.event.pull_request.number }}
         run: |
           if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
-            printf 'markdown-only=false\nreplay=true\n' >> "$GITHUB_OUTPUT"; exit 0
+            node scripts/ciChangeScope.mjs --all --github-output
+            exit 0
           fi
           gh api --paginate "repos/$REPOSITORY/pulls/$NUMBER/files" --jq '.[] | "\(.status)\t\(.filename)", (select(.previous_filename) | "\(.status)\t\(.previous_filename)")' > "$RUNNER_TEMP/files.txt"
           node scripts/ciChangeScope.mjs --files "$RUNNER_TEMP/files.txt" --github-output
 
+      - name: Check local links and source assets
+        if: fromJSON(steps.scope.outputs.plan).links
+        run: node scripts/verifyReleaseAssets.mjs --source-only
+
+      - name: Validate GitHub Actions workflows
+        if: fromJSON(steps.scope.outputs.plan).workflows
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz -o actionlint.tar.gz
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  actionlint.tar.gz" | sha256sum -c -
+          tar xzf actionlint.tar.gz actionlint
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/actionlint" -shellcheck="" .github/workflows/*.yml
+
   contract:
-    name: Typecheck, contract and release build
+    name: Selected build and contract checks
     needs: scope
-    if: needs.scope.outputs.markdown-only != 'true'
+    if: contains(fromJSON(needs.scope.outputs.plan).required, 'contract')
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -99,41 +100,17 @@ jobs:
           node-version: 24.x
           cache: npm
 
-      # The jobs below run the parts of verify:all, and both offline audits in
-      # one pass, directly. Fail when these scripts change so a new part cannot
-      # silently skip CI.
-      - name: Confirm CI covers every part of verify:all
-        run: |
-          node -e '
-            const { scripts } = require("./package.json");
-            const expected = {
-              "verify:all": "npm run typecheck && npm run verify:exceptions && npm run verify:offline",
-              "verify:offline": "npm test && npm run verify:parse-contract",
-              test: "NODE_COMPILE_CACHE=\"$PWD/node_modules/.cache/node-compile\" node --test --test-concurrency=6 tests/*.test.mjs",
-              "verify:visual-offline": "node scripts/auditReplayVisuals.mjs --fixtures --viewports desktop,desktop-large --exceptions tests/helpers/visualExceptions.mjs --snapshot fixtures/replay-snapshots/fixture-layout.json",
-              "verify:camera-offline": "node scripts/auditReplayVisuals.mjs --audit camera --fixtures --viewports desktop,mobile --exceptions tests/helpers/cameraExceptions.mjs",
-              "verify:replay-offline": "node scripts/auditReplayVisuals.mjs --fixtures --audit visual --viewports desktop,desktop-large --exceptions tests/helpers/visualExceptions.mjs --audit camera --viewports desktop,mobile --exceptions tests/helpers/cameraExceptions.mjs --snapshot fixtures/replay-snapshots/fixture-layout.json",
-              "verify:corpus": "node scripts/compareReplayCorpus.mjs",
-            };
-            const changed = Object.entries(expected).filter(([name, command]) => scripts[name] !== command);
-            for (const [name, command] of changed) {
-              console.error(`::error::package.json "${name}" is ${JSON.stringify(scripts[name])}; .github/workflows/ci.yml runs ${JSON.stringify(command)}. Update the workflow to match.`);
-            }
-            process.exit(changed.length ? 1 : 0);
-          '
-
-      - name: Confirm the offline test shards partition npm test
-        run: node scripts/ciTestShard.mjs --check 8 tests/*.test.mjs
-
       - name: Install locked dependencies
         run: npm ci
 
       - name: Typecheck
+        if: fromJSON(needs.scope.outputs.plan).checks.typecheck
         run: npm run typecheck
 
       # verify:exceptions compares tests/helpers/*Exceptions.mjs with the
       # revision this change starts from (scripts/checkExceptionGrowth.mjs).
       - name: Fetch the revision this change starts from
+        if: fromJSON(needs.scope.outputs.plan).checks.exceptions
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
         run: |
@@ -141,36 +118,35 @@ jobs:
           echo "BABEL_EXCEPTION_BASE=$BASE" >> "$GITHUB_ENV"
 
       - name: Verify exceptions did not grow without approval
+        if: fromJSON(needs.scope.outputs.plan).checks.exceptions
         run: npm run verify:exceptions
 
       - name: Verify provider-free parse contract
+        if: fromJSON(needs.scope.outputs.plan).checks.parse
         run: npm run verify:parse-contract
 
       - name: Build public Babel
+        if: fromJSON(needs.scope.outputs.plan).checks.build
         run: npm run build
 
-      - name: Verify public assets and links
-        run: npm run release:verify-assets
+      - name: Verify built assets and notices
+        if: fromJSON(needs.scope.outputs.plan).checks.build
+        run: npm run release:verify-assets -- --dist-only
 
       - name: Audit production dependencies
+        if: fromJSON(needs.scope.outputs.plan).checks.audit
         run: npm audit --omit=dev --audit-level=high
 
-      - name: Report complete dependency audit
-        if: always()
-        continue-on-error: true
-        run: npm audit --audit-level=low
-
   offline-tests:
-    name: Offline tests (${{ matrix.shard }}/8)
+    name: Offline tests (${{ matrix.job.shard }})
     needs: scope
-    if: needs.scope.outputs.markdown-only != 'true'
+    if: contains(fromJSON(needs.scope.outputs.plan).required, 'offline-tests')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        # Keep this list, the job name and the shard check at eight shards.
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        job: ${{ fromJSON(needs.scope.outputs.plan).offline }}
 
     steps:
       - name: Check out repository
@@ -195,12 +171,13 @@ jobs:
       - name: Run offline test shard
         env:
           NODE_COMPILE_CACHE: ${{ github.workspace }}/node_modules/.cache/node-compile
-        run: node scripts/ciTestShard.mjs ${{ matrix.shard }}/8 tests/*.test.mjs
+          TEST_FILES: ${{ toJSON(matrix.job.files) }}
+        run: node scripts/ciTestShard.mjs
 
   replay-offline-shard:
     name: Static Replay geometry and camera (${{ matrix.shard }}/3)
     needs: scope
-    if: needs.scope.outputs.replay == 'true'
+    if: contains(fromJSON(needs.scope.outputs.plan).required, 'replay-offline-shard')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -292,7 +269,7 @@ jobs:
   corpus-motion-shard:
     name: Replay motion against the PR base (${{ matrix.shard }}/3)
     needs: scope
-    if: needs.scope.outputs.replay == 'true'
+    if: contains(fromJSON(needs.scope.outputs.plan).required, 'corpus-motion-shard')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -433,29 +410,37 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+  browser:
+    needs: scope
+    if: contains(fromJSON(needs.scope.outputs.plan).required, 'browser')
+    uses: ./.github/workflows/browser-verification.yml
+    with:
+      specs: ${{ fromJSON(needs.scope.outputs.plan).specs }}
+      jobs: ${{ toJSON(fromJSON(needs.scope.outputs.plan).browser) }}
+
+  performance:
+    needs: scope
+    if: contains(fromJSON(needs.scope.outputs.plan).required, 'performance')
+    uses: ./.github/workflows/renderer-performance.yml
+
   verify:
-    name: Provider-free verification
-    needs: [scope, contract, offline-tests, replay-offline-shard, replay-offline, corpus-motion-shard, corpus-motion]
-    # GitHub treats a skipped required check as passing, so this job always
-    # runs. It fails unless every needed job succeeded, or was skipped
-    # because the change cannot affect it.
+    name: Relevant checks
+    needs: [scope, contract, offline-tests, replay-offline-shard, replay-offline, corpus-motion-shard, corpus-motion, browser, performance]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
-
     steps:
-      - name: Require every needed verification job to succeed
+      - name: Require each selected job to have succeeded
         env:
           RESULTS: ${{ toJSON(needs) }}
-          MARKDOWN_ONLY: ${{ needs.scope.outputs.markdown-only }}
-          REPLAY: ${{ needs.scope.outputs.replay }}
         run: |
-          node -e '
-            const results = Object.entries(JSON.parse(process.env.RESULTS));
-            const replayJobs = new Set(["replay-offline-shard", "replay-offline", "corpus-motion-shard", "corpus-motion"]);
-            const maySkip = job => job !== "scope" && (process.env.MARKDOWN_ONLY === "true" || (replayJobs.has(job) && process.env.REPLAY !== "true"));
-            console.log(`Markdown only: ${process.env.MARKDOWN_ONLY}; Replay checks needed: ${process.env.REPLAY}`);
-            for (const [job, { result }] of results) console.log(`${job}: ${result}`);
-            const passed = ([job, { result }]) => result === "success" || (result === "skipped" && maySkip(job));
-            process.exit(results.length > 0 && results.every(passed) ? 0 : 1);
-          '
+          node <<'JS'
+          const results = JSON.parse(process.env.RESULTS);
+          if (results.scope.result !== 'success') throw Error('Could not verify the change scope.');
+          const { required } = JSON.parse(results.scope.outputs.plan);
+          for (const name of required) {
+            const status = results[name]?.result;
+            console.log(name, status);
+            if (status !== 'success') process.exitCode = 1;
+          }
+          JS

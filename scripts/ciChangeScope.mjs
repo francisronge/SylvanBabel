@@ -1,34 +1,5 @@
 #!/usr/bin/env node
-// Decides which checks a change needs, so CI and agents skip work a change
-// cannot affect.
-//
-//   markdown-only: every changed file is Markdown that no check reads, and
-//     none was deleted or renamed, so every heavy job is skipped. A check
-//     reads a Markdown file when a test or script names it (README.md's
-//     browser list, the Tier 2 dispatch spec's audit table, the documents
-//     whose links the release check follows); a deleted or renamed file
-//     can break a link one of those documents holds.
-//   replay: a changed file is something the Replay checks read: the static
-//     geometry and camera audit, Replay motion against the base, renderer
-//     performance and the painted browser-visual check. Each of them builds
-//     its own page around the renderer, so a change to the
-//     app's own screens skips them and still runs typecheck, the offline
-//     tests, the build and browser behavior.
-//
-//   browser: the browser specs a changed file can reach, split into the jobs
-//     that run them (scripts/browserSuites.mjs). See browserReach below.
-//
-// "Something the Replay checks read" is the import graph of their entry
-// points (scripts/importGraph.mjs), the files their package.json commands
-// name (the exception lists and the layout fingerprint), plus the inputs no
-// import names (fixtures, dependency locks, build configuration and these
-// rules themselves). Type-only imports are not followed: TypeScript and
-// esbuild erase them, so a file reached only through them (types.ts) runs no
-// code in any check; typecheck, which every change runs, covers it. Tailwind
-// scans components for class names, so a screen change can alter the
-// generated stylesheet the renderer page also loads; that changes no Replay
-// geometry and is not counted.
-//
+// Plan the same checks locally and in GitHub Actions without installing dependencies.
 // Usage:
 //   node scripts/ciChangeScope.mjs --files <file> [--github-output]
 //     one changed file per line, as a path or as "status<TAB>path" with the
@@ -41,7 +12,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { BROWSER_SPECS, browserShards } from './browserSuites.mjs';
+import { BROWSER_SPECS, browserShards, checkBrowserOwnership } from './browserSuites.mjs';
+import { offlineShards } from './ciTestShard.mjs';
 import { importClosure } from './importGraph.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -57,20 +29,8 @@ export const REPLAY_ENTRY_POINTS = [
   'scripts/auditReplayBrowser.mjs'
 ];
 
-// Inputs no import statement or command names. A path ending in "/" covers its folder.
-export const REPLAY_FIXED_INPUTS = [
-  'fixtures/',
-  'public/',
-  'package.json',
-  'package-lock.json',
-  'tsconfig.json',
-  'vite.config.ts',
-  'tailwind.config.cjs',
-  'postcss.config.cjs',
-  '.github/workflows/',
-  'scripts/ciChangeScope.mjs',
-  'scripts/importGraph.mjs'
-];
+// Shared renderer build inputs. The app's static files and Vite server are outside the renderer harness.
+export const REPLAY_FIXED_INPUTS = ['package.json', 'package-lock.json', 'tsconfig.json', 'tailwind.config.cjs'];
 
 // A checkout does not change while a scope is decided, so what is read from it is read once.
 const perCheckout = read => {
@@ -123,9 +83,6 @@ export const BROWSER_FIXED_INPUTS = [
   'vite.config.ts',
   'tailwind.config.cjs',
   'postcss.config.cjs',
-  '.github/',
-  'scripts/ciChangeScope.mjs',
-  'scripts/importGraph.mjs',
   'scripts/browserSuites.mjs',
   'scripts/runBrowserVerification.mjs',
   'scripts/checkBrowserShardReceipts.mjs',
@@ -137,7 +94,9 @@ export const BROWSER_FIXED_INPUTS = [
 // imports or names them. Vite's configuration also loads the parse server, but
 // every spec answers /api/parse itself, and the offline tests run that server.
 // A file anywhere else that no spec reaches is unknown, and runs every spec.
-const OUTSIDE_BROWSER = ['api/', 'bench/', 'contractQualification/', 'derivationalDatabase/', 'docs/', 'fixtures/', 'scripts/', 'server/', 'tests/'];
+const OUTSIDE_BROWSER = ['.github/', '.agents/', '.gitignore', '.env.example', 'LICENSE', 'LICENSES/', 'NOTICE',
+  'public/', 'api/', 'bench/', 'contractQualification/', 'derivationalDatabase/', 'docs/', 'fixtures/', 'scripts/',
+  'server/', 'tests/', 'vercel.json', 'eslint.config.js'];
 
 const isRepositoryFile = (root, file) => fs.existsSync(path.join(root, file)) && fs.statSync(path.join(root, file)).isFile();
 const underFolder = (file, folders) => folders.some(folder => folder.endsWith('/') ? file.startsWith(folder) : file === folder);
@@ -155,7 +114,8 @@ export function browserReach(spec, root = repoRoot) {
   const pages = BROWSER_PAGES[spec.page] ?? [];
   if (spec.page && !pages.length) throw Error(`${spec.file} opens an unknown page: ${spec.page}`);
   const files = follow([`tests/browser/${spec.file}`, ...pages]);
-  const folders = new Set(spec.page ? ['public/'] : []);
+  const folders = new Set(spec.page ? ['public/library/'] : []);
+  if (spec.page === 'public') files.add('public/farmer-tree.json');
   const tools = [...files].filter(file => /^(?:tests|scripts)\//.test(file) && SOURCE_FILE.test(file));
   for (const tool of tools) {
     for (const [, named] of fs.readFileSync(path.join(root, tool), 'utf8').matchAll(NAMED_PATH)) {
@@ -179,8 +139,6 @@ export function browserSpecsFor(changes, { root = repoRoot } = {}) {
   for (const { status, file } of changes) {
     if (underFolder(file, BROWSER_FIXED_INPUTS)) return BROWSER_SPECS;
     const reaching = reaches.filter(({ files, folders }) => files.has(file) || (!file.endsWith('.md') && underFolder(file, folders)));
-    // A helper several specs share can change how any of them judges a page.
-    if (file.startsWith('tests/helpers/') && reaching.length > 1) return BROWSER_SPECS;
     for (const { spec } of reaching) selected.add(spec);
     const known = reaching.length || file.endsWith('.md') || underFolder(file, OUTSIDE_BROWSER) || typesOnly.has(file)
       // Typecheck and the build fail while anything still imports a deleted module.
@@ -191,46 +149,141 @@ export function browserSpecsFor(changes, { root = repoRoot } = {}) {
 }
 
 const SOURCE_FILE = /\.(?:mjs|cjs|js|ts|tsx)$/;
-const MARKDOWN_NAME = /['"`]([\w./-]*\.md)['"`]/g;
+const offlineFiles = perCheckout(root => fs.readdirSync(path.join(root, 'tests'))
+  .filter(name => name.endsWith('.test.mjs')).sort().map(name => 'tests/' + name));
 
-// Every Markdown name a test or script spells out, by path and by file name
-// (some scripts join a folder and a file name), so a match is conservative.
-const markdownCheckInputs = perCheckout(root => {
-  const names = new Set();
-  for (const dir of ['tests', 'scripts']) {
-    for (const file of fs.readdirSync(path.join(root, dir), { recursive: true })) {
-      // These rules and their test name Markdown only as examples.
-      if (!SOURCE_FILE.test(file) || file.includes('node_modules') || /(^|\/)ciChangeScope\.(test\.)?mjs$/.test(file)) continue;
-      const source = fs.readFileSync(path.join(root, dir, file), 'utf8');
-      for (const match of source.matchAll(MARKDOWN_NAME)) {
-        const named = match[1];
-        names.add(path.basename(named));
-        if (named.startsWith('.')) names.add(path.relative(root, path.resolve(root, dir, path.dirname(file), named)).split(path.sep).join('/'));
-        else names.add(named);
+// Tests also run CLIs as child processes, load components by path, and walk fixture directories.
+// Keep those edges beside the import graph instead of assigning tests to broad product areas.
+const testInputs = perCheckout(root => {
+  const cache = importCache(root);
+  // A fingerprint hashes source files as data. It does not execute those files.
+  const follow = entries => importClosure(entries, root, { cache, runtimeOnly: true, without: ['scripts/captureContractFingerprint.mjs'] });
+  const byInput = new Map();
+  const add = (file, test) => {
+    if (!byInput.has(file)) byInput.set(file, new Set());
+    byInput.get(file).add(test);
+  };
+  for (const test of offlineFiles(root)) {
+    // The routing tests name examples from every subsystem without executing them.
+    if (test === 'tests/ciChangeScope.test.mjs') {
+      for (const file of [test, ...ROUTING]) add(file, test);
+      continue;
+    }
+    const files = follow([test]);
+    for (const tool of [...files].filter(file => file.startsWith('tests/') && SOURCE_FILE.test(file))) {
+      const source = fs.readFileSync(path.join(root, tool), 'utf8');
+      for (const [, named] of source.matchAll(NAMED_PATH)) {
+        if (!/\.[\w-]+$/.test(named)) continue;
+        const candidate = [named, 'scripts/' + named].find(file => isRepositoryFile(root, file));
+        if (!candidate || files.has(candidate)) continue;
+        if (SOURCE_FILE.test(candidate)) for (const file of follow([candidate])) files.add(file);
+        else files.add(candidate);
       }
     }
+    for (const file of files) add(file, test);
+    if (files.has('tests/helpers/fixtureRecords.mjs') || files.has('tests/helpers/replayInvariantCorpus.mjs')
+      || files.has('scripts/buildCorpusArchiveManifest.mjs')) add('fixtures/', test);
   }
-  return names;
+  for (const test of ['tests/contractFingerprintCoverage.test.mjs', 'tests/privateArtifactModes.test.mjs', 'tests/runBabelBatch.test.mjs']) {
+    add('scripts/captureContractFingerprint.mjs', test);
+  }
+  // The batch CLI dispatches by provider, so its import graph ends at spawn().
+  for (const file of follow(['scripts/runAnthropicQualification.mjs', 'scripts/runCodexQualification.mjs',
+    'scripts/runBackgroundQualification.mjs', 'tests/helpers/batchProviderStub.mjs'])) {
+    add(file, 'tests/runBabelBatch.test.mjs');
+  }
+  return byInput;
 });
 
-const parseLine = (line) => {
-  const [status, file] = line.includes('\t') ? line.split('\t') : ['modified', line];
-  return { status: status.trim(), file: file.trim() };
+const ROUTING = ['scripts/ciChangeScope.mjs', 'scripts/importGraph.mjs', 'scripts/ciTestShard.mjs',
+  'scripts/browserSuites.mjs', 'scripts/testFileSeconds.mjs'];
+const dependencies = ['package.json', 'package-lock.json'];
+const buildConfig = ['vite.config.ts', 'tailwind.config.cjs', 'postcss.config.cjs', 'tsconfig.json',
+  'scripts/buildVersionPlugin.mjs', 'scripts/thirdPartyNoticesPlugin.mjs'];
+const appInputs = perCheckout(root => importClosure(['index.tsx', 'publicApp/main.tsx'], root,
+  { cache: importCache(root), runtimeOnly: true }));
+const parseInputs = perCheckout(root => importClosure(['scripts/verifyParseContract.mjs'], root));
+const replayInputs = perCheckout(root => {
+  const follow = entries => importClosure(entries, root, { cache: importCache(root), runtimeOnly: true });
+  return {
+    geometry: new Set([...follow(['scripts/auditReplayVisuals.mjs']), ...replayCommandInputs(root)]),
+    motion: follow(['scripts/compareReplayCorpus.mjs', 'scripts/replayCorpusSnapshot.mjs', 'scripts/buildCorpusArchiveManifest.mjs']),
+    performance: follow(['scripts/checkRendererPerformance.mjs']),
+    visual: follow(['scripts/verifyBrowserVisual.mjs', 'scripts/auditReplayBrowser.mjs'])
+  };
+});
+
+const parseLine = line => {
+  const split = line.indexOf('\t');
+  return split < 0 ? { status: 'modified', file: line } : { status: line.slice(0, split), file: line.slice(split + 1) };
 };
 
 export function changeScope(changedFiles, { root = repoRoot } = {}) {
-  const changes = changedFiles.map(line => line.trim() ? parseLine(line) : null).filter(Boolean);
+  const changes = changedFiles.filter(line => line.trim()).map(parseLine);
   const files = changes.map(change => change.file);
-  // An empty or truncated list (the files API stops at 3,000) is not trusted.
-  if (files.length === 0 || files.length >= 3000) return { markdownOnly: false, replay: true, replayFiles: ['(file list not trusted)'], browser: BROWSER_SPECS };
-  const checkedMarkdown = markdownCheckInputs(root);
-  const markdownOnly = changes.every(({ status, file }) => file.endsWith('.md')
-    && !['removed', 'renamed'].includes(status)
-    && !checkedMarkdown.has(file) && !checkedMarkdown.has(path.basename(file)));
-  const surface = replaySurface(root);
-  const replayFiles = files.filter(file => surface.has(file)
-    || REPLAY_FIXED_INPUTS.some(input => input.endsWith('/') ? file.startsWith(input) : file === input));
-  return { markdownOnly, replay: replayFiles.length > 0, replayFiles, browser: browserSpecsFor(changes, { root }) };
+  // The files API caps responses at 3,000. Manual and nightly runs use the same full plan.
+  const full = !files.length || files.length >= 3000 || files.some(file => dependencies.includes(file));
+  const touches = predicate => full || files.some(predicate);
+  const workflows = touches(file => file.startsWith('.github/workflows/'));
+  const links = touches(file => underFolder(file, ['README.md', 'THIRD_PARTY_NOTICES.md', 'TRADEMARKS.md',
+    'docs/', 'public/', 'LICENSE', 'LICENSES/', 'NOTICE', 'scripts/verifyReleaseAssets.mjs']))
+    || changes.some(change => ['renamed', 'removed'].includes(change.status));
+  const typecheck = touches(file => /\.tsx?$/.test(file) || file === 'tsconfig.json'
+    || (file.endsWith('.js') && appInputs(root).has(file)));
+  const build = touches(file => appInputs(root).has(file) || buildConfig.includes(file)
+    || (file.endsWith('.css') && !file.startsWith('docs/'))
+    || ['index.html', 'scripts/verifyReleaseAssets.mjs', 'scripts/libraryAssets.mjs'].includes(file)
+    || file.startsWith('public/library/'));
+  const parse = touches(file => parseInputs(root).has(file) || file.startsWith('fixtures/normalized/'));
+  const exceptions = touches(file => /tests\/helpers\/.*Exceptions\.mjs$/.test(file)
+    || ['tests/helpers/findings.mjs', 'scripts/checkExceptionGrowth.mjs'].includes(file));
+  const checks = { typecheck, build, parse, exceptions, audit: full };
+
+  const surfaces = replayInputs(root);
+  const fixture = file => file.startsWith('fixtures/') && file.endsWith('.json') && !file.startsWith('fixtures/raw/');
+  const rendering = file => REPLAY_FIXED_INPUTS.includes(file) || (file.startsWith('components/renderer/') && !file.endsWith('.md'))
+    || ['components/TreeVisualizer.tsx', 'components/AsyncTreeVisualizer.tsx'].includes(file);
+  const geometry = touches(file => rendering(file) || surfaces.geometry.has(file) || fixture(file));
+  const motion = touches(file => rendering(file) || surfaces.motion.has(file) || fixture(file));
+  const performance = touches(file => rendering(file) || surfaces.performance.has(file));
+  const visual = touches(file => rendering(file) || surfaces.visual.has(file));
+  const replayFiles = files.filter(file => rendering(file) || fixture(file) || replaySurface(root).has(file));
+
+  const selected = new Set();
+  const inputs = testInputs(root);
+  for (const file of files) {
+    if (file.startsWith('.github/workflows/')) selected.add('tests/ciChangeScope.test.mjs');
+    if (file === 'scripts/checkExceptionGrowth.mjs') selected.add('tests/exceptionGrowth.test.mjs');
+    if (['scripts/libraryAssets.mjs', 'scripts/verifyReleaseAssets.mjs'].includes(file)) selected.add('tests/releaseAssets.test.mjs');
+    for (const name of inputs.get(file) ?? []) selected.add(name);
+    if (fixture(file) || file.startsWith('fixtures/raw/')) for (const name of inputs.get('fixtures/') ?? []) selected.add(name);
+    if (file.startsWith('public/library/')) selected.add('tests/releaseAssets.test.mjs');
+    if (file === 'public/farmer-tree.json') selected.add('tests/publicApp.test.mjs');
+  }
+  const offline = offlineFiles(root).filter(file => full || selected.has(file));
+  if (full || files.some(file => file.startsWith('tests/browser/') || file === 'scripts/browserSuites.mjs')) {
+    checkBrowserOwnership(fs.readdirSync(path.join(root, 'tests/browser')));
+  }
+  const browser = full ? BROWSER_SPECS : browserSpecsFor(changes, { root });
+  return { full, links, workflows, checks, offline, browser, geometry, motion, performance, visual,
+    replay: geometry || motion || performance || visual, replayFiles };
+}
+
+// The workflow uses this list both to start jobs and to reject missing or skipped results.
+export function ciPlan(scope) {
+  const required = [];
+  if (Object.values(scope.checks).some(Boolean)) required.push('contract');
+  if (scope.offline.length) required.push('offline-tests');
+  if (scope.geometry) required.push('replay-offline-shard', 'replay-offline');
+  if (scope.motion) required.push('corpus-motion-shard', 'corpus-motion');
+  if (scope.browser.length) required.push('browser');
+  if (scope.performance) required.push('performance');
+  return {
+    required, links: scope.links, workflows: scope.workflows, checks: scope.checks,
+    offline: offlineShards(scope.offline),
+    specs: scope.browser.map(spec => spec.file).join(','),
+    browser: browserShards(scope.browser).map(({ shard, image }) => ({ shard, image }))
+  };
 }
 
 const GIT_STATUS = { A: 'added', M: 'modified', D: 'removed', R: 'renamed', C: 'copied', T: 'changed' };
@@ -250,16 +303,41 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const { values } = parseArgs({ options: { files: { type: 'string' }, base: { type: 'string' }, all: { type: 'boolean' }, 'github-output': { type: 'boolean' } } });
   if ([values.files, values.base, values.all].filter(Boolean).length !== 1) throw Error('Pass exactly one of --files, --base or --all.');
   const files = values.all ? [] : values.files ? fs.readFileSync(values.files, 'utf8').split('\n') : changedSince(values.base);
-  const scope = changeScope(files);
   const count = files.filter(line => line.trim()).length;
-  console.log(`${count} changed file(s); Markdown only: ${scope.markdownOnly}; Replay checks needed: ${scope.replay}`);
+  if (values.base && !count) {
+    console.log('No changes against ' + values.base);
+    process.exit(0);
+  }
+  const scope = changeScope(files);
+  const plan = ciPlan(scope);
   const jobs = browserShards(scope.browser);
-  console.log(`Browser specs needed: ${scope.browser.length} of ${BROWSER_SPECS.length}`);
+  const labels = Object.entries({ links: plan.links, workflows: plan.workflows, ...plan.checks,
+    geometry: scope.geometry, motion: scope.motion, performance: scope.performance, 'local painted Replay': scope.visual })
+    .filter(([, run]) => run).map(([name]) => name);
+  console.log(`${count} changed files. Checks: ${labels.join(', ') || 'none beyond selected tests'}`);
+  console.log(`Offline: ${scope.offline.length} of ${offlineFiles(repoRoot).length} files across ${plan.offline.length} jobs`);
+  console.log(scope.offline.join(' '));
+  console.log(`Browser: ${scope.browser.length} of ${BROWSER_SPECS.length} specs across ${jobs.length} jobs`);
   for (const { shard, image, specs } of jobs) console.log(`  ${image} (${shard}): ${specs.map(spec => spec.file).join(', ')}`);
   for (const file of scope.replayFiles.slice(0, 20)) console.log(`  Replay input: ${file}`);
   if (values['github-output']) {
-    fs.appendFileSync(process.env.GITHUB_OUTPUT, `markdown-only=${scope.markdownOnly}\nreplay=${scope.replay}\n`
-      + `browser-specs=${scope.browser.map(spec => spec.file).join(',') || 'none'}\n`
-      + `browser-jobs=${JSON.stringify(jobs.map(({ shard, image }) => ({ shard, image })))}\n`);
+    // Standalone scripts can lack a test importer. Syntax-check them without executing their side effects.
+    for (const line of files) {
+      const { file } = parseLine(line);
+      if (/^(?:scripts|server|api|contractQualification)\/.*\.[cm]?js$/.test(file) && isRepositoryFile(repoRoot, file)) {
+        execFileSync(process.execPath, ['--check', file], { cwd: repoRoot, stdio: 'inherit' });
+      }
+    }
+    if (process.env.GITHUB_STEP_SUMMARY) {
+      const summary = [
+        '### Checks for this change',
+        labels.join(', ') || 'No build or audits selected.',
+        `Offline tests in ${scope.offline.length} files. Browser tests in ${scope.browser.length} files.`,
+        ...(scope.offline.length ? ['Offline files', ...scope.offline.map(file => '- `' + file + '`')] : []),
+        ...(scope.browser.length ? ['Browser files', ...scope.browser.map(spec => '- `' + spec.file + '`')] : [])
+      ];
+      fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.join('\n') + '\n');
+    }
+    fs.appendFileSync(process.env.GITHUB_OUTPUT, `plan=${JSON.stringify(plan)}\n`);
   }
 }

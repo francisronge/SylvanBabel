@@ -109,7 +109,7 @@ npx --no-install playwright install chromium webkit
 npm run verify:doctor
 ```
 
-Keep full suites (`npm test`, `npm run verify:all`, `npm run verify:browser`) for CI, merge checks, or explicit requests. Full reference: [docs/verification.md](https://github.com/francisronge/SylvanBabel/blob/main/docs/verification.md).
+For a link edit, run `node scripts/verifyReleaseAssets.mjs --source-only`. The [verification guide](https://github.com/francisronge/SylvanBabel/blob/main/docs/verification.md) explains how CI selects checks for each change.
 
 ## First-run problems
 
