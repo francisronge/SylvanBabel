@@ -7,7 +7,6 @@ import { chromium } from 'playwright';
 import { normalizeParseBundle } from '../../server/babelParser/parseNormalization.js';
 import { startBrowserTestServer } from './browserTestServer.mjs';
 
-process.env.BABEL_APP = 'public';
 export const root = fileURLToPath(new URL('../../', import.meta.url));
 export const saved = JSON.parse(await readFile(new URL('../../fixtures/normalized/what-did-mia-see.xbar.json', import.meta.url), 'utf8'));
 export const sentence = 'What did Mia see?';

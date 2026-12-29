@@ -119,7 +119,6 @@ const WEIGHTS = new Map([
   ['corpusArchiveManifest.test.mjs', 2],
   ['expressParseAdmission.test.mjs', 2],
   ['indexLetters.test.mjs', 2],
-  ['manualCodexApp.test.mjs', 2],
   ['movementFirstCopyIdentity.test.mjs', 2],
   ['nativeRelationContent.test.mjs', 2],
   ['partsListContract.test.mjs', 2],

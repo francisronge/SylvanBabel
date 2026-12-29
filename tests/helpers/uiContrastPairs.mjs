@@ -23,28 +23,6 @@ const TEXT = 4.5, LARGE = 3, ICON = 3;
 export const UI_CONTRAST_PAIRS = [
   // Header
   { where: 'Header subtitle "Generative Grammar Arboretum"', file: 'components/workspace/BabelTitle.tsx', snippet: 'text-emerald-500/80 leading-none', fg: 'emerald-500/80', bg: HEADER, min: TEXT },
-  { where: 'Framework button, Minimalist', file: 'App.tsx', snippet: "'bg-purple-500/20 border-purple-500/40 text-purple-400'", fg: 'purple-400', bg: [...HEADER, 'purple-500/20'], min: TEXT },
-  { where: 'Framework button, X-bar', file: 'App.tsx', snippet: "'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'", fg: 'emerald-400', bg: [...HEADER, 'emerald-500/10'], min: TEXT },
-  { where: 'Constituent Glyphing, off', file: 'App.tsx', snippet: "'bg-white/5 border-white/10 text-white/50 hover:text-emerald-400", fg: 'white/50', bg: [...HEADER, 'white/5'], min: TEXT },
-  { where: 'Constituent Glyphing, on', file: 'App.tsx', snippet: "'bg-amber-500/20 border-amber-500/40 text-amber-400'", fg: 'amber-400', bg: [...HEADER, 'amber-500/20'], min: TEXT },
-  { where: 'Save to Library / Library / Fullscreen buttons', file: 'App.tsx', snippet: 'border-white/10 bg-white/5 text-white/50 hover:text-emerald-400', fg: 'white/50', bg: [...HEADER, 'white/5'], min: TEXT },
-  { where: 'Save / Library buttons, active or saved', file: 'App.tsx', snippet: "'bg-emerald-500/20 border-emerald-500 text-emerald-300'", fg: 'emerald-300', bg: [...HEADER, 'emerald-500/20'], min: TEXT },
-  { where: 'Library of Babel label', file: 'App.tsx', snippet: 'bg-emerald-950/20 text-emerald-300/90', fg: 'emerald-300/90', bg: [...HEADER, 'emerald-950/20'], min: TEXT },
-  ...[['openai:gpt-6.1-sol', '#f6bf69'], ['openai:gpt-6-astra', '#eef59a'], ['anthropic:claude-opus-5-6', '#d8ac86'], ['anthropic:claude-opus-5', '#d8ac86'],
-    ['anthropic:claude-fable-5-1', '#93baf3'], ['google:gemini-4-neon', '#a9d49a']]
-    .flatMap(([id, color]) => [
-      { where: `Model menu, ${id}`, file: 'components/ModelControls.tsx', snippet: `'${id}': '${color}'`, ...accent(color), min: TEXT },
-      { where: `Model menu option, ${id}`, file: 'components/ModelControls.tsx', snippet: 'className="bg-[#061810]" style={{ color: MODEL_ACCENT_COLORS[model.id] }}', fg: `[${color}]`, bg: ['#061810'], min: TEXT }
-    ]),
-  { where: 'Effort menu, None', file: 'components/ModelControls.tsx', snippet: "none: 'border-white/20 bg-white/5 text-white/70'", fg: 'white/70', bg: [...HEADER, 'white/5'], min: TEXT },
-  { where: 'Effort menu, Minimal', file: 'components/ModelControls.tsx', snippet: 'bg-slate-500/10 text-slate-200', fg: 'slate-200', bg: [...HEADER, 'slate-500/10'], min: TEXT },
-  { where: 'Effort menu, Low', file: 'components/ModelControls.tsx', snippet: 'bg-cyan-950/20 text-cyan-200', fg: 'cyan-200', bg: [...HEADER, 'cyan-950/20'], min: TEXT },
-  { where: 'Effort menu, Medium', file: 'components/ModelControls.tsx', snippet: 'bg-teal-500/15 text-teal-200', fg: 'teal-200', bg: [...HEADER, 'teal-500/15'], min: TEXT },
-  { where: 'Effort menu, High', file: 'components/ModelControls.tsx', snippet: 'bg-[#b7791f]/24 text-[#f3c777]', fg: '[#f3c777]', bg: [...HEADER, '[#b7791f]/24'], min: TEXT },
-  { where: 'Effort menu, XHigh', file: 'components/ModelControls.tsx', snippet: 'bg-orange-500/20 text-orange-200', fg: 'orange-200', bg: [...HEADER, 'orange-500/20'], min: TEXT },
-  { where: 'Effort menu, Max / Ultra', file: 'components/ModelControls.tsx', snippet: 'bg-[#7f1d1d]/36 text-[#fecaca]', fg: '[#fecaca]', bg: [...HEADER, '[#7f1d1d]/36'], min: TEXT },
-  { where: 'Fullscreen and Library error banners', file: 'App.tsx', snippet: 'bg-[#261114] px-4 py-3 text-rose-200', fg: 'rose-200', bg: ['#261114'], min: TEXT },
-
   // Workspace
   { where: 'Public: Library label, closed', file: 'components/workspace/TreeBankBranch.tsx', snippet: "'text-emerald-50/85 group-hover:text-white'", fg: 'emerald-50/85', bg: HEADER, min: TEXT },
   { where: 'Public: parse progress in the library', file: 'components/workspace/TreeBankBranch.tsx', snippet: 'text-emerald-200 text-[11px] leading-none', fg: 'emerald-200', bg: HEADER, min: TEXT },
@@ -70,12 +48,7 @@ export const UI_CONTRAST_PAIRS = [
   // Sentence console
   { where: 'Sentence text', file: 'components/workspace/SentenceForm.tsx', snippet: 'text-emerald-50 serif italic', fg: 'emerald-50', bg: [...GLASS, 'black/40'], min: TEXT },
   { where: 'Sentence placeholder', file: 'components/workspace/SentenceForm.tsx', snippet: 'placeholder:text-emerald-500/75', fg: 'emerald-500/75', bg: [...GLASS, 'black/40'], min: TEXT },
-  { where: 'External API Key Required (console)', file: 'App.tsx', snippet: 'bg-amber-500/10 border border-amber-500/20 text-[10px] font-black uppercase tracking-widest text-amber-200', fg: 'amber-200', bg: [...GLASS, 'amber-500/10'], min: TEXT },
-
   // Footer
-  { where: 'Footer: "rooted in …"', file: 'App.tsx', snippet: 'tracking-normal text-emerald-500/75', fg: 'emerald-500/75', bg: FOOTER, min: TEXT },
-  { where: 'Footer: External API Key Required', file: 'App.tsx', snippet: 'text-amber-400/80', fg: 'amber-400/80', bg: FOOTER, min: TEXT },
-
   // View failure notice
   { where: 'View failure title', file: 'components/workspace/FailureScreen.tsx', snippet: '<p role="alert" className="serif text-[22px] md:text-[24px] md:roomy:text-[34px] leading-tight text-emerald-50">', fg: 'emerald-50', bg: SHELL, min: TEXT },
   { where: 'View failure message', file: 'components/workspace/FailureScreen.tsx', snippet: 'leading-relaxed text-emerald-300/90 max-w-[24rem] md:roomy:max-w-[32rem]', fg: 'emerald-300/90', bg: SHELL, min: TEXT },

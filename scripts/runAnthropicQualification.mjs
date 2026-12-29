@@ -5,7 +5,8 @@ import { execFileSync } from 'node:child_process';
 import { Agent } from 'undici';
 
 import { buildAnthropicQualificationRequest, readAnthropicApiKey, requestAnthropicQualification,
-  ANTHROPIC_API_VERSION, ANTHROPIC_MESSAGES_URL, DEFAULT_ANTHROPIC_KEYCHAIN_SERVICE } from '../contractQualification/anthropicApi.js';
+  ANTHROPIC_API_VERSION, ANTHROPIC_MESSAGES_URL, DEFAULT_ANTHROPIC_KEYCHAIN_SERVICE,
+  QUALIFICATION_FRAMEWORK } from '../contractQualification/anthropicApi.js';
 import { writeSpelloutAttempts } from '../contractQualification/spelloutArtifacts.js';
 import { hashQualificationBytes, stableQualificationJson } from '../contractQualification/run.js';
 import { createQualificationTelemetry, qualificationTransportError } from '../contractQualification/telemetry.js';
@@ -15,7 +16,7 @@ import { describeInputTokenization } from '../server/babelParser/generationRecor
 
 const repoRoot = path.resolve(import.meta.dirname, '..');
 const { values } = parseArgs({ options: {
-  sentence: { type: 'string' }, framework: { type: 'string' }, model: { type: 'string' },
+  sentence: { type: 'string' }, model: { type: 'string' },
   effort: { type: 'string' }, out: { type: 'string' }, 'keychain-service': { type: 'string' },
   'working-tree': { type: 'boolean', default: false },
   run: { type: 'boolean', default: false }, help: { type: 'boolean', default: false }
@@ -23,7 +24,7 @@ const { values } = parseArgs({ options: {
 
 if (values.help) {
   console.log(`Babel-only generation through the Anthropic Messages API.
-  --sentence TEXT --framework minimalism|xbar
+  --sentence TEXT
   [--model anthropic:claude-opus-5-6|anthropic:claude-opus-5-5|anthropic:claude-opus-5|anthropic:claude-fable-5-1|anthropic:claude-fable-5-2]
   --out NEW_DIRECTORY [--effort medium] [--keychain-service NAME] [--run]
 Without --run, only saves the exact request and contract fingerprint; no key or network access.
@@ -56,7 +57,7 @@ const contract = JSON.parse(fs.readFileSync(path.join(outputPath, 'contract.mani
 const receipt = {
   schemaVersion: 1,
   transport: 'anthropic-api', endpoint: ANTHROPIC_MESSAGES_URL, anthropicVersion: ANTHROPIC_API_VERSION,
-  request: { sentence: values.sentence, framework: values.framework,
+  request: { sentence: values.sentence, framework: QUALIFICATION_FRAMEWORK,
     inputTokenization: describeInputTokenization(), model: selection },
   requestBody: { artifact: 'request.json', sha256: hashQualificationBytes(requestBytes) },
   contract,
@@ -118,7 +119,7 @@ if (values.run) {
     if (result.status === 'completed') {
       runnerPhase = 'babel-processing';
       const processingStart = performance.now();
-      const written = writeSpelloutAttempts({ outputPath, sentence: values.sentence, framework: values.framework, model: selection, text });
+      const written = writeSpelloutAttempts({ outputPath, sentence: values.sentence, framework: QUALIFICATION_FRAMEWORK, model: selection, text });
       receipt.processingDurationMs = Math.round((performance.now() - processingStart) * 1000) / 1000;
       receipt.attempts = written.map(artifacts => ({ attemptId: artifacts.reviewEntry.attemptId, outcome: artifacts.receipt.outcome }));
       writeJson('review-manifest.json', { schemaVersion: 1, entries: written.map(artifacts => artifacts.reviewEntry) });

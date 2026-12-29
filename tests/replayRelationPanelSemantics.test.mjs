@@ -403,7 +403,7 @@ test('relation labels lowercase ordinary words and preserve syntactic abbreviati
 });
 
 test('the star appears only where analyses save automatically and announces its state', () => {
-  assert.equal(button(render(properties(0)), 'Star'), '', 'the internal app passes no star');
+  assert.equal(button(render(properties(0)), 'Star'), '', 'the public app passes no star');
   const unkept = button(render(properties(0, { keep: { kept: false, onToggle: noop } })), 'Star');
   assert.match(unkept, /aria-pressed="false"/);
   const kept = button(render(properties(0, { keep: { kept: true, onToggle: noop } })), 'Star');

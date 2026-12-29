@@ -29,19 +29,11 @@ const receipt = { suite, required: specs, startedAt: new Date(started).toISOStri
   exitCode: null, signal: null, testSummary: null, elapsedMs: null, error: null };
 console.log(`Browser ${suite}: ${specs.length} required specs. Evidence: ${evidence}`);
 for (const spec of specs) console.log(`  ${spec.owner}: ${spec.file}`);
-// Each app is served once for the whole run. Vite reads BABEL_APP when it loads
-// its configuration and sets NODE_ENV to development here. The specs get the
-// environment from before that: one builds the production app.
+// Babel has one browser application. Serve the public workspace once for the
+// whole run so every browser spec sees the same entry and renderer.
 const environment = { ...process.env };
-const servers = [], serverEnv = {};
-for (const app of ['internal', 'public']) {
-  if (!specs.some(spec => (spec.page === 'internal' ? 'internal' : spec.page && 'public') === app)) continue;
-  if (app === 'public') process.env.BABEL_APP = 'public'; else delete process.env.BABEL_APP;
-  const server = await startBrowserTestServer({ root: fileURLToPath(root) });
-  servers.push(server);
-  serverEnv[SHARED_SERVERS[app]] = server.url;
-}
-delete environment.BABEL_APP;
+const server = await startBrowserTestServer({ root: fileURLToPath(root) });
+const servers = [server], serverEnv = { [SHARED_SERVERS.public]: server.url };
 const child = spawn(process.execPath, ['--test', '--test-concurrency=1', '--test-timeout=600000',
   '--test-reporter=spec', '--test-reporter=tap', '--test-reporter-destination=stdout',
   `--test-reporter-destination=${tapFile}`, ...specs.map(spec => `tests/browser/${spec.file}`)], {

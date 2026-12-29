@@ -15,28 +15,35 @@ rules that govern qualification batches are in `CONTEXT.md`.
 
 Keep credentials out of artifacts, repositories and public CI.
 
-## In the app
+## Headless batch workbench
+
+The internal research surface is headless. Run a fixed sentence set through one
+provider, model and reasoning effort with no browser controls, retries or silent
+rewrites.
 
 ```sh
-npm run qualification:codex:app
+npm run babel:batch -- --sentences sentences.txt \
+  --provider anthropic --model anthropic:claude-opus-5-6 --effort medium \
+  --out /tmp/babel-batch --run --render
 ```
 
-Open `http://127.0.0.1:8454/`. The sentence box, framework selector, Replay
-and browser-local Library are the real app components. GPT-6.1
-Sol at high effort is the default; GPT-6 Astra and GPT-6 Sol are also
-available. Each Parse runs the OAuth runner once and saves its artifacts under
-`~/Library/Application Support/Babel/codex-qualification`. The app fingerprints
-the working tree, including uncommitted changes, and the receipt records whether
-those sources match the named commit. `-- --out DIRECTORY --port NUMBER` changes
-the archive or port. Closing the page cancels its unfinished request and keeps
-what arrived. This does not enable OAuth on Babel's public provider routes.
+The workbench is Minimalism-only. It writes one
+artifact directory per sentence, preserves the exact request, raw response,
+normalized analyses and provenance, and records the batch in `batch.json`.
+Without `--run` it prepares those requests without credentials or network access.
+`--render` captures every successful analysis and Replay frame through the real
+public Babel app and renderer. It requires `--run` and a fresh output directory.
 
-## From the command line
+## One-off qualification runners
+
+For a single provider request, the runners remain available directly for
+contract-level checks. The batch workbench above is the current internal
+workflow. Historical outputs remain readable by the review tooling.
 
 ```sh
-npm run qualification:codex -- --sentence 'Mia laughed.' --framework xbar \
+npm run qualification:codex -- --sentence 'Mia laughed.' \
   --out /tmp/babel-sol-check --run
-npm run qualification:anthropic -- --sentence 'Mia laughed.' --framework xbar \
+npm run qualification:anthropic -- --sentence 'Mia laughed.' \
   --out /tmp/babel-opus-check --run
 npm run qualification:review -- --run /tmp/babel-sol-check
 ```
@@ -70,7 +77,7 @@ route or proof that the backend behaves identically to the paid API.
 The Anthropic runner sends the request Babel's Anthropic route builds, adding only
 `stream: true`. It reads the key from the Keychain into memory and never writes it.
 
-Both runners send Babel's prompts unchanged and apply Babel's spelling check
+Both runners use Minimalism and send Babel's prompts unchanged. They apply Babel's spelling check
 through `contractQualification/spelloutArtifacts.js`. The analyses that pass
 become one attempt over their shared word list; each analysis that fails is
 recorded as its own attempt, and `spellout.json` keeps the alignment. (The app

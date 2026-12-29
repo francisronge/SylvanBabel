@@ -26,7 +26,8 @@ const assertPrivateTree = (root, top = root) => {
 // Children inherit the usual developer umask, which leaves default modes group- and world-readable.
 process.umask(0o022);
 const node = (args, cwd) => execFileSync(process.execPath, args, {
-  cwd, encoding: 'utf8', env: { ...process.env, NODE_ENV: 'development' }
+  cwd, encoding: 'utf8', env: { ...process.env, NODE_ENV: 'development' },
+  stdio: ['ignore', 'pipe', 'pipe']
 });
 
 test('debug model payloads are written owner-only', t => {
@@ -44,10 +45,21 @@ for (const runner of ['runCodexQualification.mjs', 'runAnthropicQualification.mj
     const root = directory(t);
     const outputPath = path.join(root, 'batch', 'run-1');
     const script = path.join(repoRoot, 'scripts', runner);
-    node([script, '--sentence', 'Mia laughed.', '--framework', 'xbar', '--out', outputPath, '--working-tree'], repoRoot);
+    node([script, '--sentence', 'Mia laughed.', '--out', outputPath, '--working-tree'], repoRoot);
     const receipt = JSON.parse(fs.readFileSync(path.join(outputPath, 'run-receipt.json'), 'utf8'));
     assert.equal(receipt.providerCallsMade, false);
     assert.ok(fs.existsSync(path.join(outputPath, 'contract.manifest.json')));
     assertPrivateTree(path.join(root, 'batch'));
   });
 }
+
+test('qualification CLIs reject the removed framework option', t => {
+  const root = directory(t);
+  for (const runner of ['runCodexQualification.mjs', 'runAnthropicQualification.mjs']) {
+    assert.throws(
+      () => node([path.join(repoRoot, 'scripts', runner), '--sentence', 'Mia laughed.',
+        '--framework', 'xbar', '--out', path.join(root, runner)], repoRoot),
+      error => error.status === 1 && /Unknown option '--framework'/.test(error.stderr)
+    );
+  }
+});

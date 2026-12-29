@@ -50,24 +50,22 @@ const chunkedResponse = (bytes, { status = 200, failAfterBytes = false } = {}) =
 };
 
 test('qualification requests are Babel\'s Anthropic route body with only streaming added', () => {
-  for (const framework of ['minimalism', 'xbar']) {
-    const { body, selection } = request({ framework });
-    assert.equal(selection.catalogId, PUBLIC_GENERATION.modelId);
-    assert.deepEqual(selection.nativeSettings, PUBLIC_GENERATION.settings);
-    assert.deepEqual(body, {
-      ...buildAnthropicRequestBody({ model: 'claude-opus-5-6',
-        contents: buildParseContentsPrompt('  Which book did John buy?\n', framework, 'claude'),
-        systemInstruction: buildSystemInstruction(framework, 'claude'),
-        maxOutputTokens: 128000, effort: 'medium', thinking: { type: 'adaptive', display: 'omitted' } }),
-      stream: true
-    });
-    for (const absent of ['fallbacks', 'temperature', 'top_p', 'tools', 'tool_choice']) assert.equal(absent in body, false);
-  }
+  const { body, selection } = request();
+  assert.equal(selection.catalogId, PUBLIC_GENERATION.modelId);
+  assert.deepEqual(selection.nativeSettings, PUBLIC_GENERATION.settings);
+  assert.deepEqual(body, {
+    ...buildAnthropicRequestBody({ model: 'claude-opus-5-6',
+      contents: buildParseContentsPrompt('  Which book did John buy?\n', 'minimalism', 'claude'),
+      systemInstruction: buildSystemInstruction('minimalism', 'claude'),
+      maxOutputTokens: 128000, effort: 'medium', thinking: { type: 'adaptive', display: 'omitted' } }),
+    stream: true
+  });
+  for (const absent of ['fallbacks', 'temperature', 'top_p', 'tools', 'tool_choice']) assert.equal(absent in body, false);
   assert.equal(GENERATION_MODEL_IDS.includes('anthropic:claude-opus-5-5'), false);
   assert.equal(request({ model: 'anthropic:claude-opus-5', effort: 'max' }).body.output_config.effort, 'max');
   assert.throws(() => request({ model: 'openai:gpt-6-sol' }), /Anthropic model/);
   assert.throws(() => request({ effort: 'invented-effort' }), /must be one of/);
-  assert.throws(() => request({ framework: 'lfg' }), /xbar or minimalism/);
+  assert.throws(() => request({ framework: 'xbar' }), /Minimalism only/);
 });
 
 test('the API key is read only from the named Keychain item and never appears in errors', () => {
@@ -160,11 +158,11 @@ test('completed API text uses the existing Babel normalization, Replay and revie
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const fixture = JSON.parse(fs.readFileSync(new URL('../fixtures/raw/mia-laughed.xbar.json', import.meta.url), 'utf8'));
   const text = JSON.stringify(fixture.payload);
-  const { body, selection } = request({ sentence: fixture.sentence, framework: fixture.framework });
+  const { body, selection } = request({ sentence: fixture.sentence });
   const transport = await requestAnthropicQualification({ body, apiKey,
     fetchImpl: async () => chunkedResponse(Buffer.from(streamFor(text))) });
   assert.equal(transport.status, 'completed');
-  const attempt = { id: 'parse', request: { sentence: fixture.sentence, framework: fixture.framework },
+  const attempt = { id: 'parse', request: { sentence: fixture.sentence, framework: 'minimalism' },
     model: selection, source: { kind: 'raw-text-file', path: 'output.txt' } };
   const rawBytes = Buffer.from(transport.text);
   const expected = runQualificationAttempt({ attempt, rawOutputBytes: rawBytes });

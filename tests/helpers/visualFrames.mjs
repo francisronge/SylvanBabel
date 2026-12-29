@@ -63,7 +63,7 @@ import { createMeasuringDocument, measureCategoryText, measurePlaqueText, measur
 /** Browser windows the audit fits. The tree canvas sits below the app bar: a
  * 1600×1000 capture measured a 1596×876 canvas. The Replay header and panel
  * (styles.css: `height: min(260px, 40%)`, at least 148px) and the right-hand
- * controls (App.tsx: `right-4 md:right-8`, 44 or 56px wide, 12px clearance) are
+ * controls (PublicApp.tsx: `right-4 md:right-8`, 44 or 56px wide, 12px clearance) are
  * the obstacles TreeVisualizer measures for fitting. With these estimates the
  * Fit of that capture is reproduced within 1.1%; the mobile canvas has not been
  * checked against a capture. */

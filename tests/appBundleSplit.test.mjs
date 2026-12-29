@@ -14,19 +14,15 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 
 // Bundle checks inspect the same in-memory production output. A filtered
 // component test must not start a Vite build.
-async function buildProductionApp(app = 'internal') {
+async function buildProductionApp() {
   const previous = process.env.NODE_ENV;
-  const previousApp = process.env.BABEL_APP;
   process.env.NODE_ENV = 'production';
-  process.env.BABEL_APP = app;
   try {
     const result = await viteBuild({ root, logLevel: 'silent', build: { write: false } });
     return (Array.isArray(result) ? result : [result]).flatMap(build => build.output);
   } finally {
     if (previous === undefined) delete process.env.NODE_ENV;
     else process.env.NODE_ENV = previous;
-    if (previousApp === undefined) delete process.env.BABEL_APP;
-    else process.env.BABEL_APP = previousApp;
   }
 }
 
@@ -55,12 +51,12 @@ async function productionChunks(build = productionOutputs()) {
 }
 
 test('public Babel ships the public workspace and defers the Library, editor and Replay', async () => {
-  const { outputs, firstLoad } = await productionChunks(buildProductionApp('public'));
+  const { outputs, firstLoad } = await productionChunks();
   const modules = chunks => new Set([...chunks].flatMap(chunk => Object.entries(chunk.modules)
     .filter(([, module]) => module.renderedLength > 0).map(([id]) => path.relative(root, id))));
   const home = modules(firstLoad), shipped = modules(outputs);
   assert.ok(home.has('publicApp/PublicApp.tsx'));
-  assert.ok(!shipped.has('App.tsx'), 'the internal workspace must stay out of public Babel');
+  assert.ok(!shipped.has('server/babelParser/researchModelCatalog.js'), 'research model catalog must stay out of public Babel');
   for (const id of ['components/library/Library.tsx', 'components/annotations/AnnotatedReplay.tsx',
     'components/TreeVisualizer.tsx', 'replay/prepareReplay.ts']) {
     assert.ok(shipped.has(id), id + ' is missing from the public build');
@@ -93,7 +89,7 @@ test('first load leaves Replay construction and the renderer to the lazily loade
   const { outputs, firstLoad } = await productionChunks();
   const modules = [...firstLoad].flatMap(chunk => Object.entries(chunk.modules)
     .filter(([, module]) => module.renderedLength > 0).map(([id]) => path.relative(root, id)));
-  assert(modules.includes('App.tsx'));
+  assert(modules.includes('publicApp/PublicApp.tsx'));
   for (const heavy of ['components/AsyncTreeVisualizer.tsx', 'components/TreeVisualizer.tsx', 'replay/replayCompiler.ts', 'replay/prepareReplay.ts']) {
     assert(!modules.includes(heavy), `${heavy} is in the first-load bundle`);
   }

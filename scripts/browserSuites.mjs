@@ -4,7 +4,7 @@ import { readdir } from 'node:fs/promises';
 // the full gate includes application, atlas, and cross-engine evidence.
 //
 // `page` is what a spec opens (BROWSER_PAGES in scripts/ciChangeScope.mjs): the
-// internal app, public Babel or the Library; a spec without one mounts the
+// public Babel or the Library; a spec without one mounts the
 // modules it imports. `tree: false` marks a spec about
 // the Library's rooms and paper: it may open a drawn tree on the way, but
 // judges nothing the tree drawing decides. scripts/ciChangeScope.mjs derives
@@ -22,8 +22,7 @@ export const BROWSER_SPECS = [
   { file: 'relationOutcomePaint.test.mjs', owner: 'renderer', ciSeconds: 34 },
   { file: 'thetaGridHistory.test.mjs', owner: 'renderer', ciSeconds: 6 },
   { file: 'tier2ProductionRecipes.test.mjs', owner: 'atlas', ciSeconds: 53 },
-  { file: 'appWorkflow.test.mjs', owner: 'application', page: 'internal', ciSeconds: 122 },
-  { file: 'rendererCloseout.test.mjs', owner: 'application', page: 'internal', ciSeconds: 18 },
+  { file: 'rendererCloseout.test.mjs', owner: 'application', page: 'public', ciSeconds: 18 },
   { file: 'viewErrorBoundary.test.mjs', owner: 'application', ciSeconds: 1 },
   { file: 'publicLaunch.test.mjs', owner: 'application', page: 'public', ciSeconds: 115 },
   { file: 'publicParses.test.mjs', owner: 'application', page: 'public', ciSeconds: 60 },
@@ -37,7 +36,7 @@ export const BROWSER_SPECS = [
   { file: 'libraryWriting.test.mjs', owner: 'application', page: 'library', tree: false, runner: 'macos', ciSeconds: 98 },
   { file: 'libraryExports.test.mjs', owner: 'application', page: 'library', runner: 'macos', ciSeconds: 77 },
   { file: 'reviewCompatibility.test.mjs', owner: 'compatibility', ciSeconds: 14 },
-  { file: 'captureHarness.test.mjs', owner: 'capture', page: 'internal', ciSeconds: 15 }
+  { file: 'captureHarness.test.mjs', owner: 'capture', page: 'public', ciSeconds: 15 }
 ];
 
 // CI runs the specs a change can reach as parallel jobs, one per shard

@@ -275,7 +275,7 @@ const toLimit = (value, fallback) => (/^\d+$/.test(String(value ?? '').trim()) ?
 
 /**
  * The allowances a server applies. A deployed server defaults to public
- * Babel's; a local runtime, which serves Francis's internal app, keeps the
+ * Babel's; a local runtime, which serves the headless development API, keeps the
  * earlier loose per-visitor count and no site-wide one.
  */
 export const readParseAllowanceLimits = (env, { deployed }) => {

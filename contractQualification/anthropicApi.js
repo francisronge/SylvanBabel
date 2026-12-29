@@ -15,14 +15,15 @@ export const ANTHROPIC_API_VERSION = '2023-06-01';
 const DEFAULT_ANTHROPIC_QUALIFICATION_MODEL = 'anthropic:claude-opus-5-6';
 const DEFAULT_ANTHROPIC_QUALIFICATION_EFFORT = 'medium';
 export const DEFAULT_ANTHROPIC_KEYCHAIN_SERVICE = 'Babel Anthropic API';
+export const QUALIFICATION_FRAMEWORK = 'minimalism';
 
 /** The body Babel's Anthropic route builds, plus `stream: true` for long generations. */
 export const buildAnthropicQualificationRequest = ({
-  sentence, framework, model = DEFAULT_ANTHROPIC_QUALIFICATION_MODEL,
+  sentence, framework = QUALIFICATION_FRAMEWORK, model = DEFAULT_ANTHROPIC_QUALIFICATION_MODEL,
   effort = model === DEFAULT_ANTHROPIC_QUALIFICATION_MODEL ? DEFAULT_ANTHROPIC_QUALIFICATION_EFFORT : undefined
 }) => {
   if (typeof sentence !== 'string' || !sentence.trim()) throw new Error('A sentence is required.');
-  if (!['xbar', 'minimalism'].includes(framework)) throw new Error('Use xbar or minimalism.');
+  if (framework !== QUALIFICATION_FRAMEWORK) throw new Error('Qualification runners support Minimalism only.');
   const selection = resolveResearchModelSelection(model, effort ? { 'output_config.effort': effort } : {});
   if (selection.provider !== 'anthropic') throw new Error('The Anthropic runner requires an Anthropic model.');
   const { maxOutputTokens, thinking } = selection.requestPolicy;
@@ -32,7 +33,7 @@ export const buildAnthropicQualificationRequest = ({
       ...buildAnthropicRequestBody({
         model: selection.providerModel,
         contents: buildParseContentsPrompt(sentence),
-        systemInstruction: buildSystemInstruction(framework),
+        systemInstruction: buildSystemInstruction(QUALIFICATION_FRAMEWORK),
         maxOutputTokens,
         effort: selection.nativeSettings['output_config.effort'],
         thinking: thinking?.requestMode === 'explicit-adaptive' ? thinking.value : null

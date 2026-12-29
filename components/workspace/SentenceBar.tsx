@@ -21,7 +21,7 @@ interface SentenceBarProps {
 
 /**
  * The input screen's sentence bar at the bottom of the workspace, shared by
- * public Babel and the internal app. Neither app shows it while a tree is
+ * public Babel. The browser shows it while a tree is
  * shown, so it never takes the tree's room.
  */
 const SentenceBar: React.FC<SentenceBarProps> = ({

@@ -61,7 +61,8 @@ const accessPolicy = readParseAccessPolicy(process.env, {
   localPageOrigin: isLocalRuntime
 });
 const localHostPolicy = isLocalRuntime ? readLocalHostPolicy(process.env) : null;
-// A deployed server sends only public Babel's request; the local one keeps the internal app's menus.
+// The browser app uses the deployed public contract. A local server keeps the
+// configurable API available for headless development callers.
 const publicRequestOnly = readPublicRequestOnly(process.env, { deployed: !isLocalRuntime });
 const parseRateLimitPerMinute = toPositiveInt(process.env.BABEL_PARSE_RATE_LIMIT_PER_MINUTE, 30);
 const maxInFlightParses = toPositiveInt(process.env.BABEL_MAX_IN_FLIGHT_PARSES, 8);

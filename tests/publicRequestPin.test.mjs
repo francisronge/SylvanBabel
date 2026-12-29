@@ -52,7 +52,7 @@ test('a server that sends only the public request keeps nothing of the browser\'
   assert.equal(sent.length, 3);
 });
 
-test('without the pin the internal app\'s choice still reaches the provider', async () => {
+test('without the pin a request choice still reaches the provider', async () => {
   const { sent, providers } = recording();
   await parseFromBodyWithProviders({ sentence: 'Mia laughed.', framework: 'xbar', modelId: 'openai:gpt-6-astra', settings: { 'reasoning.effort': 'max' } }, providers);
   assert.deepEqual(sent, [{ kind: 'parse', sentence: 'Mia laughed.', framework: 'xbar', modelId: 'openai:gpt-6-astra', settings: { 'reasoning.effort': 'max' } }]);
@@ -67,7 +67,7 @@ test('deployed servers pin by default, local ones do not, and the setting overri
 });
 
 // Public Babel fails a parse whose every analysis has the sentence's words in
-// another order, and drops such analyses beside passing ones; the internal app
+// another order, and drops such analyses beside passing ones; the request
 // keeps them (Francis, 5 Nov 2026: "Let's do public Babel failing and offering a retry").
 
 const leaf = (id, word) => ({ id, label: word, word, children: [] });

@@ -50,7 +50,7 @@ test('app and worker packages that ship code get their license text', () => {
         [moduleIn('d3-geo', 'src', 'index.js')]: 0,
         '\0vite/preload-helper.js': 300,
         '\0commonjsHelpers.js': 50,
-        [path.join(repoRoot, 'App.tsx')]: 900
+        [path.join(repoRoot, 'publicApp', 'PublicApp.tsx')]: 900
       })
     }
   });

@@ -86,7 +86,7 @@ describe('CI change scope', () => {
   });
 
   it('leaves out the app screens the Replay checks never load', () => {
-    for (const file of ['App.tsx', 'index.tsx', 'components/ModelControls.tsx', 'components/TreeBankView.tsx',
+    for (const file of ['index.tsx', 'components/TreeBankView.tsx',
       'components/FailurePanel.tsx', 'hooks/useTreeBank.ts', 'services/parseService.ts']) {
       assert.ok(!surface.has(file), `${file} is outside the Replay checks`);
     }
@@ -98,8 +98,8 @@ describe('CI change scope', () => {
 
   it('skips everything for Markdown and only the Replay checks for app screens', () => {
     assert.deepEqual(replayScope(['ROADMAP.md', 'docs/verification.md']), { markdownOnly: true, replay: false, replayFiles: [] });
-    assert.deepEqual(replayScope(['App.tsx', 'components/ModelControls.tsx']), { markdownOnly: false, replay: false, replayFiles: [] });
-    assert.equal(changeScope(['App.tsx', 'replay/stageCamera.ts']).replay, true);
+    assert.deepEqual(replayScope(['publicApp/PublicApp.tsx']), { markdownOnly: false, replay: false, replayFiles: [] });
+    assert.equal(changeScope(['publicApp/PublicApp.tsx', 'replay/stageCamera.ts']).replay, true);
     assert.equal(changeScope(['fixtures/normalized/mia-laughed.json']).replay, true);
     assert.equal(changeScope(['package-lock.json']).replay, true);
     assert.equal(changeScope(['.github/workflows/ci.yml']).replay, true);
@@ -169,7 +169,7 @@ describe('browser specs a change needs', () => {
     assert.deepEqual(library.filter(file => !specs.includes(file)), []);
     assert.ok(!specs.includes('trajectoryLabelClearance.test.mjs'));
     // Both apps contain the Library.
-    assert.ok(specs.includes('publicLaunch.test.mjs') && specs.includes('appWorkflow.test.mjs'));
+    assert.ok(specs.includes('publicLaunch.test.mjs'));
   });
 
   it('runs the renderer specs for the renderer, and only the Library specs that look at a drawn tree', () => {
@@ -182,7 +182,7 @@ describe('browser specs a change needs', () => {
   });
 
   it('runs the app specs on Linux alone for the app around the Library', () => {
-    for (const [file, spec] of [['publicApp/PublicApp.tsx', 'publicLaunch.test.mjs'], ['services/pendingParses.ts', 'publicParses.test.mjs'], ['App.tsx', 'appWorkflow.test.mjs']]) {
+    for (const [file, spec] of [['publicApp/PublicApp.tsx', 'publicLaunch.test.mjs'], ['services/pendingParses.ts', 'publicParses.test.mjs']]) {
       const specs = changed(file);
       assert.ok(specs.includes(spec), file);
       assert.deepEqual(onMac(specs), [], file);

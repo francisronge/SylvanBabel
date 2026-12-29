@@ -8,7 +8,6 @@ import { startBrowserTestServer } from '../helpers/browserTestServer.mjs';
 import { finishParseWhileWriting, catalogueTitles, readTreeBankSnapshot, replaySavedTitle } from '../helpers/browserTreeBank.mjs';
 
 // This file serves public Babel; node --test runs each file in its own process.
-process.env.BABEL_APP = 'public';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 // Share Vite's dependency cache within this file. Each case owns its browser and storage.
@@ -28,7 +27,7 @@ test('an incoming public analysis saves alongside an unfinished note without tak
   const browser = await chromium.launch({ headless: true });
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
-  await finishParseWhileWriting(page, server.url, bundle, true);
+  await finishParseWhileWriting(page, server.url, bundle);
 });
 
 test('public Babel saves every finished parse and honours earlier stars without organising in Replay', { timeout: 180_000 }, async t => {
