@@ -16,8 +16,7 @@ Look for the case name under both engines. Node can print a passing file name
 when no case ran. For new browser groups, register cases synchronously with
 `describe` and `test` so each can be selected by name. Keep expensive setup
 in hooks or inside the selected cases. Stop once the affected behavior is
-verified. The complete suites below are for CI, merge, release and explicit
-full-suite requests.
+verified. Full suites run nightly, for releases and on request.
 
 The light on the Library's large faces is traced once in Blender and kept in
 `public/library/bounce.webp`. After a change to the carpentry, the lamps or the
@@ -174,89 +173,39 @@ record still needs its own review.
 
 ## CI
 
-CI and browser verification run on every pull request and nightly on main, not
-after a merge: a pull request must be up to date with main, so it has already
-verified the merged tree. The required checks are the aggregating
-`Provider-free verification` job and `Renderer performance`.
+Run `node scripts/ciChangeScope.mjs --base origin/main` to see which checks
+and test files a branch selects. It includes local edits and untracked files.
+For a stack, use the PR’s own base. GitHub requires one result, **Relevant
+checks**. A failed selection or a missing, skipped, cancelled or failed
+selected job blocks the merge.
 
-A pull request runs only the checks its files can affect
-(`scripts/ciChangeScope.mjs`, `tests/ciChangeScope.test.mjs`):
+| Change | Checks |
+|---|---|
+| README, setup, research page or static demo link | Local links and source assets, without a build or browser. Run `node scripts/verifyReleaseAssets.mjs --source-only` locally. It checks files, including links into this repository and its Pages site. It does not contact external sites or check fragments. |
+| A document that supplies test data | The test that reads it, such as the Tier 2 recipe test. |
+| Batch or server code | Tests that import it or run the affected command. Parser inputs also select the parse contract check. |
+| Public app or Library | Tests that reach the changed module, typecheck for TypeScript, build for app inputs and browser specs that exercise the affected page. |
+| Tree rendering, layout or Replay | Geometry, motion, browser and performance checks according to each check’s inputs. The plan flags painted Replay separately for macOS. |
+| A test, helper or exception | The affected test files and audits. Changes to exception lists also check for unapproved growth. |
+| CI rules | Workflow validation and routing tests. |
+| Package manifests or locks, an empty or truncated change list, nightly and manual CI | Full verification, including dependency audit. |
 
-- Only Markdown that no check reads, with nothing deleted or renamed: every
-  heavy job is skipped and the required checks pass at once. Markdown a test
-  or script names (README.md's browser list, the Tier 2 dispatch spec's audit
-  table, the documents whose links the release check follows) runs the
-  checks, and so does a deleted or renamed Markdown file, which can break a
-  link.
-- Nothing the Replay checks read: typecheck, offline tests, the build and
-  any browser specs it reaches run; static Replay geometry and camera, Replay motion and
-  renderer performance are skipped. Those checks build their own page around
-  the renderer and never load the browser shell, so a change to the app's screens
-  cannot reach them. "What they read" is the import graph of their entry
-  scripts, the files their package.json commands name (the exception lists,
-  the layout fingerprint), plus `fixtures/`, `public/`, dependency locks,
-  build configuration and the workflows. A test helper counts only when a
-  Replay check imports or names it: `tests/helpers/uiContrastPairs.mjs` is
-  read by an offline test alone and runs none of them. Type-only imports are
-  not followed, since TypeScript erases them: `types.ts` and `replay/types.ts`
-  hold no code, so a change there runs typecheck and the offline tests only.
-- Anything else runs every job but the browser specs it cannot reach (below).
-  Nightly and manual runs run everything.
+Mixed changes run the union. CI computes the selection once before installing
+dependencies. It follows runtime imports and named files, with explicit inputs
+for subprocesses, fixture directories and assets loaded by URL. Browser specs
+declare their page in `scripts/browserSuites.mjs`. Library specs marked
+`tree: false` exercise the room without judging tree drawing. Add coverage
+in `tests/ciChangeScope.test.mjs` when introducing a new indirect input.
 
-Browser specs are chosen per file, by the same script. A spec runs when the
-change touches something it can reach: the modules it imports, the app page it
-opens, and the files, fixtures and scripts it names. `BROWSER_SPECS` in
-`scripts/browserSuites.mjs` declares two things imports cannot say:
+CI distributes selected offline tests over up to eight jobs by measured cost.
+Browser tests run on up to three Linux and three macOS runners. The Library
+uses macOS for its GPU. Browser receipts must cover each selected spec once.
+Static geometry and Replay motion each use three shards and a merge that
+checks coverage and judges all findings together on the same Node release.
 
-- `page`: which page the spec opens. A Library spec walks in through public
-  Babel but judges the Library, so a change to the sentence screen does not run
-  it; the specs that open `public` still walk through that door.
-- `tree: false`: a spec about the Library's rooms and paper, which judges
-  nothing that `TreeVisualizer.tsx` or the Replay compiler decides.
-
-So a change to `server/` alone starts no browser on a Mac, and a renderer change
-skips the Library's rooms. Every spec runs for a change to dependencies, build
-configuration, `.github/`, the scripts that choose and run the specs, a helper
-that two or more specs share, a file the script does not recognise, and nightly
-and manual runs. In a stack the change is the pull request's own diff against
-its base. What a pull request skips, the nightly run on main covers.
-`node scripts/ciChangeScope.mjs --base <base>` names the specs a branch runs.
-
-Every checkout leaves out `docs/research/assets` (research screenshots, about
-140 MB, most of the repository), which no check reads; before, downloading it
-took most of each job's first minute and a half.
-
-CI splits the heavy gates across runners without changing what they judge.
-`verify:replay-offline` and `verify:corpus` each run as three shards
-(`--shard I/3`, writing raw results with `--results-out` or `--snapshots-out`)
-and a job that judges them together (`--merge FILE`, once per shard). The merge
-selects the same analyses and options itself, refuses unless the shards hold
-each analysis exactly once, and then reports, fails and checks exceptions and
-fingerprints as one run does. A merge loads no npm package, so the merge jobs
-skip `npm ci`; the merge tests run with packages refused
-(`tests/helpers/refusePackages.mjs`). Runner images cache different Node.js 24
-releases and the corpus merge refuses shards measured on another one, so the
-`scope` job resolves one release per run and every shard and merge job
-installs exactly that release (`tests/ciChangeScope.test.mjs`, which also
-keeps each shard matrix, job name and merge at one shard count). Offline tests run as eight shards balanced by the
-measured file weights in `scripts/ciTestShard.mjs`; each shard ends by listing
-the seconds its files took, which is where the weights come from. The selected browser specs
-run as up to three Linux and three macOS shards, fewer when they are short,
-balanced by `ciSeconds` in `scripts/browserSuites.mjs`. Both fail unless every
-file (for browsers, every selected one) runs exactly once. The Library's specs
-take the macOS shards: Linux runners have no graphics chip, and without one the
-first room takes about five times longer to draw. A shard serves each app once
-for all its specs and runs one spec file at a time. GitHub's runners differ in CPU (an
-older AMD EPYC 7763 audits the same shard about 1.5 times slower than a 9V45),
-so wall times vary between runs.
-
-`verify:browser-visual` is not a CI job: Linux Chromium paints slightly
-differently from macOS, where its bounds were measured. Before merging a pull
-request that touches what the Replay checks read, run it on macOS against the
-pull request's head. `node scripts/ciChangeScope.mjs --base origin/main` says
-whether a branch does; when it says no, skip the local Replay gates too
-(`verify:replay-offline`, `verify:corpus`, `verify:browser-visual`, renderer
-performance).
+When the plan lists **local painted Replay**, run `npm run verify:browser-visual`
+on macOS at the PR head. Its bounds were measured there and Chromium on
+Linux paints differently.
 
 ## Evidence
 

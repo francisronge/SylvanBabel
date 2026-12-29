@@ -3,12 +3,13 @@ import fs, { readFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test, { describe, it } from 'node:test';
-import { browserReach, browserSpecsFor, changeScope, replaySurface, replayCommandInputs, REPLAY_ENTRY_POINTS } from '../scripts/ciChangeScope.mjs';
+import { execFileSync } from 'node:child_process';
+import { browserReach, browserSpecsFor, changeScope, ciPlan, replaySurface, replayCommandInputs, REPLAY_ENTRY_POINTS } from '../scripts/ciChangeScope.mjs';
 import { BROWSER_SPECS } from '../scripts/browserSuites.mjs';
 import { importClosure, isTypeOnlyImport } from '../scripts/importGraph.mjs';
 
 // The Replay half of a scope; the browser half has its own tests below.
-const replayScope = files => { const { markdownOnly, replay, replayFiles } = changeScope(files); return { markdownOnly, replay, replayFiles }; };
+const replayScope = files => changeScope(files).replayFiles;
 
 describe('CI change scope', () => {
   const surface = replaySurface();
@@ -45,7 +46,7 @@ describe('CI change scope', () => {
       assert.ok(importClosure(REPLAY_ENTRY_POINTS, '.').has(file), `${file} is reached when type-only imports count`);
       assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /^export\s+(?:const|let|var|function|class|enum|default|async)\b/m, `${file} holds no code`);
     }
-    assert.deepEqual(replayScope(['types.ts', 'publicApp/PublicApp.tsx']), { markdownOnly: false, replay: false, replayFiles: [] });
+    assert.deepEqual(replayScope(['types.ts', 'publicApp/PublicApp.tsx']), []);
   });
 
   it('follows the Replay checks into the engine, renderer and their workers', () => {
@@ -67,7 +68,7 @@ describe('CI change scope', () => {
     assert.ok(replayCommandInputs().has('tests/helpers/visualExceptions.mjs'), 'verify:replay-offline names its exception list');
     assert.ok(replayCommandInputs().has('fixtures/replay-snapshots/fixture-layout.json'), 'verify:replay-offline names the layout fingerprint');
     // Read by offline tests only (tests/uiContrast.test.mjs), never by a Replay check.
-    assert.deepEqual(replayScope(['tests/helpers/uiContrastPairs.mjs']), { markdownOnly: false, replay: false, replayFiles: [] });
+    assert.deepEqual(replayScope(['tests/helpers/uiContrastPairs.mjs']), []);
     assert.equal(changeScope(['tests/helpers/spelloutPayload.mjs', 'tests/helpers/browserTreeBank.mjs']).replay, false);
   });
 
@@ -96,13 +97,13 @@ describe('CI change scope', () => {
     for (const file of REPLAY_ENTRY_POINTS) assert.ok(fs.existsSync(file), file);
   });
 
-  it('skips everything for Markdown and only the Replay checks for app screens', () => {
-    assert.deepEqual(replayScope(['ROADMAP.md', 'docs/verification.md']), { markdownOnly: true, replay: false, replayFiles: [] });
-    assert.deepEqual(replayScope(['publicApp/PublicApp.tsx']), { markdownOnly: false, replay: false, replayFiles: [] });
+  it('keeps content and CI edits outside Replay and includes mixed renderer changes', () => {
+    assert.deepEqual(replayScope(['ROADMAP.md', 'docs/verification.md']), []);
+    assert.deepEqual(replayScope(['publicApp/PublicApp.tsx']), []);
     assert.equal(changeScope(['publicApp/PublicApp.tsx', 'replay/stageCamera.ts']).replay, true);
     assert.equal(changeScope(['fixtures/normalized/mia-laughed.json']).replay, true);
     assert.equal(changeScope(['package-lock.json']).replay, true);
-    assert.equal(changeScope(['.github/workflows/ci.yml']).replay, true);
+    assert.equal(changeScope(['.github/workflows/ci.yml']).replay, false);
   });
 
   it('leaves the research screenshots out of every CI checkout', () => {
@@ -131,20 +132,53 @@ describe('CI change scope', () => {
     }
   });
 
-  it('runs the checks for Markdown a check reads, deletes or renames', () => {
-    for (const file of ['README.md', 'docs/design/visual-relations-tier2-shape-dispatch-spec.md',
-      'THIRD_PARTY_NOTICES.md', 'docs/research/relation-orchard/index.md']) {
-      assert.equal(changeScope([file]).markdownOnly, false, file);
+  it('checks published links without a build, offline suite or browser', () => {
+    for (const file of ['README.md', 'docs/setup.md', 'docs/research/relation-orchard/index.md',
+      'docs/play/index.html', 'docs/play/assets/demo.js', 'public/robots.txt', 'removed\tdocs/old.md']) {
+      const plan = ciPlan(changeScope([file]));
+      assert.equal(plan.links, true, file);
+      assert.deepEqual(plan.required, [], file);
     }
-    assert.equal(changeScope(['removed\tdocs/verification.md']).markdownOnly, false);
-    assert.equal(changeScope(['renamed\tdocs/new.md', 'renamed\tdocs/old.md']).markdownOnly, false);
-    assert.equal(changeScope(['modified\tROADMAP.md', 'added\tdocs/notes.md']).markdownOnly, true);
+    const spec = changeScope(['docs/design/visual-relations-tier2-shape-dispatch-spec.md']);
+    assert.deepEqual(spec.offline, ['tests/tier2PrimitiveRecipes.test.mjs']);
+    assert.equal(spec.replay, false);
+  });
+
+  it('follows the batch runner into its child processes without selecting unrelated suites', () => {
+    for (const file of ['scripts/runBabelBatch.mjs', 'scripts/runBackgroundQualification.mjs', 'contractQualification/apiRun.js']) {
+      const scope = changeScope([file]);
+      assert.deepEqual(ciPlan(scope).required, ['offline-tests'], file);
+      assert.ok(scope.offline.includes('tests/runBabelBatch.test.mjs'));
+      assert.ok(!scope.offline.includes('tests/replayInvariants.test.mjs'));
+    }
+    const single = ciPlan(changeScope(['tests/runBabelBatch.test.mjs']));
+    assert.deepEqual(single.offline.map(job => job.files), [['tests/runBabelBatch.test.mjs']]);
+  });
+
+  it('selects separate contracts, renderer checks and browser work by their inputs', () => {
+    const parser = changeScope(['server/babelParser/derivationCompiler.js']);
+    assert.ok(parser.checks.parse && parser.offline.includes('tests/parseContractVerifier.test.mjs'));
+    // Browser fixture builders normalize real stages, but no browser executes the contract CLI.
+    assert.ok(parser.browser.some(spec => spec.file === 'publicLaunch.test.mjs'));
+    assert.equal(changeScope(['scripts/verifyParseContract.mjs']).browser.length, 0);
+    const screen = changeScope(['publicApp/PublicApp.tsx']);
+    assert.ok(screen.checks.typecheck && screen.checks.build);
+    assert.ok(screen.offline.includes('tests/publicApp.test.mjs'));
+    assert.equal(screen.replay, false);
+    const drawing = changeScope(['README.md', 'components/TreeVisualizer.tsx']);
+    assert.ok(drawing.geometry && drawing.motion && drawing.performance && drawing.visual && drawing.links);
+    assert.ok(drawing.browser.some(spec => spec.owner === 'renderer'));
+    const exceptions = changeScope(['tests/helpers/visualExceptions.mjs']);
+    assert.ok(exceptions.geometry && exceptions.checks.exceptions);
+    assert.ok(!exceptions.motion && !exceptions.performance);
+    const timing = changeScope(['scripts/rendererPerformanceBudget.mjs']);
+    assert.ok(timing.performance && !timing.motion && !timing.geometry);
   });
 
   it('runs everything when the file list cannot be trusted', () => {
     assert.equal(changeScope([]).replay, true);
     assert.equal(changeScope([]).browser, BROWSER_SPECS);
-    assert.equal(changeScope(Array.from({ length: 3000 }, (_, index) => `docs/${index}.md`)).markdownOnly, false);
+    assert.equal(changeScope(Array.from({ length: 3000 }, (_, index) => `docs/${index}.md`)).full, true);
   });
 });
 
@@ -168,7 +202,6 @@ describe('browser specs a change needs', () => {
     const specs = changed('components/library/scene/hand.ts');
     assert.deepEqual(library.filter(file => !specs.includes(file)), []);
     assert.ok(!specs.includes('trajectoryLabelClearance.test.mjs'));
-    // Both apps contain the Library.
     assert.ok(specs.includes('publicLaunch.test.mjs'));
   });
 
@@ -199,11 +232,16 @@ describe('browser specs a change needs', () => {
     assert.ok(changed('public/library/hair.webp').includes('libraryRooms.test.mjs'));
   });
 
-  it('runs every spec for what they all share, and for a file it does not know', () => {
-    for (const file of ['package-lock.json', '.github/workflows/browser-verification.yml', 'vite.config.ts', 'scripts/browserSuites.mjs',
-      'tests/helpers/libraryBrowser.mjs', 'tests/helpers/browserTestServer.mjs', 'components/unheardOf.ts', 'somewhere/new.txt']) {
+  it('runs every spec for shared tooling and unknown inputs', () => {
+    for (const file of ['package-lock.json', 'vite.config.ts', 'scripts/browserSuites.mjs', 'components/unheardOf.ts', 'somewhere/new.txt']) {
       assert.deepEqual(changed('README.md', file), all, file);
     }
+  });
+
+  it('runs only specs that consume a shared Library helper', () => {
+    const specs = changed('tests/helpers/libraryBrowser.mjs');
+    assert.ok(specs.includes('libraryRooms.test.mjs'));
+    assert.ok(!specs.includes('trajectoryLabelClearance.test.mjs'));
   });
 
   it('needs no browser for a deleted module, whose importers are changed too', () => {
@@ -232,34 +270,37 @@ test('every sharded or merging CI job runs the one Node.js release the scope job
   const scope = jobs.get('scope') ?? '';
   assert.match(scope, /\n {6}node-version: \$\{\{ steps\.node\.outputs\.node-version \}\}\n/, 'scope publishes the release it resolved');
   assert.match(scope, /\n {8}id: node\n[\s\S]*?\n {10}node-version: 24\.x\n {10}check-latest: true\n/, 'scope resolves the newest Node.js 24 once');
-  assert.deepEqual(sharded, ['corpus-motion', 'corpus-motion-shard', 'replay-offline', 'replay-offline-shard']);
+  assert.ok(sharded.length);
   for (const name of sharded) {
     const block = jobs.get(name);
     assert(needs(block).includes('scope'), `${name} needs scope`);
     const versions = [...block.matchAll(/node-version: (.+)/g)].map(match => match[1].trim());
     assert.deepEqual(versions, [RESOLVED], `${name} installs the resolved release, not a range`);
   }
-  // Only the shards decide whether to run; a merge runs exactly when its shards
-  // succeeded, so a skipped shard skips its merge.
-  for (const name of ['replay-offline-shard', 'corpus-motion-shard']) {
-    assert.match(jobs.get(name), /\n {4}if: needs\.scope\.outputs\.replay == 'true'\n/, `${name} runs only when the change can affect Replay`);
+});
+
+test('the full plan partitions the discovered offline suite exactly once', () => {
+  const plan = ciPlan(changeScope([]));
+  const discovered = fs.globSync('tests/*.test.mjs').sort();
+  assert.deepEqual(plan.offline.flatMap(job => job.files).sort(), discovered);
+  assert.ok(plan.offline.every(job => job.files.length));
+  assert.deepEqual(plan.required.sort(), needs(jobs.get('verify')).filter(id => id !== 'scope').sort());
+});
+
+test('the merge check accepts unrelated skips but rejects a missing, skipped or failed selected job', () => {
+  const script = jobs.get('verify').split("node <<'JS'")[1].split('\n          JS')[0];
+  const verdict = (plan, results) => execFileSync(process.execPath, ['-e', script], {
+    stdio: 'pipe', env: { RESULTS: JSON.stringify({ scope: { result: 'success', outputs: { plan: JSON.stringify(plan) } }, ...results }) }
+  });
+  const doc = ciPlan(changeScope(['docs/research/relation-orchard/index.md']));
+  verdict(doc, { performance: { result: 'skipped' } });
+  assert.throws(() => verdict(doc, { scope: { result: 'failure' } }));
+  const plan = ciPlan(changeScope(['components/TreeVisualizer.tsx']));
+  const success = Object.fromEntries(plan.required.map(job => [job, { result: 'success' }]));
+  verdict(plan, success);
+  for (const result of ['skipped', 'failure', 'cancelled', undefined]) {
+    assert.throws(() => verdict(plan, { ...success, performance: { result } }));
   }
-});
-
-test('the required check accounts for every CI job, and only Replay jobs skip for a non-Replay change', () => {
-  const verify = jobs.get('verify');
-  assert.deepEqual(needs(verify).sort(), [...jobs.keys()].filter(name => name !== 'verify').sort(), 'verify needs every other job');
-  const replayJobs = JSON.parse(/const replayJobs = new Set\((\[[^\]]*\])\)/.exec(verify)?.[1] ?? 'null');
-  assert.deepEqual(replayJobs?.sort(), sharded, 'the jobs that may skip for a non-Replay change are exactly the Replay jobs');
-});
-
-test('the offline shard matrix, its job name, its shard and the partition check agree on one shard count', () => {
-  const block = jobs.get('offline-tests');
-  const matrix = JSON.parse(/\n {8}shard: (\[[\d, ]+\])\n/.exec(block)?.[1] ?? 'null'), total = matrix?.length;
-  assert.deepEqual(matrix, Array.from({ length: total }, (_, index) => index + 1));
-  const counts = [/name: .*matrix\.shard \}\}\/(\d+)\)/.exec(block), /ciTestShard\.mjs .*matrix\.shard \}\}\/(\d+) /.exec(block),
-    /ciTestShard\.mjs --check (\d+) /.exec(workflow)].map(match => Number(match?.[1]));
-  assert.deepEqual(counts, [total, total, total]);
 });
 
 test('each Replay shard matrix, its job name, its shard flag and its merge agree on one shard count', () => {

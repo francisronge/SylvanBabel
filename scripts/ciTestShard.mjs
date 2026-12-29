@@ -1,9 +1,5 @@
-// Runs one CI shard of `npm test`. CI passes the file list the shell expands for
-// `npm test`; every file is assigned to exactly one shard by a deterministic
-// greedy split over the weights below, so the shards together run that suite.
-//   node scripts/ciTestShard.mjs 2/8 tests/*.test.mjs          run shard 2 of 8
-//   node scripts/ciTestShard.mjs --list 2/8 tests/*.test.mjs   print its files
-//   node scripts/ciTestShard.mjs --check 8 tests/*.test.mjs    verify 8 shards partition the files
+// Partition just the selected tests. Small changes use one runner.
+import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 
@@ -143,43 +139,26 @@ function assign(files, total) {
   return shards.map(shard => shard.files.sort());
 }
 
-function fail(message) {
-  console.error(message);
-  process.exit(1);
-}
-
-const args = process.argv.slice(2);
-const mode = args[0] === '--list' || args[0] === '--check' ? args.shift() : 'run';
-const [spec, ...files] = args;
-if (!files.length) fail('Usage: node scripts/ciTestShard.mjs [--list] INDEX/TOTAL FILE... | --check TOTAL FILE...');
-
-if (mode === '--check') {
-  const total = Number(spec);
-  if (!Number.isInteger(total) || total < 1) fail(`Invalid shard total ${spec}`);
+export function offlineShards(files) {
+  if (!files.length) return [];
+  const seconds = files.reduce((sum, file) => sum + weight(file), 0);
+  const total = Math.min(8, files.length, Math.ceil(seconds / 200));
   const shards = assign(files, total);
-  const assigned = shards.flat();
-  const expected = [...new Set(files)].sort();
-  if (shards.some(shard => !shard.length)) fail('A shard has no files.');
-  if (assigned.length !== expected.length || [...assigned].sort().some((file, index) => file !== expected[index])) {
-    fail('The shards do not partition the test files.');
+  if (shards.some(shard => !shard.length) || shards.flat().length !== files.length) {
+    throw Error('Offline test selection is not a partition.');
   }
-  shards.forEach((shard, index) => console.log(`shard ${index + 1}/${total}: ${shard.length} files, weight ${shard.reduce((sum, file) => sum + weight(file), 0)}`));
-  console.log(`${expected.length} files, each in exactly one of ${total} shards.`);
-  process.exit(0);
+  return shards.map((files, index) => ({ shard: (index + 1) + '/' + total, files }));
 }
 
-const match = /^(\d+)\/(\d+)$/.exec(spec ?? '');
-const index = Number(match?.[1]), total = Number(match?.[2]);
-if (!match || index < 1 || index > total) fail(`Invalid shard ${spec}; expected INDEX/TOTAL`);
-const shard = assign(files, total)[index - 1];
-// `node --test` with no files would run its default pattern instead.
-if (!shard.length) fail(`Shard ${spec} has no files.`);
-if (mode === '--list') {
-  console.log(shard.join('\n'));
-  process.exit(0);
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const files = JSON.parse(process.env.TEST_FILES);
+  // Never invoke Node's default test discovery on an empty shard.
+  if (!Array.isArray(files) || !files.length || files.some(file => !/^tests\/[^/]+\.test\.mjs$/.test(file))) {
+    throw Error('Invalid offline test selection.');
+  }
+  const result = spawnSync(process.execPath, ['--test', `--test-concurrency=${CONCURRENCY}`,
+    '--test-reporter=spec', '--test-reporter-destination=stdout',
+    `--test-reporter=${new URL('./testFileSeconds.mjs', import.meta.url).href}`, '--test-reporter-destination=stdout', ...files], { stdio: 'inherit' });
+  if (result.error) throw result.error;
+  process.exit(result.status ?? 1);
 }
-const result = spawnSync(process.execPath, ['--test', `--test-concurrency=${CONCURRENCY}`,
-  '--test-reporter=spec', '--test-reporter-destination=stdout',
-  `--test-reporter=${new URL('./testFileSeconds.mjs', import.meta.url).href}`, '--test-reporter-destination=stdout', ...shard], { stdio: 'inherit' });
-if (result.error) fail(String(result.error));
-process.exit(result.status ?? 1);

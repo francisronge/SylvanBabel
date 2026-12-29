@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 
+import { execFileSync } from 'node:child_process';
+import { globSync } from 'node:fs';
 import { access, readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { orchardResearchImages, orchardSourcePreviewPath } from '../docs/research/relation-orchard/source-research-images.ts';
 import { CODE_NOTICES_FILE, FONT_NOTICES_FILE } from './thirdPartyNoticesPlugin.mjs';
 import { libraryAssetFaults, libraryFiles } from './libraryAssets.mjs';
 
@@ -53,10 +54,10 @@ const requiredPaths = [
 
 const documentsToScan = [
   'README.md',
-  'docs/README.md',
+  ...globSync(['docs/*.md', 'docs/research/**/*.md'], { cwd: repoRoot }),
+  'docs/play/index.html',
   'THIRD_PARTY_NOTICES.md',
   'docs/design/babel-visual-relations-research.production-only-audit.html',
-  'docs/research/relation-orchard/index.md',
   'docs/research/relation-orchard/orchard.html',
 ];
 
@@ -76,49 +77,84 @@ const normalizeReference = (rawReference) => {
 const collectReferences = (contents, extension) => {
   const references = [];
   if (extension === '.md') {
-    const markdownLink = /!?\[[^\]]*\]\(([^)]+)\)/g;
-    for (const match of contents.matchAll(markdownLink)) references.push(match[1]);
-  } else {
-    const htmlAttribute = /\b(?:href|src)=["']([^"']+)["']/gi;
+    // Code samples aren't links. A linked image has two targets: the image and its destination.
+    contents = contents.replace(/^```[^]*?^```.*$/gm, '').replace(/`[^`\n]*`/g, '');
+    for (const match of contents.matchAll(/\]\(([^)]+)\)/g)) references.push(match[1]);
+  }
+  for (const [, attribute, value] of contents.matchAll(/\b(href|src|srcset)=["']([^"']+)["']/gi)) {
+    if (attribute === 'srcset') {
+      if (!value.startsWith('data:')) for (const src of value.split(',')) references.push(src.trim().split(/\s+/)[0]);
+    } else references.push(value);
+  }
+  if (extension !== '.md') {
     const cssUrl = /\burl\(["']?([^)'"\s]+)["']?\)/gi;
-    for (const match of contents.matchAll(htmlAttribute)) references.push(match[1]);
     for (const match of contents.matchAll(cssUrl)) references.push(match[1]);
   }
   return references;
 };
 
 const missing = [];
-const sourcePreviewPaths = new Set(Object.values(orchardResearchImages)
-  .flat()
-  .map((image) => `docs/research/relation-orchard/${orchardSourcePreviewPath(image.path)}`));
-// The Orchard's scripts load the renderer from chunks whose names change with their contents.
-const orchardPath = 'docs/research/relation-orchard';
-const orchardScripts = [];
-for (const name of ['orchard.js', 'research.js']) {
-  const source = await readFile(path.join(repoRoot, orchardPath, name), 'utf8').catch(() => '');
-  orchardScripts.push(...[...source.matchAll(/["']\.\/(chunk-[\w-]+\.js|TreeVisualizer-[\w-]+\.js)["']/g)].map(match => `${orchardPath}/${match[1]}`));
-}
-for (const relativePath of [...requiredPaths, ...sourcePreviewPaths, ...new Set(orchardScripts)]) {
-  try {
-    await access(path.join(repoRoot, relativePath));
-  } catch {
-    missing.push(`${relativePath} (required release file)`);
+if (!process.argv.includes('--dist-only')) {
+  const { orchardResearchImages, orchardSourcePreviewPath } = await import('../docs/research/relation-orchard/source-research-images.ts');
+  const sourcePreviewPaths = new Set(Object.values(orchardResearchImages)
+    .flat()
+    .map((image) => `docs/research/relation-orchard/${orchardSourcePreviewPath(image.path)}`));
+  // The Orchard's scripts load the renderer from chunks whose names change with their contents.
+  const orchardPath = 'docs/research/relation-orchard';
+  const orchardScripts = [];
+  for (const name of ['orchard.js', 'research.js']) {
+    const source = await readFile(path.join(repoRoot, orchardPath, name), 'utf8').catch(() => '');
+    orchardScripts.push(...[...source.matchAll(/["']\.\/(chunk-[\w-]+\.js|TreeVisualizer-[\w-]+\.js)["']/g)].map(match => `${orchardPath}/${match[1]}`));
+  }
+  for (const relativePath of [...requiredPaths, ...sourcePreviewPaths, ...new Set(orchardScripts)]) {
+    try {
+      await access(path.join(repoRoot, relativePath));
+    } catch {
+      missing.push(`${relativePath} (required release file)`);
+    }
+  }
+
+  // CI omits large research screenshots. The sparse index still names each committed asset.
+  const sparseImages = new Set(execFileSync('git', ['ls-files', '-t', '-z', 'docs/research/assets/'],
+    { cwd: repoRoot, encoding: 'utf8' }).split('\0').filter(line => line.startsWith('S ')).map(line => line.slice(2)));
+
+  for (const image of [...sparseImages]) sparseImages.add(path.dirname(image));
+
+  for (const documentPath of documentsToScan) {
+    const absoluteDocumentPath = path.join(repoRoot, documentPath);
+    const contents = await readFile(absoluteDocumentPath, 'utf8');
+    for (const rawReference of collectReferences(contents, path.extname(documentPath))) {
+      if (rawReference.includes('{{') || rawReference.startsWith('data:')) continue;
+      const reference = normalizeReference(rawReference);
+      const pages = /^(?:https:\/\/francisronge\.github\.io)?\/SylvanBabel\/(.*)$/i.exec(reference);
+      const github = /^https:\/\/github\.com\/francisronge\/SylvanBabel\/(?:blob|tree)\/main\/(.*)$/i.exec(reference);
+      if (!pages && !github && isExternalOrRoute(reference)) continue;
+      const target = pages ? path.resolve(repoRoot, 'docs', pages[1])
+        : github ? path.resolve(repoRoot, github[1]) : path.resolve(path.dirname(absoluteDocumentPath), reference);
+      if (sparseImages.has(path.relative(repoRoot, target))) continue;
+      if (reference.endsWith('/') || (pages && !path.extname(target))) {
+        const exists = await Promise.any(['.md', '/index.md', '/index.html'].map(suffix => access(target + suffix)))
+          .then(() => true, () => false);
+        if (exists) continue;
+        if (pages) {
+          missing.push(documentPath + ' -> ' + rawReference);
+          continue;
+        }
+      }
+      try {
+        await access(target);
+      } catch {
+        missing.push(`${documentPath} -> ${rawReference}`);
+      }
+    }
   }
 }
 
-for (const documentPath of documentsToScan) {
-  const absoluteDocumentPath = path.join(repoRoot, documentPath);
-  const contents = await readFile(absoluteDocumentPath, 'utf8');
-  for (const rawReference of collectReferences(contents, path.extname(documentPath))) {
-    const reference = normalizeReference(rawReference);
-    if (isExternalOrRoute(reference)) continue;
-    const target = path.resolve(path.dirname(absoluteDocumentPath), reference);
-    try {
-      await access(target);
-    } catch {
-      missing.push(`${documentPath} -> ${rawReference}`);
-    }
-  }
+// A documentation change can check all local links without installing or building Babel.
+if (process.argv.includes('--source-only')) {
+  for (const failure of missing) console.error(failure);
+  if (!missing.length) console.log(`Verified local links in ${documentsToScan.length} documents and required source assets.`);
+  process.exit(missing.length ? 1 : 0);
 }
 
 // The app build (`npm run build`) must carry the notices for what it ships:
@@ -178,5 +214,5 @@ if (missing.length > 0) {
   for (const failure of missing) console.error(`- ${failure}`);
   process.exitCode = 1;
 } else {
-  console.log(`Release assets verified: ${requiredPaths.length} required files, ${libraryFiles.length} Library assets, ${sourcePreviewPaths.size} source previews, ${documentsToScan.length} linked documents, and app build notices for ${distFontCount} font files.`);
+  console.log(`Verified ${libraryFiles.length} built Library assets and notices for ${distFontCount} font files.`);
 }

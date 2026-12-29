@@ -1,10 +1,7 @@
 name: Renderer performance
 
-# Every checkout leaves out docs/research/assets (research screenshots, most of
-# the repository's size), which no check reads; a sparse checkout also fetches
-# only the files it keeps (tests/ciChangeScope.test.mjs).
 on:
-  pull_request:
+  workflow_call:
   workflow_dispatch:
     inputs:
       baseline_ref:
@@ -26,7 +23,6 @@ jobs:
     timeout-minutes: 35
     permissions:
       contents: read
-      pull-requests: read
     steps:
       - name: Check out candidate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -45,28 +41,10 @@ jobs:
           cache: npm
           cache-dependency-path: candidate/package-lock.json
 
-      # This job is a required check, so it always reports. A change outside
-      # what the renderer page reads (scripts/ciChangeScope.mjs) passes
-      # without measuring; manual runs always measure.
-      - name: Decide whether the change can affect the renderer
-        id: scope
-        working-directory: candidate
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPOSITORY: ${{ github.repository }}
-          NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
-            echo "replay=true" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          gh api --paginate "repos/$REPOSITORY/pulls/$NUMBER/files" --jq '.[] | "\(.status)\t\(.filename)", (select(.previous_filename) | "\(.status)\t\(.previous_filename)")' > "$RUNNER_TEMP/files.txt"
-          node scripts/ciChangeScope.mjs --files "$RUNNER_TEMP/files.txt" --github-output
-
       - name: Check out PR base
-        if: steps.scope.outputs.replay == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.base.sha || inputs.baseline_ref }}
+          ref: ${{ github.event.pull_request.base.sha || inputs.baseline_ref || github.sha }}
           path: baseline
           persist-credentials: false
           sparse-checkout: |
@@ -75,13 +53,11 @@ jobs:
           sparse-checkout-cone-mode: false
 
       - name: Install both locked dependency sets
-        if: steps.scope.outputs.replay == 'true'
         run: |
           npm ci --prefix baseline
           npm ci --prefix candidate
 
       - name: Read the locked Playwright version
-        if: steps.scope.outputs.replay == 'true'
         id: playwright
         working-directory: candidate
         run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/playwright-core'].version")" >> "$GITHUB_OUTPUT"
@@ -95,28 +71,24 @@ jobs:
       # cache a pull request saved under these keys would shadow main's
       # complete one for that pull request's browser shards.
       - name: Restore pinned browser downloads
-        if: steps.scope.outputs.replay == 'true'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
           key: playwright-ubuntu-24.04-${{ steps.playwright.outputs.version }}-chromium-webkit
 
       - name: Restore browser system packages
-        if: steps.scope.outputs.replay == 'true'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/browser-debs
           key: browser-debs-ubuntu-24.04-${{ steps.playwright.outputs.version }}-chromium-webkit
 
       - name: Offer the kept packages to apt
-        if: steps.scope.outputs.replay == 'true'
         run: |
           if compgen -G "$HOME/browser-debs/*.deb" > /dev/null; then
             sudo cp "$HOME"/browser-debs/*.deb /var/cache/apt/archives/
           fi
 
       - name: Install the pinned Chromium runtime
-        if: steps.scope.outputs.replay == 'true'
         working-directory: candidate
         # Bounded and retried, as in browser-verification.yml.
         run: |
@@ -138,7 +110,6 @@ jobs:
           exit 1
 
       - name: Compare actual browser opening times
-        if: steps.scope.outputs.replay == 'true'
         working-directory: candidate
         run: npm run verify:renderer-performance -- --baseline-root ../baseline --report "$RUNNER_TEMP/renderer-performance.json"
 

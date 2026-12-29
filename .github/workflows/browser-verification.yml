@@ -1,77 +1,21 @@
 name: Functional browser verification
 
-# Pull requests and a nightly run on main; a merge to main gets no run of its
-# own. Branch protection requires a pull request to be up to date with main,
-# but its required checks are only "Provider-free verification" and "Renderer
-# performance", so it does not enforce this workflow: a pull request can merge
-# before its browser run finishes or after it fails. A pull request runs only the
-# browser specs its files can reach (scripts/ciChangeScope.mjs), and none when
-# they reach no browser. The nightly run runs every spec on main as merged, covers
-# what changes without a commit (runner images, browser downloads) and keeps
-# main's dependency and browser caches warm.
-# Every checkout leaves out docs/research/assets (research screenshots, most of
-# the repository's size), which no check reads; a sparse checkout also fetches
-# only the files it keeps (tests/ciChangeScope.test.mjs).
 on:
-  pull_request:
-  schedule:
-    - cron: '23 3 * * *'
-  workflow_dispatch:
+  workflow_call:
+    inputs:
+      specs:
+        required: true
+        type: string
+      jobs:
+        required: true
+        type: string
 
 permissions:
   contents: read
 
-# A new push to a pull request supersedes its unfinished run. Other runs never
-# share a group, so nightly and manual runs always finish.
-concurrency:
-  group: browser-verification-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: true
-
 jobs:
-  changes:
-    name: Decide which browser specs the change needs
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      specs: ${{ steps.scope.outputs.browser-specs }}
-      jobs: ${{ steps.scope.outputs.browser-jobs }}
-    steps:
-      - name: Check out candidate
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          sparse-checkout: |
-            /*
-            !/docs/research/assets/
-          sparse-checkout-cone-mode: false
-
-      - name: Set up Node.js 24
-        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
-        with:
-          node-version: 24.x
-
-      # The files are the pull request's own against its own base, so one pull
-      # request of a stack runs what it changes, not what the stack changes.
-      - name: Decide from the files the pull request changes
-        id: scope
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPOSITORY: ${{ github.repository }}
-          NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
-            node scripts/ciChangeScope.mjs --all --github-output; exit $?
-          fi
-          gh api --paginate "repos/$REPOSITORY/pulls/$NUMBER/files" --jq '.[] | "\(.status)\t\(.filename)", (select(.previous_filename) | "\(.status)\t\(.previous_filename)")' > "$RUNNER_TEMP/files.txt"
-          node scripts/ciChangeScope.mjs --files "$RUNNER_TEMP/files.txt" --github-output
-
   browser-shard:
     name: Browser behavior (${{ matrix.job.shard }})
-    needs: changes
-    if: needs.changes.outputs.specs != 'none'
     runs-on: ${{ matrix.job.image }}
     timeout-minutes: 45
     strategy:
@@ -81,7 +25,7 @@ jobs:
         # by measured duration, on Linux and, for the Library's 3D room, on
         # macOS, whose runners have a graphics chip. The final job fails unless
         # the shards' receipts cover the selection.
-        job: ${{ fromJSON(needs.changes.outputs.jobs) }}
+        job: ${{ fromJSON(inputs.jobs) }}
     steps:
       - name: Check out candidate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -177,7 +121,7 @@ jobs:
 
       - name: Verify this shard's browser specs
         env:
-          SPECS: ${{ needs.changes.outputs.specs }}
+          SPECS: ${{ inputs.specs }}
         run: npm run verify:browser -- --suite "ci:${{ matrix.job.shard }}" --specs "$SPECS" --evidence "$RUNNER_TEMP/browser-evidence"
 
       - name: Retain browser diagnostics and captures
@@ -200,27 +144,11 @@ jobs:
 
   browser-verification:
     name: Provider-free browser behavior
-    needs: [changes, browser-shard]
-    # Always reports, so this check is never left pending: it passes when the
-    # change reaches no browser spec and the shards were skipped, and otherwise
-    # only when every shard passed and their receipts ran every selected spec once.
-    if: always()
+    needs: browser-shard
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Require the shards to succeed, or to be skipped when no spec is needed
-        env:
-          CHANGES: ${{ needs.changes.result }}
-          SPECS: ${{ needs.changes.outputs.specs }}
-          SHARDS: ${{ needs.browser-shard.result }}
-        run: |
-          echo "changes: $CHANGES; specs: $SPECS; shards: $SHARDS"
-          if [ "$CHANGES" != success ]; then exit 1; fi
-          if [ "$SPECS" = none ]; then [ "$SHARDS" = skipped ]; exit $?; fi
-          [ "$SHARDS" = success ]
-
       - name: Check out candidate
-        if: needs.changes.outputs.specs != 'none'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -230,20 +158,17 @@ jobs:
           sparse-checkout-cone-mode: false
 
       - name: Set up Node.js 24
-        if: needs.changes.outputs.specs != 'none'
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 24.x
 
       - name: Download the shard receipts
-        if: needs.changes.outputs.specs != 'none'
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           pattern: browser-receipt-*
           path: ${{ runner.temp }}/browser-receipts
 
       - name: Confirm the shards ran every selected browser spec exactly once
-        if: needs.changes.outputs.specs != 'none'
         env:
-          SPECS: ${{ needs.changes.outputs.specs }}
+          SPECS: ${{ inputs.specs }}
         run: node scripts/checkBrowserShardReceipts.mjs "$RUNNER_TEMP/browser-receipts" "$SPECS"

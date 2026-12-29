@@ -49,7 +49,7 @@ Node 24.x, ESM. Tests import `.ts` modules through Node's type stripping.
   `NODE_ENV=production` it refuses a `dist/` not built from this checkout; run
   `npm run build` first.
 - `npm run build`: frontend bundle. It does not typecheck and is not a gate.
-- `npm run verify:all`: typecheck and the complete offline suite. Reserved for CI, merge and release checks, and explicit full-suite requests.
+- `npm run verify:all`: typecheck and the complete offline suite. Use for nightly runs, releases and explicit full-suite requests.
 - `npm run lint`: React hook rules. Not yet part of `verify:all`.
 
 ## Code ownership
@@ -232,12 +232,14 @@ focused tests and captures for the affected frames.
 - For logic, storage and recovery, run the smallest test or user flow that can
   catch the failure. For a bug fix, show that the regression fails before and
   passes after. Expand only to investigate a specific failure or dependency.
-- For documentation, inspect the diff. For test cleanup, check the changed
-  cases and suite discovery. Avoid unrelated builds, doctor runs and audits.
+- For documentation, inspect the diff. For published links run
+  `node scripts/verifyReleaseAssets.mjs --source-only`. For test cleanup,
+  check the changed cases and suite discovery. Use `npm run verify:doctor`
+  only to diagnose environment problems.
 - **No automatic full suites locally.** Reserve `npm test`, `verify:all`,
   `verify:browser`, corpus sweeps, multi-viewport audits and performance runs
-  for CI, actual release or merge verification, or an explicit request for
-  those checks. Never add them as a final precaution.
+  for a matching CI selection, a release or an explicit request. A merge
+  alone is no reason to rerun a suite locally.
 - Use judgment. Choose and run relevant checks without asking Francis.
   Stop when the change is covered. If a check stalls or starts unrelated
   work, stop it and use a more direct check.
@@ -249,21 +251,18 @@ focused tests and captures for the affected frames.
 
 ### CI, merge and release verification
 
-Use `node scripts/ciChangeScope.mjs --base origin/main` for the branch.
-Skip the Replay rows when it reports no Replay inputs. These checks do not
-expand the local task above.
-
-| Scope | Check |
-|---|---|
-| Full offline suite | `npm run verify:all` |
-| Full browser suite | `npm run verify:browser` |
-| Renderer, `replay/`, layout, camera, fonts, Replay motion | `npm run verify:replay-offline`. Explain any `fixtures/replay-snapshots/` diff with `node scripts/explainLayoutChange.mjs --baseline-root <main checkout>`. |
-| Shared Replay or layout | `npm run verify:corpus` against a main checkout. |
-| Relation drawing | `npm run verify:renderer-browser` |
-| Replay inputs before merge | `npm run verify:browser-visual` on macOS against the PR head. |
-| Renderer, layout, worker or font | `npm run verify:renderer-performance -- --baseline-root <main checkout>`. Fix any slowdown. Never weaken the fixture, timing boundary or budget. Budget changes need Francis. |
-| Release | `npm run release:check` plus renderer performance. |
-
+- `node scripts/ciChangeScope.mjs --base origin/main` shows which tests and
+  checks the branch needs. GitHub requires **Relevant checks**, the combined
+  outcome of that selection. Look at the actual PR results before merging.
+  Do not repeat passing CI jobs locally.
+- If the plan lists **local painted Replay**, run `npm run verify:browser-visual`
+  on macOS against the PR head. Explain any layout snapshot diff with
+  `node scripts/explainLayoutChange.mjs --baseline-root <main checkout>`.
+- Keep failure evidence outside the checkout. Report what actually ran and
+  any gaps. Never weaken a performance fixture, measurement or budget.
+  Budget changes need Francis.
+- For a release, run `npm run release:check` and
+  `npm run verify:renderer-performance -- --baseline-root <main checkout>`.
 - Fix a failing Replay, visual or camera check; do not list it. Never narrow a
   rule, add a carve-out or rewrite a test so that it accepts a shape Francis has
   not accepted.
@@ -327,7 +326,6 @@ Each rule here was broken at least twice. Drop a row once its mistake can no lon
 | A batch review page prints every known fault on its tree. | `scripts/buildReplayReview.mjs`; `tests/buildReplayReview.test.mjs` |
 | A review page compares the change with current main. | `scripts/buildReplayComparison.mjs` refuses a candidate that lacks the baseline commit; building the baseline from current main is judgment |
 | A review page shows at most 4 cases, each with one short line. | `checkCaseList` in `scripts/buildReplayComparison.mjs`; `tests/replayComparisonPage.test.mjs` |
-| Before saying a PR's checks pass, read its CI result (`gh pr checks`); local gates do not cover CI's corpus records. | Judgment |
 | Before describing an outside tool or product Francis names (Jev is TypeSafe AI's model), look it up; never assume what it is. | Judgment |
 | Before calling a change clean, step through its changed frames in the real renderer; an improving metric can hide a regression. | Judgment |
 | Before listing open work, read ROADMAP's current work order and Explicitly Not Active; never relist what Francis settled. | Judgment |
