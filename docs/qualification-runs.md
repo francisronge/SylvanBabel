@@ -5,6 +5,23 @@ rules that govern qualification batches are in `CONTEXT.md`.
 
 ## Accounts
 
+For batches, put the selected provider’s API key in the shell, `.env.local` or
+`.env` in the project root, in that order of precedence. Production reads only
+the environment. API usage is billed to the key’s account. No runner tries
+another credential if the selected one is missing or rejected.
+
+| Batch provider | Credential | Default model | Default effort |
+|---|---|---|---|
+| `anthropic` | `ANTHROPIC_API_KEY` | `anthropic:claude-opus-5-6` | medium |
+| `openai` | `OPENAI_API_KEY` | `openai:gpt-6.1-sol` | high |
+| `google` | `GEMINI_API_KEY` | `google:gemini-4-neon` | high |
+| `anthropic-keychain` | macOS Keychain item `Babel Anthropic API` | `anthropic:claude-opus-5-6` | medium |
+| `codex` | ChatGPT subscription login | `openai:gpt-6.1-sol` | high |
+
+**Existing batch scripts** using the Keychain need `--provider anthropic-keychain`.
+The one-off qualification commands retain their existing defaults. For project
+qualification runs, use these accounts unless the user explicitly authorizes another.
+
 - OpenAI: `npm run qualification:codex` with the user's Codex (ChatGPT
   subscription) login. Never substitute API-key requests or a paid fallback
   without the user's explicit authorization.
@@ -27,8 +44,13 @@ npm run babel:batch -- --sentences sentences.txt \
   --out /tmp/babel-batch --run --render
 ```
 
-The workbench is Minimalism-only. It writes one
-artifact directory per sentence, preserves the exact request, raw response,
+To use Gemini or OpenAI, replace the provider line with `--provider google` or
+`--provider openai` and omit the Claude model and effort. The OpenAI API also
+accepts `openai:gpt-6-astra` and `openai:gpt-6-sol`. GPT-6.3 Astra and
+`ultra` effort are available only through Codex on supported models.
+Gemini accepts `low`, `medium`, `high` and `xhigh` for `--effort`.
+
+The workbench writes one artifact directory per sentence, preserves the exact request, raw response,
 normalized analyses and provenance, and records the batch in `batch.json`.
 Without `--run` it prepares those requests without credentials or network access.
 `--render` captures every successful analysis and Replay frame through the real
@@ -75,9 +97,15 @@ These are subscription development checks, not verification of the public API
 route or proof that the backend behaves identically to the paid API.
 
 The Anthropic runner sends the request Babel's Anthropic route builds, adding only
-`stream: true`. It reads the key from the Keychain into memory and never writes it.
+`stream: true`. The one-off command reads the Keychain by default. Pass
+`--env-key` to use `ANTHROPIC_API_KEY` instead.
 
-Both runners use Minimalism and send Babel's prompts unchanged. They apply Babel's spelling check
+The OpenAI Responses and Gemini Interactions APIs run in the background with
+`store: true`. The provider stores the job. Babel submits one generation per
+sentence and polls its ID until it finishes. Each run saves the final response
+in `response.json` and the extracted text in `output.txt`.
+
+All runners send Babel's prompts unchanged. They apply Babel's spelling check
 through `contractQualification/spelloutArtifacts.js`. The analyses that pass
 become one attempt over their shared word list; each analysis that fails is
 recorded as its own attempt, and `spellout.json` keeps the alignment. (The app
@@ -88,13 +116,13 @@ analysis, and qualification still records it as failed.)
 ## Artifacts
 
 Every output directory, its new parents and every artifact are readable only by
-the owner. Artifacts include the exact request, source fingerprint, received SSE
-bytes, terminal provider response and usage, extracted output and Babel's usual
-inspection evidence. Only a provider-confirmed complete response enters Babel
-processing; partial output stays in `output.txt` and `response.sse`, and
-cancellation saves what has arrived. There is no client-imposed time limit.
+the owner. Artifacts include the exact request, source fingerprint, provider
+response and usage, extracted output and Babel's usual inspection evidence.
+Only a provider-confirmed complete response enters Babel processing.
+Anthropic and Codex stream to `response.sse` and keep any partial output
+on cancellation. There is no client-imposed time limit.
 
-- `transport-diagnostics.ndjson` is appended during the request: five-second
+- Streaming runs append to `transport-diagnostics.ndjson` with five-second
   checkpoints, provider and request IDs, HTTP/TLS lifecycle events, known
   socket-error codes, cancellation and local runner failures. It survives a
   killed runner. It excludes credentials, cookies, socket addresses and arbitrary
@@ -104,9 +132,10 @@ cancellation saves what has arrived. There is no client-imposed time limit.
   or invented usage is added.
 - Receipts record a hypothetical API cost in USD from dated, sourced Standard
   global rates, with provider-specific cache accounting (reasoning is already in
-  output tokens). Missing usage stays unpriced; missing cache details give a
-  range. Retained estimates keep their pricing date when rates change. For Codex this is not a subscription charge; for Anthropic it estimates
-  the credit charge, and the Console shows the actual one.
+  output tokens). Missing usage or unverified rates (including Gemini) stay
+  unpriced. Missing cache details give a range. Retained estimates keep their
+  pricing date when rates change. Codex estimates show what the API would
+  have cost. For API runs, check the provider’s billing dashboard for charges.
 
 The runners work from a local or private remote checkout with Node 24 and
 `npm ci`; they do not provision a machine or copy a login.

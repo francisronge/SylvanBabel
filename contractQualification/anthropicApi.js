@@ -61,9 +61,10 @@ export const readAnthropicApiKey = ({
 
 const COMPLETED_STOP_REASONS = new Set(['end_turn']);
 
-/** One request, no retries and no model fallbacks. Archive each received byte chunk
- * before interpreting it. Completion requires message_stop after an end_turn stop reason;
- * EOF, max_tokens and refusals are not complete analyses.
+/** One request, no retries and no model fallbacks. Archive each successful stream chunk
+ * before interpreting it. Check HTTP errors for echoed credentials first.
+ * Completion requires message_stop after end_turn. EOF, max_tokens and refusals
+ * are not complete analyses.
  * fetchImpl/onBytes allow offline transport tests without replacing Babel processing.
  */
 export const requestAnthropicQualification = async ({
@@ -108,6 +109,16 @@ export const requestAnthropicQualification = async ({
     phase = 'archive-headers';
     onHeaders(qualificationResponseHeaders(http));
     if (!http.body) return result('failed', 'Response has no body.', { phase, reason: 'missing_body' });
+    if (!http.ok) {
+      // A rejected key may span chunks. Inspect the complete error before archiving any bytes.
+      phase = 'read-stream';
+      const bytes = Buffer.from(await http.arrayBuffer());
+      phase = 'archive-bytes';
+      const echoed = bytes.includes(apiKey);
+      if (!echoed) onBytes(bytes);
+      return result('failed', `Provider HTTP ${http.status}; ${echoed ? 'credential echo omitted' : 'see raw response bytes'}.`,
+        { phase: 'request', reason: 'http_error' });
+    }
     reader = http.body.getReader();
     const decoder = new TextDecoder('utf-8', { fatal: true });
     let buffer = '';
@@ -150,13 +161,10 @@ export const requestAnthropicQualification = async ({
       }
       phase = 'archive-bytes';
       onBytes(Buffer.from(value));
-      if (!http.ok) continue;
       phase = 'decode-stream';
       buffer = drainSseEvents(buffer + decoder.decode(value, { stream: true }), acceptEvent);
       if (terminalEvent || protocolError) break;
     }
-    if (!http.ok) return result('failed', `Provider HTTP ${http.status}; see raw response bytes.`,
-      { phase: 'request', reason: 'http_error' });
     if (protocolError) return result('failed', protocolError, { phase: 'decode-stream', reason: 'invalid_event' });
     if (!terminalEvent) return result('interrupted', 'Stream ended without message_stop.',
       { phase: 'read-stream', reason: 'eof_without_terminal', cancelled: Boolean(signal?.aborted) });

@@ -1,23 +1,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { execFileSync } from 'node:child_process';
 import { Agent } from 'undici';
 
 import { buildAnthropicQualificationRequest, readAnthropicApiKey, requestAnthropicQualification,
   ANTHROPIC_API_VERSION, ANTHROPIC_MESSAGES_URL, DEFAULT_ANTHROPIC_KEYCHAIN_SERVICE,
   QUALIFICATION_FRAMEWORK } from '../contractQualification/anthropicApi.js';
-import { writeSpelloutAttempts } from '../contractQualification/spelloutArtifacts.js';
+import { prepareApiRun } from '../contractQualification/apiRun.js';
 import { hashQualificationBytes, stableQualificationJson } from '../contractQualification/run.js';
 import { createQualificationTelemetry, qualificationTransportError } from '../contractQualification/telemetry.js';
 import { createTransportDiagnostics } from '../contractQualification/transportDiagnostics.js';
 import { estimateApiTokenCost } from '../contractQualification/apiCost.js';
-import { describeInputTokenization } from '../server/babelParser/generationRecord.js';
 
-const repoRoot = path.resolve(import.meta.dirname, '..');
 const { values } = parseArgs({ options: {
   sentence: { type: 'string' }, model: { type: 'string' },
-  effort: { type: 'string' }, out: { type: 'string' }, 'keychain-service': { type: 'string' },
+  effort: { type: 'string' }, out: { type: 'string' }, 'keychain-service': { type: 'string' }, 'env-key': { type: 'boolean' },
   'working-tree': { type: 'boolean', default: false },
   run: { type: 'boolean', default: false }, help: { type: 'boolean', default: false }
 } });
@@ -26,11 +23,12 @@ if (values.help) {
   console.log(`Babel-only generation through the Anthropic Messages API.
   --sentence TEXT
   [--model anthropic:claude-opus-5-6|anthropic:claude-opus-5-5|anthropic:claude-opus-5|anthropic:claude-fable-5-1|anthropic:claude-fable-5-2]
-  --out NEW_DIRECTORY [--effort medium] [--keychain-service NAME] [--run]
+  --out NEW_DIRECTORY [--effort medium] [--keychain-service NAME | --env-key] [--run]
 Without --run, only saves the exact request and contract fingerprint; no key or network access.
 Each invocation makes at most one request. No retries, model fallbacks, tools or agent context.
 The default is Claude Opus 5.6 at medium effort, as public Babel sends. The API key is read from the macOS Keychain
 item "${DEFAULT_ANTHROPIC_KEYCHAIN_SERVICE}"; usage is billed to that key's Console organization.
+Use --env-key to read ANTHROPIC_API_KEY instead. Neither source falls back to the other.
 Requires committed contract sources unless --working-tree explicitly fingerprints current sources.
 Build Replay review with:
   npm run qualification:review -- --run NEW_DIRECTORY`);
@@ -38,39 +36,19 @@ Build Replay review with:
 }
 
 const { body, selection } = buildAnthropicQualificationRequest(values);
-if (!values.out) throw new Error('--out must name a new artifact directory.');
+if (values['env-key'] && values['keychain-service'] !== undefined) throw new Error('Choose one Anthropic credential source.');
 const keychainService = values['keychain-service'] || DEFAULT_ANTHROPIC_KEYCHAIN_SERVICE;
-const outputPath = path.resolve(values.out);
-// Artifacts hold sentences, exact requests and model output. Everything this run and its
-// fingerprint child create, including new parent directories, is readable only by the owner.
-process.umask(0o077);
-fs.mkdirSync(path.dirname(outputPath), { recursive: true });
-fs.mkdirSync(outputPath, { mode: 0o700 }); // Refuse reuse before any generation can occur.
-const writeJson = (name, value) => fs.writeFileSync(path.join(outputPath, name), stableQualificationJson(value));
-const requestBytes = Buffer.from(JSON.stringify(body), 'utf8');
-fs.writeFileSync(path.join(outputPath, 'request.json'), requestBytes);
-execFileSync(process.execPath, [path.join(repoRoot, 'scripts/captureContractFingerprint.mjs'),
-  '--out', path.join(outputPath, 'contract.manifest.json'), '--label', 'anthropic-api-babel-only',
-  ...(values['working-tree'] ? ['--allow-working-tree'] : [])
-], { cwd: repoRoot, stdio: ['ignore', 'ignore', 'inherit'] });
-const contract = JSON.parse(fs.readFileSync(path.join(outputPath, 'contract.manifest.json'), 'utf8'));
-const receipt = {
-  schemaVersion: 1,
+const { outputPath, writeJson, receipt, processOutput, readApiKey } = prepareApiRun({
+  values, body, selection, framework: QUALIFICATION_FRAMEWORK,
   transport: 'anthropic-api', endpoint: ANTHROPIC_MESSAGES_URL, anthropicVersion: ANTHROPIC_API_VERSION,
-  request: { sentence: values.sentence, framework: QUALIFICATION_FRAMEWORK,
-    inputTokenization: describeInputTokenization(), model: selection },
-  requestBody: { artifact: 'request.json', sha256: hashQualificationBytes(requestBytes) },
-  contract,
-  transportDifferencesFromBabelRoute: { stream: 'true; Babel\'s Anthropic route waits for one non-streaming response' },
-  modelFallbacks: 'none requested', credential: { source: 'macOS Keychain', service: keychainService },
-  billing: 'Claude Console organization of the API key; the actual charge is shown in the Console',
-  agentContext: false, providerCallsMade: false, status: 'prepared'
-};
-writeJson('run-receipt.json', receipt);
-console.log(`Exact Babel request saved: ${path.join(outputPath, 'request.json')}`);
+  transportDifferencesFromBabelRoute: { stream: "true; Babel's Anthropic route waits for one non-streaming response" },
+  credential: values['env-key'] ? { source: 'environment', variable: 'ANTHROPIC_API_KEY' }
+    : { source: 'macOS Keychain', service: keychainService },
+  billing: 'Claude Console organization of the API key; the actual charge is shown in the Console'
+});
 
 if (values.run) {
-  const apiKey = readAnthropicApiKey({ service: keychainService });
+  const apiKey = readApiKey(() => readAnthropicApiKey({ service: keychainService }));
   const controller = new AbortController();
   const dispatcher = new Agent({ headersTimeout: 0, bodyTimeout: 0 });
   const rawPath = path.join(outputPath, 'response.sse');
@@ -118,13 +96,7 @@ if (values.run) {
     // Incomplete transport must never enter delimiter repair or masquerade as a complete analysis.
     if (result.status === 'completed') {
       runnerPhase = 'babel-processing';
-      const processingStart = performance.now();
-      const written = writeSpelloutAttempts({ outputPath, sentence: values.sentence, framework: QUALIFICATION_FRAMEWORK, model: selection, text });
-      receipt.processingDurationMs = Math.round((performance.now() - processingStart) * 1000) / 1000;
-      receipt.attempts = written.map(artifacts => ({ attemptId: artifacts.reviewEntry.attemptId, outcome: artifacts.receipt.outcome }));
-      writeJson('review-manifest.json', { schemaVersion: 1, entries: written.map(artifacts => artifacts.reviewEntry) });
-      written.forEach(artifacts => console.log(`Babel processing (${artifacts.reviewEntry.attemptId}): ${artifacts.receipt.outcome.status}`));
-      if (written.some(artifacts => artifacts.receipt.outcome.status === 'failed')) process.exitCode = 1;
+      processOutput(text);
     } else {
       process.exitCode = 1;
       console.error(result.error);
