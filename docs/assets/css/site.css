@@ -155,7 +155,7 @@ td img { min-width: 260px; }
 .what section:first-child h2 { font-size: 52px; line-height: 1; letter-spacing: -0.032em; }
 .when span { display: block; font-size: 16px; white-space: nowrap; }
 .what section + section { margin-top: 84px; }
-.entry p, .archive p { max-width: 34em; margin-bottom: 0; color: var(--soft); }
+.entry p { max-width: 34em; margin-bottom: 0; color: var(--soft); }
 .entry:is(:hover, :focus-visible) h2, .on { color: var(--mint); }
 .entry:is(:hover, :focus-visible) .on { color: #fff; }
 [data-figure="rename"] { min-height: 340px; }
@@ -170,21 +170,11 @@ td img { min-width: 260px; }
 .few .mark { flex: 1; min-width: 0; }
 .few .mark h3 { display: none; }
 
-.archive { padding: 34px 0 0 200px; border-top: 1px solid var(--line); }
-.home .archive h2 { font-size: 22px; letter-spacing: -0.008em; }
-.archive p { margin-bottom: 0; font-size: 18px; line-height: 1.5; }
-.archive ol { margin: 28px 0 0; padding: 0; list-style: none; }
-.archive li { display: flex; justify-content: space-between; gap: 24px; margin: 0; padding: 13px 0; border-top: 1px solid var(--line); }
-.archive li a { color: var(--ink); text-decoration: none; }
-.archive li a:hover, .archive li a:focus-visible { color: var(--mint); }
-.archive li span { flex: none; color: var(--soft); }
-
 @media (max-width: 960px) {
   .stage, .brief .stage { display: flex; flex-direction: column; }
   .pieces > li { grid-template-columns: 146px minmax(0, 1fr); }
   .brief .canvas { margin: 0; }
   .hung .drawing:nth-child(n + 4) { display: none; }
-  .home .archive { padding-left: 174px; }
   .canvas { height: 520px; }
   .used { max-width: 460px; }
 }
@@ -236,9 +226,6 @@ td img { min-width: 260px; }
   .what section:first-child h2 { font-size: 38px; }
   .hung { --k: 0.34; gap: 14px; }
   .few .mark:nth-child(n + 4) { display: none; }
-  .home .archive { padding-left: 0; }
-  .archive li { display: block; }
-  .archive li span { display: block; font-size: 16.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

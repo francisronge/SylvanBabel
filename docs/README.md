@@ -47,10 +47,9 @@ The public artifact is [`docs/research/relation-orchard/`](research/relation-orc
 [`docs/index.md`](index.md) and [`docs/research/`](research/index.md) are the
 published research site (GitHub Pages); its front page lists
 [`_data/research.yml`](_data/research.yml). `docs/play/` is the copy of public
-Babel the README opens, built by `npm run readme:play`. The site's
-[archive](research/archive/index.md) keeps earlier Codex-generated papers as
-project history. Two dated studies sit beside them and record the state they
-measured:
+Babel the README opens, built by `npm run readme:play`.
+
+Two dated studies record the state they measured:
 
 - [`input-segmentation.md`](research/input-segmentation.md): how Babel split
   input into tokens (17 Oct 2026). Babel no longer tokenizes before the model

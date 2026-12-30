@@ -2,10 +2,9 @@
 
 This folder holds research harness helpers. Nothing in the app imports them.
 
-- `helpers/loadPlaywright.cjs` loads Playwright's Chromium for browser
-  harnesses (`scripts/verifyRelationOrchard.cjs` and the research scripts under
-  `docs/research/data/`). Set `BABEL_CHROME_BIN` only when using a specific
-  local Chrome/Chromium executable.
+- `helpers/loadPlaywright.cjs` loads Playwright's Chromium for
+  `scripts/verifyRelationOrchard.cjs`. Set `BABEL_CHROME_BIN` only when using a
+  specific local Chrome/Chromium executable.
 
 Current topology:
 
@@ -17,7 +16,4 @@ GPT and Claude routes with server-default models) were deleted with those
 routes, as was the `capture_flavor_mixed10.cjs` UI warm-up once its selectors,
 the Replay panel and the `derivationSteps` and `resolvedVisualRelations` fields
 it read no longer existed; they remain in Git history. Historical, stale,
-costly, or one-off harnesses live outside the current harness surface. The old
-100-tree dual-route gauntlet is historical evidence for published research,
-not a current runnable default; its local-only working copy belongs under
-`.local-tests/legacy-harnesses/`.
+costly, or one-off harnesses live outside the current harness surface.
