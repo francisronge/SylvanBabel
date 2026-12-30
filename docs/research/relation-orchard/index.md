@@ -7,7 +7,6 @@ permalink: /research/relation-orchard/
   <a class="btn" href="/SylvanBabel/">Research home</a>
   <a class="btn" href="/SylvanBabel/research/">Current work</a>
   <a class="btn" href="./orchard.html">Relation Orchard</a>
-  <a class="btn" href="/SylvanBabel/research/archive/">Archive</a>
 </nav>
 
 <div class="paper-hero">
