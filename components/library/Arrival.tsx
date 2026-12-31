@@ -1,13 +1,17 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import {
-  ARRIVAL_DISTANCE, CASE, EYE, HEIGHT, SIDE, SLOTS, WIDTH, bindingSetback, fieldOfView,
+  ARRIVAL_DISTANCE, CASE, EYE, HEIGHT, ROOM, SIDE, SLOTS, WIDTH, arrivalDoorway, bindingSetback, fieldOfView,
   inscription, renderDensity, slotAt, slotX, slotY,
 } from './scene/architecture.ts';
+
+// The Hexagon of Tongues has a fixed shelf count even while its
+// catalogue is in flight. Personal galleries use their actual listings.
+export const HUNDRED_PREVIEW=100;
 
 // The sheet holds the room, then a quarter-height strip with the light
 // field and foreground, then all 128 bindings in four rows. Only the local
 // listing supplies their order. Neither titles nor IDs enter the cache.
-const wide='/library/arrival.webp?bindings=3';
+const wide='/library/arrival.webp?bindings=4';
 const narrow='/library/arrival-portrait.webp?bindings=3';
 const cellWidth=32,cellHeight=112,columns=32;
 const portraitAspect=.8;
@@ -17,7 +21,7 @@ type Entry={id:string};
 
 // Draw at the live camera's pixel density, in one paint, so even a slow
 // decode cannot show an empty shelf behind the saved bindings.
-function expose(sheet:HTMLImageElement,layer:HTMLCanvasElement,entries:Entry[],w:number,h:number,height:number) {
+function expose(sheet:HTMLImageElement,layer:HTMLCanvasElement,entries:Entry[],nextCount:number,w:number,h:number,height:number) {
   const width=sheet.naturalWidth,room=(sheet.naturalHeight-4*cellHeight)/1.25;
   sheet.style.width=50*width/room+'%';
   const density=renderDensity(w,h,devicePixelRatio||1);
@@ -29,6 +33,24 @@ function expose(sheet:HTMLImageElement,layer:HTMLCanvasElement,entries:Entry[],w
   pen.setTransform(sx,0,0,sy,layer.width/2,layer.height/2);
   const span=height*width/room;
   pen.drawImage(sheet,0,0,width,room,-span/2,-height/2,span,height);
+  if(width>room&&nextCount){
+    // The facing case in the next room is parallel to our own. Project
+    // its slots from the same eye, one passage farther along world Z.
+    const box=arrivalDoorway(room),scale=height/room;
+    const step=height/(2*lens*(ARRIVAL_DISTANCE+CASE+ROOM*Math.cos(SIDE)));
+    pen.save();
+    pen.beginPath();
+    for(let i=0;i<Math.min(nextCount,SLOTS);i++){
+      const {wall,row,column}=slotAt(i);
+      if(wall!==1)continue;
+      pen.rect((slotX(column)-WIDTH/2-ROOM*Math.sin(SIDE))*step,
+        (EYE-slotY(row)-HEIGHT/2)*step,WIDTH*step,HEIGHT*step);
+    }
+    pen.clip();
+    pen.drawImage(sheet,box.left,box.top,box.width,box.height,
+      (box.x-width/2)*scale,(box.y-room/2)*scale,box.width*scale,box.height*scale);
+    pen.restore();
+  }
   pen.beginPath();
   for(let i=0;i<Math.min(entries.length,SLOTS);i++){
     const {wall,row,column}=slotAt(i);
@@ -66,7 +88,7 @@ function expose(sheet:HTMLImageElement,layer:HTMLCanvasElement,entries:Entry[],w
   layer.hidden=false;
 }
 
-export function Arrival({entries,live=false}:{entries:Entry[]|undefined;live?:boolean}) {
+export function Arrival({entries,nextCount,live=false}:{entries:Entry[]|undefined;nextCount:number;live?:boolean}) {
   const picture=useRef<HTMLDivElement>(null);
   const image=useRef<HTMLImageElement>(null);
   const layer=useRef<HTMLCanvasElement>(null);
@@ -88,7 +110,7 @@ export function Arrival({entries,live=false}:{entries:Entry[]|undefined;live?:bo
       // the correct scale until a wider one has finished decoding.
       setPlate(current=>w<height*portraitAspect?current??narrow:wide);
       if(entries&&sheet?.complete&&sheet.naturalWidth){
-        expose(sheet,cover,entries,w,h,height);
+        expose(sheet,cover,entries,nextCount,w,h,height);
         drawnWidth=w;
         drawnHeight=h;
         source=sheet.currentSrc;
@@ -99,7 +121,7 @@ export function Arrival({entries,live=false}:{entries:Entry[]|undefined;live?:bo
     const observer=typeof ResizeObserver==='undefined'?null:new ResizeObserver(fit);
     observer?.observe(frame);
     return ()=>{observer?.disconnect();sheet?.removeEventListener('load',fit);};
-  },[visible,entries,plate]);
+  },[visible,entries,nextCount,plate]);
   useLayoutEffect(()=>{
     if(!live||!visible)return;
     // Only dissolve an exposure the reader has already seen.

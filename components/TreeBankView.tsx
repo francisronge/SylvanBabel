@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { lazyView } from './lazyView.ts';
-import { Arrival } from './library/Arrival';
+import { Arrival, HUNDRED_PREVIEW } from './library/Arrival';
+import { SLOTS } from './library/scene/architecture.ts';
 import { Trash2 } from 'lucide-react';
 import type { TreeBankEntrySummary } from '../services/treeBankStore.ts';
 import type { Book, Gallery } from '../services/libraryShelf.ts';
@@ -40,7 +41,7 @@ export interface TreeBankViewProps {
 
 // While the library chunk is in flight, accept the same shortcut and
 // let the browser edit real text (including paste and composition).
-function OpeningLibrary({query,change,entries}:{entries:Book[]|undefined;query?:string;change:(value?:string)=>void}) {
+function OpeningLibrary({query,change,entries,firstGallery}:{entries:Book[]|undefined;firstGallery?:string;query?:string;change:(value?:string)=>void}) {
   useEffect(()=>{
     function key(event:KeyboardEvent) {
       if(event.key!=='/'||event.defaultPrevented||event.isComposing||event.ctrlKey||event.altKey||event.metaKey)return;
@@ -51,8 +52,12 @@ function OpeningLibrary({query,change,entries}:{entries:Book[]|undefined;query?:
     window.addEventListener('keydown',key);
     return ()=>window.removeEventListener('keydown',key);
   },[change]);
+  // The next section of All trees comes before personal galleries and
+  // the Hexagon of Tongues, just as it does when walking the passage.
+  const nextCount=entries&&entries.length>SLOTS?entries.length-SLOTS:
+    firstGallery?entries?.filter(book=>book.gallery===firstGallery).length??0:HUNDRED_PREVIEW;
   return <div className="library-loading">
-    <Arrival entries={entries}/>
+    <Arrival entries={entries} nextCount={nextCount}/>
     {query!==undefined&&<input type="search" aria-label="Find a tree" autoFocus dir="auto" autoComplete="off"
       placeholder="Find a tree" spellCheck="false" value={query} onChange={e=>change(e.target.value)}
       onKeyDown={e=>{
@@ -67,7 +72,7 @@ export function TreeBankView(props: TreeBankViewProps) {
   const [lookup]=useState(props.lookup);
   const [query,setQuery]=useState<string>();
   return <div className="library-shell">
-    <Suspense fallback={<OpeningLibrary query={query} change={setQuery} entries={props.loading?undefined:props.entries}/>}>
+    <Suspense fallback={<OpeningLibrary query={query} change={setQuery} firstGallery={props.galleries?.[0]?.id} entries={props.loading?undefined:props.entries}/>}>
       <Library {...props} lookup={lookup} initialSearch={query}/>
     </Suspense>
   </div>;
