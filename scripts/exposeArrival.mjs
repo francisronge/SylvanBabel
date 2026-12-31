@@ -43,7 +43,7 @@ try {
     const data = await page.evaluate(async ({ file, width, room, quality, bindings }) => {
       const { makeWorld, setView } = await import('/components/library/scene/world.ts');
       const { ARRIVAL } = await import('/components/library/scene/route.ts');
-      const { fieldOfView } = await import('/components/library/scene/architecture.ts');
+      const { arrivalDoorway, fieldOfView, slotAt, SLOTS } = await import('/components/library/scene/architecture.ts');
       const canvas = document.createElement('canvas');
       const world = await makeWorld(canvas);
       world.resize(width, room, 1);
@@ -91,6 +91,18 @@ try {
       }
       pen.clearRect(width / 4, room, wide, high);
       pen.putImageData(mask, width / 4, room);
+      // The wide view sees one bookcase through the doorway. Store a
+      // second exposure of it beside the dies, including the lamp, jamb
+      // and railing in front. Arrival clips this to the occupied slots.
+      if (width > room) {
+        const { shelveHundred } = await import('/services/hundredTrees.ts');
+        const books = await shelveHundred();
+        const slots = Array.from({ length: SLOTS }, (_, i) => slotAt(i));
+        world.adjacent(-1).fill(slots, books.map(book => book.id));
+        world.paint();
+        const box = arrivalDoorway(room);
+        pen.drawImage(canvas, box.x, box.y, box.width, box.height, box.left, box.top, box.width, box.height);
+      }
       return pen.canvas.toDataURL('image/webp', quality).split(',')[1];
     }, { ...sheet, bindings: BINDINGS });
     const target = path.join(root, 'public/library', sheet.file + '.webp');

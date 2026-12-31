@@ -128,7 +128,7 @@ test('the saved spines come into view without a cut or a wait for the controls',
   await page.route('**/library/hand.glb',async route=>{await latch;await route.continue();});
   await page.emulateMedia({reducedMotion:'no-preference'});
   const portrait={width:390,height:844};
-  const landscape=page.viewportSize();
+  const landscape={width:1280,height:800};
   await page.setViewportSize(portrait);
   const plates=new Set();
   page.on('request',request=>{
@@ -141,7 +141,7 @@ test('the saved spines come into view without a cut or a wait for the controls',
     const opening=page.locator('.lib .lib-arrival');
     // Sample both exposures while the hand download is blocked.
     // The first two saves face the reader, with ordinary books in between.
-    const {fieldOfView,slotAt,spinePosition}=await import('../../components/library/scene/architecture.ts');
+    const {fieldOfView,slotAt,spinePosition,ROOM}=await import('../../components/library/scene/architecture.ts');
     const {ARRIVAL}=await import('../../components/library/scene/route.ts');
     const {PerspectiveCamera,Vector3}=await import('three');
     for(const size of [portrait,landscape]){
@@ -161,6 +161,13 @@ test('the saved spines come into view without a cut or a wait for the controls',
         const {x,y}=new Vector3().copy(spinePosition(slotAt(i))).project(eye);
         return [Math.round((1+x)*box.width/2),Math.round((1-y)*box.height/2)];
       });
+      // The middle row in the Hexagon of Tongues is visible through the
+      // doorway. Its bindings must already be green in the opening picture.
+      if(size===landscape){
+        const p=spinePosition({wall:1,row:2,column:12});
+        const point=new Vector3(p.x,p.y,p.z-ROOM).project(eye);
+        centres.push([Math.round((1+point.x)*box.width/2),Math.round((1-point.y)*box.height/2)]);
+      }
       async function greenInk(){
         const shot=await page.locator('.lib').screenshot();
         return page.evaluate(async({centres,src})=>{
@@ -180,12 +187,14 @@ test('the saved spines come into view without a cut or a wait for the controls',
         },{centres,src:'data:image/png;base64,'+shot.toString('base64')});
       }
       const greens=await greenInk();
-      assert.deepEqual(greens.map(g=>g>25),[true,true,false,false],'wrong green spines before the first draw '+greens);
+      assert.deepEqual(greens.slice(0,4).map(g=>g>25),[true,true,false,false],'wrong green spines before the first draw '+greens);
       if(size===landscape){
+        assert.ok(greens[4]>8,'the next room still shows ordinary bindings '+greens[4]);
         // A different binding in the same slot must already have its
         // own leather and die. The book count and its neighbour stay put.
         await page.evaluate(async bundle=>{
-          const {saveTreeBankEntry,removeTreeBankEntry}=await import('/services/treeBankStore.ts');
+          const {saveTreeBankEntry,removeTreeBankEntry,saveGallery}=await import('/services/treeBankStore.ts');
+          await saveGallery('Empty');
           await removeTreeBankEntry('book-1');
           const date=new Date(Date.UTC(2026,10,24)).toISOString();
           await saveTreeBankEntry({id:'second-1',bundle,sentence:bundle.sentence,framework:'minimalism',
@@ -195,6 +204,7 @@ test('the saved spines come into view without a cut or a wait for the controls',
         await click('Library, 2 saved');
         await opening.locator('img').evaluate(img=>img.decode());
         const next=await greenInk();
+        assert.ok(next[4]<0,'the empty personal gallery inherited the green row '+next[4]);
         assert.ok(Math.abs(next[0]-greens[0])<2&&next[1]>greens[1]+5,
           'first view substituted a sample binding '+JSON.stringify({greens,next}));
       }

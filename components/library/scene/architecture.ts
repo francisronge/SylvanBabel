@@ -12,6 +12,11 @@ export const LEVEL = 2.61;
 export const ROOM = 9.64;
 export const EYE = 1.53;
 export const ARRIVAL_DISTANCE = 2.077;
+// The wide arrival sheet stores a second exposure of the doorway next
+// to the four rows of spine dies. Coordinates are in sheet pixels.
+export const arrivalDoorway=(room:number)=>({
+  x:room*.4,y:room*7/16,width:room/5,height:room*3/16,left:1024,top:room*1.25,
+});
 export const LAMP_X = 1.79;
 export const LAMP_Y = 1.88;
 export const BASE = .16;

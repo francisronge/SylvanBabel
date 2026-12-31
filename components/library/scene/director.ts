@@ -46,7 +46,7 @@ type Shot = { seconds: number; draw: (t: number) => void; end?: () => void; open
 type Pose = { ref: VolumeRef; fraction: number; returning: boolean; carry?:Carry };
 type Bound = Extract<VolumeRef,{kind:'book'}>;
 type Shelving = {slot:Slot; ids:string[]; arrive:()=>void};
-type Shelves = {ids:string[];below?:boolean;next?:string[];previous?:string[]};
+type Shelves = {ids:string[];below?:boolean;next?:string[];previous?:string[];previewNext?:number};
 const LOWER_LIGHT=.82;
 const slotsFor=(ids:string[])=>ids.slice(0,SLOTS).map((_id,i)=>slotAt(i));
 const cover = new Box3(new Vector3(-.012,-HEIGHT*CRIMSON_FORMAT/2,-.042),
@@ -785,10 +785,11 @@ export async function enterLibrary(canvas: HTMLCanvasElement, events: Visitors, 
   function fillPassages() {
     passagesWait=false;
     if(!inventory)return;
-    const {ids,next=ids,previous=ids}=inventory;
+    const {ids,next=ids,previous=ids,previewNext}=inventory;
     world.invalidate();
     silver.invalidate();
-    world.adjacent(-1).fill(slotsFor(next),next);
+    if(previewNext)world.adjacent(-1).fill(Array.from({length:previewNext},(_,i)=>slotAt(i)));
+    else world.adjacent(-1).fill(slotsFor(next),next);
     world.adjacent(1).fill(slotsFor(previous),previous);
   }
   function setBooks(shelves:Shelves) {

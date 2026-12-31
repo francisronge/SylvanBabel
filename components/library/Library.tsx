@@ -17,7 +17,7 @@ import { readingLayout } from './scene/layout.ts';
 import { address } from './scene/libraryText.ts';
 import type { Director, Focus, VolumeRef } from './scene/director';
 import type { Destination } from './scene/pick';
-import { Arrival } from './Arrival';
+import { Arrival, HUNDRED_PREVIEW } from './Arrival';
 import { Catalogue } from './Catalogue';
 import { CatalogueTab, Folio } from './Folio';
 import { FIRST_ROOM, type Illustration } from './Engraving';
@@ -64,11 +64,12 @@ export default function Library(props:TreeBankViewProps & {initialSearch?:string
   const {entries,removed=EMPTY,galleries=NO_ROOMS,onOpen,onDelete,error}=props;
   const opening=props.opening||!!props.generating;
   const [hundred,setHundred]=useState(hundredShelved);
+  const [hundredFailed,setHundredFailed]=useState(false);
   useEffect(()=>{
     // Nothing waits for these. Without a network the building has a room less.
     if(props.loading)return;
     let here=true;
-    shelveHundred().then(books=>{if(here)setHundred(books);},()=>{});
+    shelveHundred().then(books=>{if(here)setHundred(books);},()=>{if(here)setHundredFailed(true);});
     return ()=>{here=false;};
   },[props.loading]);
   const rooms=useMemo(()=>[FIRST_ROOM,...galleries,...hundred.length?[HUNDRED]:[]],[galleries,hundred]);
@@ -245,8 +246,12 @@ export default function Library(props:TreeBankViewProps & {initialSearch?:string
   const inventory=useMemo(()=>{
     const ids=({id,section}:typeof location)=>shelf(id).slice(section*SLOTS,(section+1)*SLOTS).map(book=>book.id);
     return {ids:placed.map(book=>book.id),below:current===FALLEN,
-      next:ids(neighbours.next),previous:ids(neighbours.previous)};
-  },[neighbours,placed,current,shelf]);
+      next:ids(neighbours.next),previous:ids(neighbours.previous),
+      // Until the built-in catalogue loads, the last passage wraps to
+      // All trees. Preview its bindings without making them selectable.
+      previewNext:!hundred.length&&!hundredFailed&&current!==FALLEN&&neighbours.next.id===ALL&&neighbours.next.section===0
+        ?HUNDRED_PREVIEW:undefined};
+  },[neighbours,placed,current,shelf,hundred,hundredFailed]);
   function cross(passage:number) {
     // The corridor visible on arrival runs along negative world Z.
     const room=passage<0?neighbours.next:neighbours.previous;
@@ -587,7 +592,7 @@ export default function Library(props:TreeBankViewProps & {initialSearch?:string
       aria-description="Enter opens the catalogue. Press slash to search. Use arrow keys to look and W A S D to walk."/>
     {sheet&&<div className="lib-binding" aria-hidden="true" ref={node=>{node?.replaceChildren(sheet);}}/>}
     <span className="lib-hint" hidden ref={hint}/>
-    {ready!=='flat'&&mode==='gallery'&&<Arrival entries={props.loading?undefined:placed} live={ready==='scene'}/>}
+    {ready!=='flat'&&mode==='gallery'&&<Arrival entries={props.loading?undefined:placed} nextCount={inventory.previewNext??inventory.next.length} live={ready==='scene'}/>}
     {ready==='flat'&&!reading&&<div className="library-loading">
       <h2>The Library of Babel</h2><button ref={browse} onClick={catalogue}>Browse the catalogue</button>
     </div>}
