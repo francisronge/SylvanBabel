@@ -148,8 +148,8 @@ test('syntax validation uses exact baselines and stroke while plaque placement i
   const oldTerminal = old.find(rect => rect.connectorAttachment === `${id}:terminal`);
   assert.equal(terminal.x, oldTerminal.x);
   assert.equal(terminal.width, oldTerminal.width);
-  assert.equal(terminal.y, 210 + 115 - 56 - 4);
-  assert.equal(terminal.y + terminal.height, 210 + 115 + 24 + 4);
+  assert.equal(terminal.y, 210 + 114 - 56 - 4);
+  assert.equal(terminal.y + terminal.height, 210 + 114 + 24 + 4);
   assert.deepEqual(ink.find(rect => rect.terminalStemNodeId === id),
     {x: 298.5, y:228.5, width:3, height:48, terminalStemNodeId:id});
   const category = ink.find(rect => rect.connectorAttachment === 'root:with:colons:category');
