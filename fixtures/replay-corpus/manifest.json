@@ -78,7 +78,7 @@
       "id": "relative-clause-waiting-clearance",
       "source": "../replay-regressions/relative-clause-waiting-clearance.json",
       "mechanisms": ["multiple-roots", "ordinary-wrapper", "later-movement"],
-      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"b95c477bc34dd47d4305b4c43faf1163fc1efb84b64d32334f00a46678d73ced","to":"a8c28e6f9666632fbbd87e971b997a142847250b41f9b5ffdbc202cbc7cd9c7d"},
+      "allow": {"finalCoordinates":true,"completedWidthGrowth":true,"reason":"Francis approved the larger serif trial on 1 January 2027. Measured word widths shift the final horizontal spacing and widen completed trees by up to 0.69%. Rows, parents, Replay and relation plans stay the same.","from":"a8c28e6f9666632fbbd87e971b997a142847250b41f9b5ffdbc202cbc7cd9c7d","to":"e21aa0fd901aa91382614adea46ad82acd15ffcc90bec6cf0e2720b0753aea18"},
       "expect": {"minWorkspaceRoots": 2, "minMerges": 1, "minMovementMoments": 1}
     },
     {
@@ -208,7 +208,7 @@
       "source": "../showcase/movement.json",
       "selector": "/cases/5",
       "mechanisms": ["showcase"],
-      "allow": {"plan":true,"reason":"Relation audit (approved by Francis on 26 Dec 2026): Babel no longer adds gap labels, role captions beside known drawings or curves joining an ellipsis to its antecedent, and draws modifier forks and silenced ellipsis sites. Replay and the tree are unchanged.","from":"1a1ec5285437a33fdf971c702ce7ab04c2b53aa7c2f4c0b807d788f09cfe9a5a","to":"0b2896630983ec9d8280c521ae0adab31a09989b478e8ac6358ad9770fea0e06"}
+      "allow": {"finalCoordinates":true,"completedWidthGrowth":true,"reason":"Francis approved the larger serif trial on 1 January 2027. Measured word widths shift the final horizontal spacing and widen completed trees by up to 0.36%. Rows, parents, Replay and relation plans stay the same.","from":"0b2896630983ec9d8280c521ae0adab31a09989b478e8ac6358ad9770fea0e06","to":"f2a3ac05f00404826975086ac469cead722b2d0fc5c7dd7334bd9696cf358877"}
     },
     {
       "id": "showcase-53-en-object-control",
