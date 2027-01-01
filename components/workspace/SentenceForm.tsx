@@ -51,7 +51,7 @@ const SentenceForm: React.FC<SentenceFormProps> = ({ describedBy, inputRef, valu
       type="submit"
       aria-label={loading ? 'Analysing sentence' : 'Analyse sentence'}
       disabled={loading}
-      className="moss-gradient hover:brightness-110 disabled:opacity-60 text-white font-black w-16 h-16 md:w-20 md:h-20 rounded-2xl flex items-center justify-center shadow-[0_10px_20px_rgba(0,0,0,0.4)] active:scale-90 transition-all group shrink-0"
+      className="bg-gradient-to-br from-emerald-800 to-emerald-700 hover:brightness-110 disabled:opacity-60 text-white font-black w-16 h-16 md:w-20 md:h-20 rounded-2xl flex items-center justify-center shadow-[0_10px_20px_rgba(0,0,0,0.4)] active:scale-90 transition-all group shrink-0"
     >
       <AnalyzeGlyph drawing={loading} />
     </button>
