@@ -75,7 +75,7 @@ export const UI_CONTRAST_PAIRS = [
   { where: 'Replay construction line beside the heading', file: 'components/ReplayPanel.tsx', snippet: 'text-[12px] text-emerald-300/90', fg: 'emerald-300/90', bg: REPLAY_PANEL, min: TEXT },
   { where: 'Replay stage statement', file: 'components/ReplayPanel.tsx', snippet: 'leading-snug text-emerald-300/90', fg: 'emerald-300/90', bg: REPLAY_PANEL, min: TEXT },
   { where: 'Replay workspace names WS and LA', file: 'components/ReplayWorkspace.tsx', snippet: 'text-[15px] text-emerald-300', fg: 'emerald-300', bg: REPLAY_PANEL, min: TEXT },
-  { where: 'Replay step count', file: 'components/ReplayPanel.tsx', snippet: 'font-black uppercase text-emerald-500 tabular-nums', fg: 'emerald-500', bg: REPLAY_PANEL, min: TEXT },
+  { where: 'Replay step count', file: 'components/ReplayPanel.tsx', snippet: 'font-black uppercase text-emerald-500 select-none', fg: 'emerald-500', bg: REPLAY_PANEL, min: TEXT },
   { where: 'Replay workspace words', file: 'components/ReplayWorkspace.tsx', snippet: "'text-white/55' : 'text-emerald-50'", fg: 'emerald-50', bg: REPLAY_PANEL, min: TEXT },
   { where: 'Replay workspace silent words', file: 'components/ReplayWorkspace.tsx', snippet: "node.silent ? 'text-white/55'", fg: 'white/55', bg: REPLAY_PANEL, min: TEXT },
   { where: 'Replay workspace category labels', file: 'components/ReplayWorkspace.tsx', snippet: "marked ? '' : 'text-white/85'", fg: 'white/85', bg: REPLAY_PANEL, min: TEXT },
