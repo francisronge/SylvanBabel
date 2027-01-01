@@ -487,9 +487,12 @@ test('an arrow that already bends on main keeps main\'s pocket and curve', () =>
   assert(arrow, 'frame 25 shows claim 1:1');
   assert.deepEqual([arrow.box.x, arrow.box.y].map(value => Math.round(value * 100) / 100), [5025.86, 2019]);
   assert.equal(arrow.box.caseRoute, undefined, 'the plaque keeps main\'s plain route');
-  assert.deepEqual([arrow.curve.source, arrow.curve.control1, arrow.curve.control2, arrow.curve.target]
-    .map(point => [Math.round(point.x * 10) / 10, Math.round(point.y * 10) / 10]),
-  [[5921.2, 2074], [5845.2, 1998], [5593.9, 2055], [5517.9, 2131]]);
+  // The departure follows the left edge of “sent” when the word font changes.
+  // Keep the 8-unit gap, both 76-unit handles and the exact plaque end.
+  const x = arrow.cell.x - 8, y = arrow.cell.y + arrow.cell.height / 2;
+  const points = list => list.map(({ x, y }) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
+  assert.deepEqual(points([arrow.curve.source, arrow.curve.control1, arrow.curve.control2, arrow.curve.target]),
+    points([{ x, y }, { x: x - 76, y: y - 76 }, { x: 5593.9, y: 2055 }, { x: 5517.9, y: 2131 }]));
 });
 
 const recipe = TIER2_FACET_RECIPES.find(recipe => recipe.id === 'feature.dependency');

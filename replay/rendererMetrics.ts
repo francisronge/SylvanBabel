@@ -26,7 +26,7 @@ export const categoryLineBaselineY = (index: number, count: number) =>
 
 /** A terminal word or notation glyph below its leaf. */
 export const TERMINAL_LABEL = { baselineY: 114, fontSize: 68, fontWeight: 600, strokeWidth: 8 } as const;
-export const TERMINAL_FONT_FAMILY = "'Crimson Pro', 'EB Garamond', sans-serif";
+export const TERMINAL_FONT_FAMILY = "'Crimson Pro', 'EB Garamond', system-ui, sans-serif";
 export const TERMINAL_FONT = `italic ${TERMINAL_LABEL.fontWeight} ${TERMINAL_LABEL.fontSize}px ${TERMINAL_FONT_FAMILY}`;
 /** The italic word string Constituent Glyphing paints below a triangulated phrase. */
 export const TRIANGLE_WORDS = { baselineY: 155, fontSize: 52, fontWeight: 900, strokeWidth: 8 } as const;

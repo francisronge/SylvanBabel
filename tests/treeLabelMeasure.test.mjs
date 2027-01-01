@@ -42,7 +42,7 @@ function documentFixture(measure, measureCanvas) {
 }
 test('native styled measurement preserves complete text, ordered mixed indices and exact inherited style',()=>{
  const fixture=documentFixture(label=>{
-  assert.equal(label.style.font,"italic 600 68px 'Crimson Pro', 'EB Garamond', sans-serif");
+  assert.equal(label.style.font,"italic 600 68px 'Crimson Pro', 'EB Garamond', system-ui, sans-serif");
   assert.equal(label.attributes['text-anchor'],'middle');assert.equal(label.attributes.y,'114');
   assert.equal(label.textContent,'Book₁₀');
   assert.deepEqual(label.children.map(s=>s.textContent),['猫٢','j']);
@@ -94,7 +94,7 @@ const glyph = (ascent, descent) => ({width:100,actualBoundingBoxLeft:0,actualBou
 test('plain terminal uses its exact glyph height plus the full miter reach',()=>{
  const requests=[];
  const fixture=documentFixture(()=>({x:-67,y:59,width:138,height:70}),(text,context)=>{
-  requests.push(text);assert.equal(context.font,"italic 600 68px 'Crimson Pro', 'EB Garamond', sans-serif");
+  requests.push(text);assert.equal(context.font,"italic 600 68px 'Crimson Pro', 'EB Garamond', system-ui, sans-serif");
   assert.equal(context.textAlign,'left');assert.equal(context.textBaseline,'alphabetic');return glyph(41,0);
  });
  const measure=createTreeLabelMeasure(fixture.doc),run={kind:'terminal',text:'think',indices:[]};
