@@ -11,15 +11,30 @@ const families=new Map([
   ['JetBrains Mono',()=>import('@fontsource/jetbrains-mono/LICENSE?raw')],
 ]);
 const cache=new Map<string,Promise<string>>();
+// Preview and download share each font request. Recover once here so a
+// dropped response doesn't make the reader close and reopen Export.
+async function fontBytes(url:URL,retry=true):Promise<ArrayBuffer>{
+  let response:Response|undefined;
+  try{
+    response=await fetch(url);
+    if(!response.ok)throw new Error('Could not load the typeface.');
+    return await response.arrayBuffer();
+  }catch(error){
+    if(retry&&(!response||response.ok||response.status===408||response.status>=500)){
+      return fontBytes(url,false);
+    }
+    throw error;
+  }
+}
+
 function embedded(href:string,base:string){
   if(href.startsWith('data:'))return Promise.resolve(href);
   const url=new URL(href,base);
   if(url.origin!==location.origin)throw new Error('Could not include the typeface.');
   let request=cache.get(url.href);
   if(!request){
-    request=fetch(url).then(async response=>{
-      if(!response.ok)throw new Error('Could not load the typeface.');
-      const bytes=new Uint8Array(await response.arrayBuffer());
+    request=fontBytes(url).then(buffer=>{
+      const bytes=new Uint8Array(buffer);
       let binary='';
       for(const byte of bytes)binary+=String.fromCharCode(byte);
       return 'data:font/woff2;base64,'+btoa(binary);
