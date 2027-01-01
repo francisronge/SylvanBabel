@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { ALL, titleOf, type Book, type Gallery } from '../../services/libraryShelf.ts';
 
 export function Dialog({kind,heading,children,close,busy,returnTo}:{
@@ -44,8 +44,12 @@ export function MoveBooks({books,rooms,move}:{books:Book[];rooms:Gallery[];move:
   const [name,setName]=useState('');
   return <>
     <p>{books.length===1?titleOf(books[0]):books.length+' selected trees'}</p>
-    <div className="lib-options">{rooms.map(room=><button key={room.id} disabled={books.every(book=>(book.gallery??ALL)===room.id)}
-      onClick={()=>move(room)}>{room.name}</button>)}</div>
+    <div className="lib-options">{rooms.map(room=>{
+      const current=books.every(book=>(book.gallery??ALL)===room.id);
+      return <button key={room.id} disabled={current} aria-current={current||undefined} onClick={()=>move(room)}>
+        {room.name}{current&&<Check size={15} aria-hidden="true"/>}
+      </button>;
+    })}</div>
     <form onSubmit={e=>{e.preventDefault();move({name:name.trim()});}}>
       <input maxLength={80} aria-label="New gallery name" placeholder="New gallery" value={name} onChange={e=>setName(e.target.value)}/>
       <footer><button disabled={!name.trim()} className="lib-primary">Create and move</button></footer>
