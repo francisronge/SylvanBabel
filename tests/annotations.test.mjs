@@ -10,6 +10,7 @@ import { syntaxTerms, matchBook } from '../components/library/search.ts';
 import { prepareReplay } from '../replay/prepareReplay.ts';
 import { shownDerivation } from '../replay/foldPhrases.ts';
 import { flaw, layout, placeAt, places, restore } from '../components/annotations/json.ts';
+import { noteFontSize, NOTE_FONT_SIZE } from '../components/annotations/noteInk.ts';
 import { creditFor } from '../components/library/credit.ts';
 
 const mia = {id:'m',label:'D',children:[{id:'one',label:'N',word:'Mia',children:[]}],lineageId:'subject'};
@@ -127,6 +128,9 @@ test('the public link includes visible marks of this reading only and omits note
   assert.doesNotMatch(JSON.stringify(shared),/private|Mia saw Mia/);
 });
 
+test('a note saved beside the earlier words keeps its size, and a new one keeps its own',()=>{
+  assert.deepEqual([undefined,24,500,NOTE_FONT_SIZE].map(size=>noteFontSize({...note,size})),[60.48,24,60.48,NOTE_FONT_SIZE]);
+});
 test('a single-frame note follows its stage explanation when earlier relation steps change',()=>{
   const initial=fresh();
   const b={...initial,derivationStages:[{...stage(clause),relations:[{relation:'FeatureBundle',anchors:{host:'two'},values:{number:'dual'}}]}]};
