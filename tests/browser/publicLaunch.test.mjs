@@ -331,7 +331,7 @@ describe('public launch screens', () => {
         await illustration.waitFor();
         assert.equal(await illustration.evaluate(svg => svg.getAnimations({ subtree: true }).length), 0,
           'reduced motion keeps the failure illustration still');
-        assert.equal(await page.getByText('Awaiting Structural Genesis').count(), 0);
+        assert.equal(await page.getByText('Genesis', { exact: true }).count(), 0);
       });
 
       check('a pending analysis cannot create stranded copies and finishing it enables one edit', async (page, state, submit) => {
