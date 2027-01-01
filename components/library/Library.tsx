@@ -31,13 +31,13 @@ import { download } from './download';
 import { facsimile, type Plates } from './facsimile';
 import { paperTransform, type CloseUp, type Inspect } from './closeUp';
 import { Edition } from './Edition';
+import Export from './Export';
 import { CopyBook } from './CopyBook';
 import { Backups } from './Backups';
 import { HUNDRED, hundredShelved, inHundred, shelveHundred } from '../../services/hundredTrees.ts';
 import { backupDue, requestedFullBackup, sawBackups } from '../../services/libraryStorage.ts';
 
 const Share=lazyView(()=>import('./Share'));
-const Export=lazyView(()=>import('./Export'));
 
 const EMPTY:Book[]=[];
 const NO_ROOMS:Gallery[]=[];
@@ -699,9 +699,8 @@ export default function Library(props:TreeBankViewProps & {initialSearch?:string
       {panel.kind==='share'&&book&&<Suspense fallback={<p role="status">Preparing the link…</p>}>
         <Edition id={book.id} initial={print?.page.saved} start={analysisIndex}>{saved=><Share saved={saved}/>}</Edition>
       </Suspense>}
-      {panel.kind==='export'&&book&&<Suspense fallback={<p role="status">Preparing the tree…</p>}>
-        <Edition id={book.id} initial={print?.page.saved} start={analysisIndex}>{saved=><Export saved={saved} backup={inHundred(book.id)?undefined:()=>void run(()=>saveFile({ids:[book.id]}))}/>}</Edition>
-      </Suspense>}
+      {panel.kind==='export'&&book&&
+        <Edition id={book.id} initial={print?.page.saved} start={analysisIndex}>{saved=><Export saved={saved} backup={inHundred(book.id)?undefined:()=>void run(()=>saveFile({ids:[book.id]}))}/>}</Edition>}
       {problem&&<p role="alert">{problem}</p>}
     </Dialog>}
     {(problem&&!panel||error)&&<div role="alert" className="lib-message">{problem||error}</div>}

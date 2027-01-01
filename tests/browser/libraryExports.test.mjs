@@ -150,7 +150,7 @@ test('whole-library backup, scoped backup and import work without WebGL, includi
   assert.equal(await fresh.locator('.lib-title').count(),2);
 });
 
-test('Export recovers from a dropped font on the first preview of the telescope book in WebKit', {timeout:60_000},async t=>{
+test('Export opens without another script and recovers a dropped font on the telescope book in WebKit', {timeout:60_000},async t=>{
   const browser=await webkit.launch();
   t.after(()=>browser.close());
   const page=await browser.newPage({reducedMotion:'reduce'});
@@ -161,9 +161,14 @@ test('Export recovers from a dropped font on the first preview of the telescope 
   const click=name=>page.getByRole('button',{name,exact:true}).first().click();
   await click('Open catalogue');
   await click('Read I saw the man with the telescope.');
+  await page.locator('.lib-impression svg').first().waitFor();
+  // An open book may outlive its deployment. A missing module stays failed
+  // in WebKit's module map even if the same import is tried again.
   let dropped=false;
-  await page.route('**/*.woff2',route=>{
-    if(!dropped&&route.request().resourceType()==='fetch'){
+  await page.route('**/*',route=>{
+    const request=route.request();
+    if(request.resourceType()==='script')return route.abort('connectionreset');
+    if(!dropped&&request.resourceType()==='fetch'&&request.url().includes('.woff2')){
       dropped=true;
       return route.abort('connectionreset');
     }
@@ -171,7 +176,8 @@ test('Export recovers from a dropped font on the first preview of the telescope 
   });
   await click('Export');
   const dialog=page.getByRole('dialog',{name:'Export'});
-  await dialog.locator('canvas,[role="alert"]').first().waitFor();
+  await page.locator('dialog canvas,[role="alert"]').first().waitFor();
+  assert.ok(await dialog.isVisible(),await page.locator('body').innerText());
   assert.ok(dropped,'the export had to embed a font over an interrupted connection');
   assert.equal(await dialog.locator('canvas').count(),1,await dialog.innerText());
   const [file]=await Promise.all([page.waitForEvent('download'),click('Download PNG')]);
