@@ -150,8 +150,8 @@ const ReplayStepDetails: React.FC<{ details: StepDetails; playbackSteps: Playbac
           )}
           {macroStatement && (
             <div data-babel-replay-stage-context="true" className="sm:-mb-0.5">
-              {/* The stage's headline, at the size of a step's title. A phone keeps it smaller so it leaves the record its lines. */}
-              <p className="serif italic text-[14px] sm:text-[18px] leading-snug sm:leading-tight text-emerald-300/90">{macroStatement}</p>
+              {/* Keep the headline smaller on phones to leave space for the record. */}
+              <p className="serif italic text-[14px] sm:text-[20px] leading-snug sm:leading-tight text-emerald-300/90">{macroStatement}</p>
             </div>
           )}
           {activeDisplayDetailBlocks.length > 0 && (
@@ -165,7 +165,7 @@ const ReplayStepDetails: React.FC<{ details: StepDetails; playbackSteps: Playbac
                   )}
                   <div className="space-y-1" data-babel-stage-record={block.title === 'Stage Record' || undefined}>
                     {block.lines.map((line, lineIndex) => (
-                      <div key={`${block.title}-${lineIndex}`} className={`${activeStep?.replayKind === 'macro' ? 'text-[13px] leading-[1.5]' : 'text-[14px] sm:text-[15px] leading-relaxed'} text-white/85 whitespace-pre-line`}>
+                      <div key={`${block.title}-${lineIndex}`} className={`${activeStep?.replayKind === 'macro' ? 'text-[13px] sm:text-[14px] leading-[1.5]' : 'text-[14px] sm:text-[15px] leading-relaxed'} text-white/85 whitespace-pre-line`}>
                         {/* Run-in label: the record says what it is without a title line. */}
                       {activeStep?.replayKind === 'macro' && block.title === 'Stage Record' && lineIndex === 0 && (
                         <span data-babel-run-in="true" className="font-semibold text-emerald-300 mr-1.5">Stage record</span>
@@ -193,6 +193,14 @@ const ReplayStepDetails: React.FC<{ details: StepDetails; playbackSteps: Playbac
     </>
   );
 };
+
+// Quicksand has no tabular figures. Give each digit the same advance so
+// the following counters stay put when the frame changes from 11 to 12.
+function counterText(label: string) {
+  return label.split(/(\d)/).map((part, i) =>
+    i % 2 ? <span className="replay-digit" key={i}>{part}</span> : part
+  );
+}
 
 // Playback state and viewport measurement stay with the tree; this component
 // keeps the same panel root so its ref measures the visible controls directly.
@@ -266,12 +274,12 @@ const ReplayPanel: React.FC<ReplayPanelProps> = ({
         </button>
         {/* One line beside the controls; on a phone the stage and step take a second. */}
         <div data-babel-replay-count="true"
-          className="babel-replay-count flex-1 min-w-0 text-[11px] font-black uppercase text-emerald-500 tabular-nums select-none">
+          className="babel-replay-count flex-1 min-w-0 text-[11px] font-black uppercase text-emerald-500 select-none">
           <div>
             <ReplayGrowthMark level={replayGrowthLevel(activeStepIndex, playbackSteps.length)} complete={activeStepIndex >= playbackSteps.length - 1} />
             <p>
-              <span>Frame {activeStepIndex + 1}/{playbackSteps.length}</span>
-              {progress && <><i aria-hidden="true"> · </i><span>{progress}</span></>}
+              <span>{counterText(`Frame ${activeStepIndex + 1}/${playbackSteps.length}`)}</span>
+              {progress && <><i aria-hidden="true"> · </i><span>{counterText(progress)}</span></>}
             </p>
           </div>
         </div>

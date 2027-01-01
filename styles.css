@@ -141,12 +141,14 @@ body,
 /* The step count fills what the buttons leave: one line, then two, then the
    frame alone where an editor's tools share the row. */
 .babel-replay-count { container-type: inline-size; }
-.babel-replay-count > div { display: flex; align-items: center; gap: 12px; padding-left: 12px; letter-spacing: 0.3em; }
+.babel-replay-count > div { display: flex; align-items: center; gap: 12px; padding-left: 12px; letter-spacing: 0.18em; }
 .babel-replay-count p { white-space: nowrap; line-height: 1.5; }
+.babel-replay-count .replay-digit { display: inline-block; width: 0.82em; text-align: center; }
 @container (max-width: 395px) {
+  .babel-replay-count .replay-digit { width: 0.74em; }
   .babel-replay-count > div { gap: 9px; padding-left: 5px; font-size: 10px; letter-spacing: 0.1em; }
   .babel-replay-count i { display: none; }
-  .babel-replay-count span { display: block; }
+  .babel-replay-count p > span { display: block; }
 }
 @container (max-width: 157px) {
   .babel-replay-count svg { display: none; }
