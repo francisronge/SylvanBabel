@@ -1477,10 +1477,6 @@ Constrain images and videos to the parent width and preserve their intrinsic asp
   --tw-ordinal: ordinal;
   font-variant-numeric: var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction);
 }
-:where(.babel-render-mount) .tabular-nums {
-  --tw-numeric-spacing: tabular-nums;
-  font-variant-numeric: var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction);
-}
 :where(.babel-render-mount) .leading-5 {
   line-height: 1.25rem;
 }
@@ -1910,12 +1906,14 @@ Constrain images and videos to the parent width and preserve their intrinsic asp
 /* The step count fills what the buttons leave: one line, then two, then the
    frame alone where an editor's tools share the row. */
 :where(.babel-render-mount) .babel-replay-count { container-type: inline-size; }
-:where(.babel-render-mount) .babel-replay-count > div { display: flex; align-items: center; gap: 12px; padding-left: 12px; letter-spacing: 0.3em; }
+:where(.babel-render-mount) .babel-replay-count > div { display: flex; align-items: center; gap: 12px; padding-left: 12px; letter-spacing: 0.18em; }
 :where(.babel-render-mount) .babel-replay-count p { white-space: nowrap; line-height: 1.5; }
+:where(.babel-render-mount) .babel-replay-count .replay-digit { display: inline-block; width: 0.82em; text-align: center; }
 @container (max-width: 395px) {
+  :where(.babel-render-mount) .babel-replay-count .replay-digit { width: 0.74em; }
   :where(.babel-render-mount) .babel-replay-count > div { gap: 9px; padding-left: 5px; font-size: 10px; letter-spacing: 0.1em; }
   :where(.babel-render-mount) .babel-replay-count i { display: none; }
-  :where(.babel-render-mount) .babel-replay-count span { display: block; }
+  :where(.babel-render-mount) .babel-replay-count p > span { display: block; }
 }
 @container (max-width: 157px) {
   :where(.babel-render-mount) .babel-replay-count svg { display: none; }
@@ -2321,6 +2319,10 @@ Constrain images and videos to the parent width and preserve their intrinsic asp
 
   :where(.babel-render-mount) .sm\:text-\[18px\] {
     font-size: 18px;
+  }
+
+  :where(.babel-render-mount) .sm\:text-\[20px\] {
+    font-size: 20px;
   }
 
   :where(.babel-render-mount) .sm\:leading-tight {
