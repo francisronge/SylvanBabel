@@ -3,7 +3,8 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { normalizeParseBundle } from '../../server/babelParser/parseNormalization.js';
 import { contrast } from '../helpers/contrast.mjs';
-import { library, readExport, bundle, sentence } from '../helpers/libraryBrowser.mjs';
+import { webkit } from 'playwright';
+import { server, library, readExport, bundle, sentence } from '../helpers/libraryBrowser.mjs';
 
 test('a shared link opens the actual Replay offline and writes only when its reader chooses to save', {timeout:85_000},async t=>{
   const {page,browser,click}=await library(t,1,undefined,{},{...bundle,modelUsed:'Claude Opus 5.6'});
@@ -147,6 +148,35 @@ test('whole-library backup, scoped backup and import work without WebGL, includi
   await press('Open catalogue');
   await fresh.getByRole('button',{name:'Read Question 1'}).waitFor();
   assert.equal(await fresh.locator('.lib-title').count(),2);
+});
+
+test('Export recovers from a dropped font on the first preview of the telescope book in WebKit', {timeout:60_000},async t=>{
+  const browser=await webkit.launch();
+  t.after(()=>browser.close());
+  const page=await browser.newPage({reducedMotion:'reduce'});
+  await page.route('**/api/**',route=>route.abort());
+  await page.addInitScript(()=>localStorage.setItem('babel.library.starter','0'));
+  await page.goto(server.url);
+  await page.locator('.tree-bank-branch').click();
+  const click=name=>page.getByRole('button',{name,exact:true}).first().click();
+  await click('Open catalogue');
+  await click('Read I saw the man with the telescope.');
+  let dropped=false;
+  await page.route('**/*.woff2',route=>{
+    if(!dropped&&route.request().resourceType()==='fetch'){
+      dropped=true;
+      return route.abort('connectionreset');
+    }
+    return route.continue();
+  });
+  await click('Export');
+  const dialog=page.getByRole('dialog',{name:'Export'});
+  await dialog.locator('canvas,[role="alert"]').first().waitFor();
+  assert.ok(dropped,'the export had to embed a font over an interrupted connection');
+  assert.equal(await dialog.locator('canvas').count(),1,await dialog.innerText());
+  const [file]=await Promise.all([page.waitForEvent('download'),click('Download PNG')]);
+  const image=await readExport(file);
+  assert.deepEqual([image.readUInt32BE(16),image.readUInt32BE(20)],[3840,2160]);
 });
 
 test('an export follows the chosen painted Replay step, includes optional credit and saves portable, dark ink', {timeout:80_000},async t=>{
