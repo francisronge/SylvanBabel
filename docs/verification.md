@@ -185,6 +185,7 @@ selected job blocks the merge.
 | A document that supplies test data | The test that reads it, such as the Tier 2 recipe test. |
 | Batch or server code | Tests that import it or run the affected command. Parser inputs also select the parse contract check. |
 | Public app or Library | Tests that reach the changed module, typecheck for TypeScript, build for app inputs and browser specs that exercise the affected page. |
+| Only colours in an interface component or `styles.css` | The contrast test and a build. A new colour in `styles.css` also runs the spec that compares interface colours. The tree, the Library and its notes are judged by colour, so they keep their browser specs. |
 | Tree rendering, layout or Replay | Geometry, motion, browser and performance checks according to each check’s inputs. The plan flags painted Replay separately for macOS. |
 | A test, helper or exception | The affected test files and audits. Changes to exception lists also check for unapproved growth. |
 | CI rules | Workflow validation and routing tests. |
@@ -198,7 +199,7 @@ declare their page in `scripts/browserSuites.mjs`. Library specs marked
 in `tests/ciChangeScope.test.mjs` when introducing a new indirect input.
 
 CI distributes selected offline tests over up to eight jobs by measured cost.
-Browser tests run on up to three Linux and three macOS runners. The Library
+Browser tests run on up to three Linux and four macOS runners. The Library
 uses macOS for its GPU. Browser receipts must cover each selected spec once.
 Static geometry and Replay motion each use three shards and a merge that
 checks coverage and judges all findings together on the same Node release.

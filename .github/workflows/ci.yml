@@ -31,6 +31,8 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The merge commit and the revision it starts from, to see what changed in a file.
+          fetch-depth: 2
           persist-credentials: false
           sparse-checkout: |
             /*
@@ -61,7 +63,7 @@ jobs:
             exit 0
           fi
           gh api --paginate "repos/$REPOSITORY/pulls/$NUMBER/files" --jq '.[] | "\(.status)\t\(.filename)", (select(.previous_filename) | "\(.status)\t\(.previous_filename)")' > "$RUNNER_TEMP/files.txt"
-          node scripts/ciChangeScope.mjs --files "$RUNNER_TEMP/files.txt" --github-output
+          node scripts/ciChangeScope.mjs --files "$RUNNER_TEMP/files.txt" --before HEAD^1 --github-output
 
       - name: Check local links and source assets
         if: fromJSON(steps.scope.outputs.plan).links

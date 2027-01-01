@@ -6,6 +6,7 @@ import test, { describe, it } from 'node:test';
 import { execFileSync } from 'node:child_process';
 import { browserReach, browserSpecsFor, changeScope, ciPlan, replaySurface, replayCommandInputs, REPLAY_ENTRY_POINTS } from '../scripts/ciChangeScope.mjs';
 import { BROWSER_SPECS } from '../scripts/browserSuites.mjs';
+import { onlyColoursChanged } from '../scripts/colourChange.mjs';
 import { importClosure, isTypeOnlyImport } from '../scripts/importGraph.mjs';
 
 // The Replay half of a scope; the browser half has its own tests below.
@@ -247,6 +248,46 @@ describe('browser specs a change needs', () => {
   it('needs no browser for a deleted module, whose importers are changed too', () => {
     assert.deepEqual(changed('removed\tcomponents/gone.ts'), []);
     assert.deepEqual(changed('removed\tcomponents/gone.css'), all);
+  });
+});
+
+describe('a change of colour', () => {
+  const button = 'components/workspace/SentenceForm.tsx';
+  const now = fs.readFileSync(button, 'utf8');
+  const was = now.replace('from-emerald-800 to-emerald-700', 'from-rose-800 to-rose-700');
+  const scope = (files, before) => changeScope(files, { before: file => before[file] ?? null });
+
+  it('needs the contrast test and a build, and no browser or typecheck', () => {
+    assert.notEqual(was, now);
+    const plan = ciPlan(scope([button], { [button]: was }));
+    assert.deepEqual(plan.required, ['contract', 'offline-tests']);
+    assert.ok(plan.checks.build && !plan.checks.typecheck);
+    assert.ok(plan.offline.flatMap(job => job.files).includes('tests/uiContrast.test.mjs'));
+    // Another edit in the same pull request keeps its own checks.
+    assert.ok(scope([button, 'publicApp/PublicApp.tsx'], { [button]: was }).browser.length);
+  });
+
+  it('runs the spec that compares interface colours for the stylesheet, and no Replay check', () => {
+    const css = fs.readFileSync('styles.css', 'utf8');
+    const recoloured = scope(['styles.css'], { 'styles.css': css.replace('#064e3b 0%, #065f46 100%', '#111111 0%, #222222 100%') });
+    assert.deepEqual(recoloured.browser.map(spec => spec.file), ['publicLaunch.test.mjs']);
+    assert.equal(recoloured.replay, false);
+    const resized = scope(['styles.css'], { 'styles.css': css.replace('gap: 12px', 'gap: 13px') });
+    assert.ok(resized.replay && resized.browser.length > 5);
+  });
+
+  it('is told apart from every other edit', () => {
+    const box = classes => `<b className="${classes}">Save</b>`;
+    const same = (a, b, file = button) => onlyColoursChanged(file, a, b, ['moss-gradient']);
+    for (const [a, b] of [['p-2 text-white m-1', 'p-2 text-emerald-50/85 m-1'], ['p-2', 'p-2 bg-black/40'], ['moss-gradient p-2', 'bg-gradient-to-br from-emerald-800 to-emerald-700 p-2'],
+      ['hover:text-white', 'hover:text-rose-300'], ['bg-[#123456] p-1', 'bg-[rgba(1,2,3,0.4)] p-1']]) assert.ok(same(box(a), box(b)), `${a} -> ${b}`);
+    for (const [a, b] of [['p-2 text-white', 'p-3 text-white'], ['text-sm', 'text-lg'], ['border-2', 'border-4'], ['opacity-50', 'opacity-60'], ['bg-[url(/a)]', 'bg-[url(/b)]']]) {
+      assert.ok(!same(box(a), box(b)), `${a} -> ${b}`);
+    }
+    assert.ok(!same('<b>Save</b>', '<b>Keep</b>') && !same("a ? 'text-white' : ''", "!a ? 'text-white' : ''") && !same("{' '}", "{''}"));
+    // Specs read colours here, and a file without an earlier version cannot be compared.
+    for (const file of ['components/library/Share.tsx', 'components/TreeVisualizer.tsx', 'components/annotations/Lens.tsx']) assert.ok(!same(box('text-white'), box('text-black'), file), file);
+    assert.ok(changeScope([button]).browser.length && scope([button], {}).browser.length);
   });
 });
 
