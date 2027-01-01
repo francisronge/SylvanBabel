@@ -6,8 +6,8 @@ import test, { describe, it } from 'node:test';
 import { execFileSync } from 'node:child_process';
 import { browserReach, browserSpecsFor, changeScope, ciPlan, replaySurface, replayCommandInputs, REPLAY_ENTRY_POINTS } from '../scripts/ciChangeScope.mjs';
 import { BROWSER_SPECS } from '../scripts/browserSuites.mjs';
-import { onlyColoursChanged } from '../scripts/colourChange.mjs';
 import { importClosure, isTypeOnlyImport } from '../scripts/importGraph.mjs';
+import { onlyLookChanged } from '../scripts/lookChange.mjs';
 
 // The Replay half of a scope; the browser half has its own tests below.
 const replayScope = files => changeScope(files).replayFiles;
@@ -251,43 +251,52 @@ describe('browser specs a change needs', () => {
   });
 });
 
-describe('a change of colour', () => {
-  const button = 'components/workspace/SentenceForm.tsx';
-  const now = fs.readFileSync(button, 'utf8');
-  const was = now.replace('from-emerald-800 to-emerald-700', 'from-rose-800 to-rose-700');
-  const scope = (files, before) => changeScope(files, { before: file => before[file] ?? null });
+describe('a change of look', () => {
+  const button = 'components/workspace/SentenceForm.tsx', home = 'components/workspace/WorkspaceStates.tsx';
+  const read = file => fs.readFileSync(file, 'utf8');
+  const plan = (files, before) => ciPlan(changeScope(files, { before: file => before[file] ?? null }));
+  const was = {
+    [button]: read(button).replace('from-emerald-800 to-emerald-700', 'from-rose-800 to-rose-700'),
+    [home]: read(home).replace('text-4xl md:text-[44px] serif mb-4', 'text-2xl mono mb-3').replace('>Genesis<', '>Awaiting Structural Genesis<')
+  };
 
-  it('needs the contrast test and a build, and no browser or typecheck', () => {
-    assert.notEqual(was, now);
-    const plan = ciPlan(scope([button], { [button]: was }));
-    assert.deepEqual(plan.required, ['contract', 'offline-tests']);
-    assert.ok(plan.checks.build && !plan.checks.typecheck);
-    assert.ok(plan.offline.flatMap(job => job.files).includes('tests/uiContrast.test.mjs'));
-    // Another edit in the same pull request keeps its own checks.
-    assert.ok(scope([button, 'publicApp/PublicApp.tsx'], { [button]: was }).browser.length);
+  it('merges without a single check', () => {
+    for (const file of [button, home]) {
+      assert.notEqual(was[file], read(file));
+      assert.deepEqual(plan([file], was).required, [], file);
+    }
+    assert.deepEqual(plan([button, home, 'tests/browser/publicLaunch.test.mjs', 'README.md'], was).required, []);
+    const css = read('styles.css');
+    assert.deepEqual(plan(['styles.css'], { 'styles.css': css.replace('#064e3b 0%', '#111111 0%') }).required, []);
   });
 
-  it('runs the spec that compares interface colours for the stylesheet, and no Replay check', () => {
-    const css = fs.readFileSync('styles.css', 'utf8');
-    const recoloured = scope(['styles.css'], { 'styles.css': css.replace('#064e3b 0%, #065f46 100%', '#111111 0%, #222222 100%') });
-    assert.deepEqual(recoloured.browser.map(spec => spec.file), ['publicLaunch.test.mjs']);
-    assert.equal(recoloured.replay, false);
-    const resized = scope(['styles.css'], { 'styles.css': css.replace('gap: 12px', 'gap: 13px') });
-    assert.ok(resized.replay && resized.browser.length > 5);
+  it('keeps every check when anything else changes with it, or its earlier version is unknown', () => {
+    const everything = plan([button], {}).required;
+    assert.ok(everything.includes('browser') && everything.includes('contract'));
+    assert.ok(plan([button, 'publicApp/PublicApp.tsx'], was).required.includes('browser'));
+    assert.ok(plan([button, 'tests/helpers/visualExceptions.mjs'], was).required.includes('replay-offline'));
+    assert.ok(plan(['added\t' + button], was).required.includes('browser'));
+    assert.ok(plan(['styles.css'], { 'styles.css': read('styles.css').replace('gap: 12px', 'gap: 13px') }).required.includes('browser'));
+    assert.deepEqual(plan(['tests/browser/publicLaunch.test.mjs'], { }).required, ['browser']);
   });
 
-  it('is told apart from every other edit', () => {
+  it('is told apart from a change in what the interface does', () => {
     const box = classes => `<b className="${classes}">Save</b>`;
-    const same = (a, b, file = button) => onlyColoursChanged(file, a, b, ['moss-gradient']);
-    for (const [a, b] of [['p-2 text-white m-1', 'p-2 text-emerald-50/85 m-1'], ['p-2', 'p-2 bg-black/40'], ['moss-gradient p-2', 'bg-gradient-to-br from-emerald-800 to-emerald-700 p-2'],
-      ['hover:text-white', 'hover:text-rose-300'], ['bg-[#123456] p-1', 'bg-[rgba(1,2,3,0.4)] p-1']]) assert.ok(same(box(a), box(b)), `${a} -> ${b}`);
-    for (const [a, b] of [['p-2 text-white', 'p-3 text-white'], ['text-sm', 'text-lg'], ['border-2', 'border-4'], ['opacity-50', 'opacity-60'], ['bg-[url(/a)]', 'bg-[url(/b)]']]) {
+    const same = (a, b, { file = button, ...options } = {}) => onlyLookChanged(file, a, b, { classes: ['moss-gradient'], ...options });
+    for (const [a, b] of [['p-2 text-white m-1', 'p-2 text-emerald-50/85 m-1'], ['moss-gradient p-2', 'bg-gradient-to-br from-emerald-800 to-emerald-700 p-2'],
+      ['p-2', 'p-3 md:gap-3'], ['text-2xl mono', 'text-4xl serif leading-none'], ['max-w-lg', 'max-w-sm [@media(max-height:560px)]:max-w-lg']]) {
+      assert.ok(same(box(a), box(b)), `${a} -> ${b}`);
+    }
+    assert.ok(same('<b>Save</b>', '<b>Keep</b>'));
+    for (const [a, b] of [['p-2', 'p-2 hidden'], ['p-2', 'p-2 pointer-events-none'], ['z-10', 'z-50'], ['relative', 'absolute'], ['opacity-50', 'opacity-0'], ['p-2', 'p-2 invisible']]) {
       assert.ok(!same(box(a), box(b)), `${a} -> ${b}`);
     }
-    assert.ok(!same('<b>Save</b>', '<b>Keep</b>') && !same("a ? 'text-white' : ''", "!a ? 'text-white' : ''") && !same("{' '}", "{''}"));
-    // Specs read colours here, and a file without an earlier version cannot be compared.
-    for (const file of ['components/library/Share.tsx', 'components/TreeVisualizer.tsx', 'components/annotations/Lens.tsx']) assert.ok(!same(box('text-white'), box('text-black'), file), file);
-    assert.ok(changeScope([button]).browser.length && scope([button], {}).browser.length);
+    for (const [a, b] of [["a ? 'text-white' : ''", "!a ? 'text-white' : ''"], ['<b onClick={save}>Save</b>', '<b onClick={drop}>Save</b>'], ['x => a && <b/>', 'x => b && <b/>'],
+      ['if (a > b && c < d) e()', 'if (a > f && c < d) e()'], ['<b>{name}</b>', '<b>{id}</b>'], ['<b aria-label="Save">x</b>', '<b aria-label="Drop">x</b>']]) assert.ok(!same(a, b), `${a} -> ${b}`);
+    for (const file of ['components/library/Share.tsx', 'components/TreeVisualizer.tsx', 'components/annotations/Lens.tsx', 'services/pendingParses.ts']) {
+      assert.ok(!same(box('text-white'), box('text-black'), { file }), file);
+    }
+    assert.ok(same(box('text-white'), box('text-black'), { coloursOnly: true }) && !same(box('p-2'), box('p-3'), { coloursOnly: true }));
   });
 });
 
