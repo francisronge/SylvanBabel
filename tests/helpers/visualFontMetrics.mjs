@@ -82,7 +82,7 @@ function face(family, weight, style) {
 // The weights styles.css loads; the browser chooses the nearest loaded face.
 const LOADED = {
   quicksand: { normal: [400, 500, 600, 700] },
-  'crimson-pro': { normal: [400, 600, 700], italic: [400] },
+  'crimson-pro': { normal: [400, 600, 700], italic: [400, 600] },
   'jetbrains-mono': { normal: [400, 500, 700, 800] }
 };
 const nearest = (weights, weight) => weights.reduce((best, value) => Math.abs(value - weight) < Math.abs(best - weight) ? value : best);
@@ -135,7 +135,7 @@ function measureUncached(text, font) {
     ascent: top, descent: -bottom, fontAscent: cellAscent * size, fontDescent: cellDescent * size };
 }
 
-/** Parse a CSS font shorthand such as `italic 900 56px Quicksand, sans-serif`. */
+/** Parse a CSS font shorthand such as `italic 600 68px 'Crimson Pro', sans-serif`. */
 export function parseFont(shorthand) {
   const match = /^\s*(italic\s+)?(?:(\d{3})\s+)?([\d.]+)px\s+(.+)$/.exec(shorthand);
   if (!match) throw Error(`Unsupported font shorthand: ${shorthand}`);

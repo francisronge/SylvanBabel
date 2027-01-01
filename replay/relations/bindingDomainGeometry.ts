@@ -97,9 +97,9 @@ export function bindingDomainTreeRect(nodes: readonly HierarchyPointNode<SyntaxN
     if (!node.children?.length && !isWordlessCategoryLeaf(node.data)) {
       const text = resolveLeafSurface(node);
       if (!text) continue;
-      // Terminal ink uses the same font at 56px instead of 42px. Allow the
-      // italic overhang and the terminal's separately displayed chain index.
-      const width = (measureText ? measureText(text) * TERMINAL_LABEL.fontSize / CATEGORY_LABEL.fontSize : [...text].length * 56) + 56;
+      // Estimate the word from the available category measure, with room for
+      // italic overhang and the separately displayed chain index.
+      const width = (measureText ? measureText(text) * TERMINAL_LABEL.fontSize / CATEGORY_LABEL.fontSize : [...text].length * TERMINAL_LABEL.fontSize) + 56;
       rectangles.push({ x: node.x - width / 2, y: node.y + 55, width, height: 100 });
     }
   }

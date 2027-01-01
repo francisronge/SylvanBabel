@@ -489,6 +489,8 @@ export function drawTreeFrame({ layout, replay, relations, camera, lifecycle }: 
               element.style.setProperty('stroke', outline ? 'black' : 'none', 'important');
               element.style.setProperty('opacity', '1', 'important');
             });
+            // The book retypesets the word and its knockout at the same size.
+            if (this.classList.contains('terminal-label')) glyphs.setAttribute('data-word-mask', '');
             const group = mask.append('g').attr('transform', holder?.getAttribute('transform') ?? null);
             group.node()!.appendChild(glyphs);
           });

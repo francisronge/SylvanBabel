@@ -370,6 +370,12 @@ test('the printed labels use the space on a phone and return to their original s
     };
   });
   const desk=await ink();
+  const wordType=await tree.evaluate(svg=>Array.from(svg.querySelectorAll('g[data-node-group-id]>text[data-node-id]'),word=>{
+    const style=getComputedStyle(word);
+    return [parseFloat(style.fontSize),style.fontWeight];
+  }));
+  assert.ok(wordType.length&&wordType.every(([size,weight])=>Math.abs(size-72.24)<.01&&weight==='400'),
+    'the book keeps its own word size and weight when Replay changes face');
   const resize=async w=>{
     await page.setViewportSize({width:w,height:w===390?844:880});
     await page.locator(w===390?'.lib-folio.is-single':'.lib-folio:not(.is-single)').waitFor();

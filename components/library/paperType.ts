@@ -6,6 +6,9 @@
 type Measure={at:number;before:number;after:number};
 type Box={x:Measure;y:Measure};
 type Label=Box&{el:SVGGraphicsElement;limit:number;leading:number;drop:number};
+// Both the book and LaTeX start from the same word size before their own
+// optical scaling. The screen face has a separate size and weight.
+export const paperWordSize=56;
 export const bookTypeScale=1.29;
 const sourceSize=1/bookTypeScale;
 const largest=1.83;

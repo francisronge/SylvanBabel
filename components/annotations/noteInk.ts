@@ -1,12 +1,11 @@
 import type { Annotation, Point, TreeNote } from '../../services/annotations.ts';
 import type { PlaybackStep } from '../../replay/types.ts';
-import { TERMINAL_LABEL } from '../../replay/rendererMetrics.ts';
 
 export const clamp = (n:number, min:number, max:number) => Math.max(min, Math.min(n, max));
 const svgNS = 'http://www.w3.org/2000/svg';
 
-// Give notes a little emphasis over the words at every zoom level.
-const NOTE_FONT_SIZE = TERMINAL_LABEL.fontSize * 1.08;
+// Saved notes keep their size and line breaks across changes to the tree typeface.
+const NOTE_FONT_SIZE = 60.48;
 export const NOTE_WRAP_WIDTH = NOTE_FONT_SIZE * 11.7;
 export function noteFontSize(note:TreeNote) {
   // Older copies saved a zoom-dependent size. Preserve smaller lettering.
