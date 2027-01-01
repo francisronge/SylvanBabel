@@ -185,7 +185,7 @@ selected job blocks the merge.
 | A document that supplies test data | The test that reads it, such as the Tier 2 recipe test. |
 | Batch or server code | Tests that import it or run the affected command. Parser inputs also select the parse contract check. |
 | Public app or Library | Tests that reach the changed module, typecheck for TypeScript, build for app inputs and browser specs that exercise the affected page. |
-| Only colours in an interface component or `styles.css` | The contrast test and a build. A new colour in `styles.css` also runs the spec that compares interface colours. The tree, the Library and its notes are judged by colour, so they keep their browser specs. |
+| Only the look or wording of an interface component (colours, type, spacing, size, text), or colours in `styles.css` | None. It can merge at once, and the nightly run covers it. Tests and documents may change beside it. For a component whose size Replay measures, only colours count. The tree, the Library and its notes always keep their checks. |
 | Tree rendering, layout or Replay | Geometry, motion, browser and performance checks according to each check’s inputs. The plan flags painted Replay separately for macOS. |
 | A test, helper or exception | The affected test files and audits. Changes to exception lists also check for unapproved growth. |
 | CI rules | Workflow validation and routing tests. |

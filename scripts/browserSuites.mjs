@@ -7,9 +7,8 @@ import { readdir } from 'node:fs/promises';
 // public Babel or the Library; a spec without one mounts the
 // modules it imports. `tree: false` marks a spec about
 // the Library's rooms and paper: it may open a drawn tree on the way, but
-// judges nothing the tree drawing decides. `colours: true` marks a spec that
-// compares the colours styles.css sets. scripts/ciChangeScope.mjs derives from
-// these which changes a spec can see.
+// judges nothing the tree drawing decides. scripts/ciChangeScope.mjs derives
+// from both which changes a spec can see.
 export const BROWSER_SPECS = [
   { file: 'movementEndpointAttachment.test.mjs', owner: 'renderer', focused: true, ciSeconds: 21 },
   { file: 'trajectoryLabelClearance.test.mjs', owner: 'renderer', focused: true, ciSeconds: 14 },
@@ -25,7 +24,7 @@ export const BROWSER_SPECS = [
   { file: 'tier2ProductionRecipes.test.mjs', owner: 'atlas', ciSeconds: 67 },
   { file: 'rendererCloseout.test.mjs', owner: 'application', page: 'public', ciSeconds: 18 },
   { file: 'viewErrorBoundary.test.mjs', owner: 'application', ciSeconds: 1 },
-  { file: 'publicLaunch.test.mjs', owner: 'application', page: 'public', colours: true, ciSeconds: 115 },
+  { file: 'publicLaunch.test.mjs', owner: 'application', page: 'public', ciSeconds: 115 },
   { file: 'publicParses.test.mjs', owner: 'application', page: 'public', ciSeconds: 79 },
   { file: 'publicTreeBank.test.mjs', owner: 'application', page: 'library', tree: false, runner: 'macos', ciSeconds: 67 },
   { file: 'libraryRooms.test.mjs', owner: 'application', page: 'library', tree: false, runner: 'macos', ciSeconds: 179 },

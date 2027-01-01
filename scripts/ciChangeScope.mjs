@@ -4,7 +4,7 @@
 //   node scripts/ciChangeScope.mjs --files <file> [--before <commit>] [--github-output]
 //     one changed file per line, as a path or as "status<TAB>path" with the
 //     GitHub files API status (added, modified, removed, renamed, ...).
-//     --before names the commit the change starts from, to tell a new colour
+//     --before names the commit the change starts from, to tell a new look
 //     from any other edit
 //   node scripts/ciChangeScope.mjs --base origin/main     (committed and uncommitted changes)
 //   node scripts/ciChangeScope.mjs --all [--github-output]  (nightly and manual runs)
@@ -16,8 +16,8 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { BROWSER_SPECS, browserShards, checkBrowserOwnership } from './browserSuites.mjs';
 import { offlineShards } from './ciTestShard.mjs';
-import { colourClasses, onlyColoursChanged } from './colourChange.mjs';
 import { importClosure } from './importGraph.mjs';
+import { colourClasses, onlyLookChanged } from './lookChange.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -198,7 +198,7 @@ const testInputs = perCheckout(root => {
   return byInput;
 });
 
-const ROUTING = ['scripts/ciChangeScope.mjs', 'scripts/colourChange.mjs', 'scripts/importGraph.mjs', 'scripts/ciTestShard.mjs',
+const ROUTING = ['scripts/ciChangeScope.mjs', 'scripts/lookChange.mjs', 'scripts/importGraph.mjs', 'scripts/ciTestShard.mjs',
   'scripts/browserSuites.mjs', 'scripts/testFileSeconds.mjs'];
 const dependencies = ['package.json', 'package-lock.json'];
 const buildConfig = ['vite.config.ts', 'tailwind.config.cjs', 'postcss.config.cjs', 'tsconfig.json',
@@ -221,31 +221,35 @@ const parseLine = line => {
   return split < 0 ? { status: 'modified', file: line } : { status: line.slice(0, split), file: line.slice(split + 1) };
 };
 
-function recolouredFiles(changes, before, root) {
+/** Whether the change only alters how the interface looks and what it says: at
+ * least one such component, and beside them only tests and documents. */
+function onlyLook(changes, before, root) {
   const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+  const beside = ({ file }) => file.endsWith('.md') || (file.startsWith('tests/') && file.endsWith('.test.mjs'));
+  const components = changes.filter(change => !beside(change));
+  if (!before || !components.length || changes.some(({ status, file }) => status !== 'modified' || !isRepositoryFile(root, file))) return false;
   const classes = colourClasses(read('styles.css'));
-  return changes.filter(({ status, file }) => status === 'modified' && /\.(?:tsx|css)$/.test(file) && isRepositoryFile(root, file)
-    && onlyColoursChanged(file, before(file), read(file), classes)).map(change => change.file);
+  return components.every(({ file }) => onlyLookChanged(file, before(file), read(file), { classes, coloursOnly: replaySurface(root).has(file) }));
 }
 
 /** Plans the checks for the changed files. `before(file)` returns a file as it
- * was; without it every edit counts as more than a colour. */
+ * was. A change of look needs no checks; without `before` no edit counts as one. */
 export function changeScope(changedFiles, { root = repoRoot, before } = {}) {
   const changes = changedFiles.filter(line => line.trim()).map(parseLine);
   const files = changes.map(change => change.file);
+  if (onlyLook(changes, before, root)) {
+    return { full: false, look: true, links: files.some(file => file.endsWith('.md')), workflows: false,
+      checks: { typecheck: false, build: false, parse: false, exceptions: false, audit: false }, offline: [], browser: [],
+      geometry: false, motion: false, performance: false, visual: false, replay: false, replayFiles: [] };
+  }
   // The files API caps responses at 3,000. Manual and nightly runs use the same full plan.
   const full = !files.length || files.length >= 3000 || files.some(file => dependencies.includes(file));
   const touches = predicate => full || files.some(predicate);
-  // A new colour cannot fail a typecheck, a layout or a click. It keeps the
-  // build and the offline tests that read the file, such as the contrast test.
-  const recoloured = new Set(before && !full ? recolouredFiles(changes, before, root) : []);
-  const edits = changes.filter(change => !recoloured.has(change.file));
-  const edited = predicate => full || edits.some(change => predicate(change.file));
   const workflows = touches(file => file.startsWith('.github/workflows/'));
   const links = touches(file => underFolder(file, ['README.md', 'THIRD_PARTY_NOTICES.md', 'TRADEMARKS.md',
     'docs/', 'public/', 'LICENSE', 'LICENSES/', 'NOTICE', 'scripts/verifyReleaseAssets.mjs']))
     || changes.some(change => ['renamed', 'removed'].includes(change.status));
-  const typecheck = edited(file => /\.tsx?$/.test(file) || file === 'tsconfig.json'
+  const typecheck = touches(file => /\.tsx?$/.test(file) || file === 'tsconfig.json'
     || (file.endsWith('.js') && appInputs(root).has(file)));
   const build = touches(file => appInputs(root).has(file) || buildConfig.includes(file)
     || (file.endsWith('.css') && !file.startsWith('docs/'))
@@ -260,11 +264,11 @@ export function changeScope(changedFiles, { root = repoRoot, before } = {}) {
   const fixture = file => file.startsWith('fixtures/') && file.endsWith('.json') && !file.startsWith('fixtures/raw/');
   const rendering = file => REPLAY_FIXED_INPUTS.includes(file) || (file.startsWith('components/renderer/') && !file.endsWith('.md'))
     || ['components/TreeVisualizer.tsx', 'components/AsyncTreeVisualizer.tsx'].includes(file);
-  const geometry = edited(file => rendering(file) || surfaces.geometry.has(file) || fixture(file));
-  const motion = edited(file => rendering(file) || surfaces.motion.has(file) || fixture(file));
-  const performance = edited(file => rendering(file) || surfaces.performance.has(file));
-  const visual = edited(file => rendering(file) || surfaces.visual.has(file));
-  const replayFiles = edits.map(change => change.file).filter(file => rendering(file) || fixture(file) || replaySurface(root).has(file));
+  const geometry = touches(file => rendering(file) || surfaces.geometry.has(file) || fixture(file));
+  const motion = touches(file => rendering(file) || surfaces.motion.has(file) || fixture(file));
+  const performance = touches(file => rendering(file) || surfaces.performance.has(file));
+  const visual = touches(file => rendering(file) || surfaces.visual.has(file));
+  const replayFiles = files.filter(file => rendering(file) || fixture(file) || replaySurface(root).has(file));
 
   const selected = new Set();
   const inputs = testInputs(root);
@@ -281,11 +285,8 @@ export function changeScope(changedFiles, { root = repoRoot, before } = {}) {
   if (full || files.some(file => file.startsWith('tests/browser/') || file === 'scripts/browserSuites.mjs')) {
     checkBrowserOwnership(fs.readdirSync(path.join(root, 'tests/browser')));
   }
-  const selectedSpecs = new Set(browserSpecsFor(edits, { root }));
-  // The stylesheet also colours the parse selector, whose spec compares colours.
-  if (recoloured.has('styles.css')) for (const spec of BROWSER_SPECS) if (spec.colours) selectedSpecs.add(spec);
-  const browser = full ? BROWSER_SPECS : BROWSER_SPECS.filter(spec => selectedSpecs.has(spec));
-  return { full, recoloured: [...recoloured], links, workflows, checks, offline, browser, geometry, motion, performance, visual,
+  const browser = full ? BROWSER_SPECS : browserSpecsFor(changes, { root });
+  return { full, look: false, links, workflows, checks, offline, browser, geometry, motion, performance, visual,
     replay: geometry || motion || performance || visual, replayFiles };
 }
 
@@ -347,7 +348,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   console.log(scope.offline.join(' '));
   console.log(`Browser: ${scope.browser.length} of ${BROWSER_SPECS.length} specs across ${jobs.length} jobs`);
   for (const { shard, image, specs } of jobs) console.log(`  ${image} (${shard}): ${specs.map(spec => spec.file).join(', ')}`);
-  for (const file of scope.recoloured) console.log(`  Only colours changed: ${file}`);
+  if (scope.look) console.log('Only the look of the interface changed. It can merge without checks.');
   for (const file of scope.replayFiles.slice(0, 20)) console.log(`  Replay input: ${file}`);
   if (values['github-output']) {
     // Standalone scripts can lack a test importer. Syntax-check them without executing their side effects.
@@ -361,7 +362,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       const summary = [
         '### Checks for this change',
         labels.join(', ') || 'No build or audits selected.',
-        ...(scope.recoloured.length ? [`Only colours changed in ${scope.recoloured.map(file => '`' + file + '`').join(', ')}.`] : []),
+        ...(scope.look ? ['Only the look of the interface changed.'] : []),
         `Offline tests in ${scope.offline.length} files. Browser tests in ${scope.browser.length} files.`,
         ...(scope.offline.length ? ['Offline files', ...scope.offline.map(file => '- `' + file + '`')] : []),
         ...(scope.browser.length ? ['Browser files', ...scope.browser.map(spec => '- `' + spec.file + '`')] : [])
