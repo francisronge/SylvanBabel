@@ -243,13 +243,13 @@ body,
 .sentence-privacy {
   margin: 11px 0 0;
   padding: 0 6px;
-  color: #6e897c;
-  font: italic 400 14px/19px 'Crimson Pro', serif;
+  color: #84a495;
+  font: 400 14px/19px 'Crimson Pro', serif;
   text-align: center;
   text-wrap: balance;
 }
 .sentence-privacy a {
-  color: #7d9d90;
+  color: inherit;
   text-decoration: underline;
   text-decoration-color: #466458;
   text-underline-offset: 3px;
