@@ -1,6 +1,6 @@
 import { Box3, Frustum, Matrix4, Ray, Sphere, Vector3 } from 'three';
 import {
-  CRIMSON_FORMAT, EYE, HEIGHT, LEVEL, ROOM, SLOTS, WIDTH, clamp, interval, mix, slotAt,
+  CRIMSON_FORMAT, EYE, HEIGHT, LEVEL, ROOM, SLOTS, WIDTH, besidePost, clamp, interval, mix, slotAt,
   slotKey, slotX, smooth, spinePosition, type Slot, type View,
 } from './architecture';
 import { makeWorld, setView } from './world';
@@ -203,7 +203,8 @@ export async function enterLibrary(canvas: HTMLCanvasElement, events: Visitors, 
       // reader is already moving. Project its fixed pose into this view.
       if(catalogue&&view!==ARRIVAL)source.premultiply(fixed.matrixWorld).premultiply(camera.matrixWorldInverse);
       const taking={camera,stage,source,book,hands:pair,layout:readingLayout(width,height,catalogue),
-        width,height,catalogue,returning,carry:active.carry};
+        width,height,catalogue,returning,carry:active.carry,
+        besidePost:ref.kind==='book'&&besidePost(ref.slot)};
       focus=present(taking,fraction);
       book.paint.uniforms.tabCount.value=0;
       // A saved tree is already being drawn during the walk. Give the

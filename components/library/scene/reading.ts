@@ -304,6 +304,8 @@ export type Taking = {
   hands: Hands;
   catalogue: boolean;
   returning?: boolean;
+  // The book stands against the post on its right.
+  besidePost?: boolean;
   carry?: Carry;
 };
 
@@ -399,7 +401,10 @@ export function present(input: Taking,time: number) {
   const tip=returning?0:.103*interval(t,PURCHASE,.18)*(1-interval(t,.255,.343));
   const draw=returning?.108*interval(t,RELEASE,.116)+.184*lift
     :.040*interval(t,.152,.198)+.252*interval(t,.249,.372);
-  const pull=new Vector3(-draw-HEIGHT/2*Math.sin(tip),
+  // Bring the thumb and then the fore edge past the post before the
+  // book turns towards it.
+  const past=input.besidePost?.11*(returning?interval(t,RELEASE,.285):interval(t,.19,.33)):0;
+  const pull=new Vector3(-draw-past-HEIGHT/2*Math.sin(tip),
     .009*lift+HEIGHT/2*(Math.cos(tip)-1),0).applyQuaternion(q);
   if(tip)q.multiply(rotation(0,0,tip));
   if(returning) {

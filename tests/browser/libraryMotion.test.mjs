@@ -261,9 +261,9 @@ test('the solid lip of the high shelf hides the foot of the book until it clears
   t.after(()=>browser.close());
   const page=await browser.newPage();
   await page.goto(server.url);
-  const {empty,held,oblique,error}=await page.evaluate(async()=>{
+  const {empty,held,oblique,beside,error}=await page.evaluate(async()=>{
     const {makeWorld,setView}=await import('/components/library/scene/world.ts');
-    const {slotAt,HEIGHT,DEPTH,CASE,SIDE,slotY,slotX,wallPoint}=await import('/components/library/scene/architecture.ts');
+    const {slotAt,COLUMNS,HEIGHT,DEPTH,CASE,SIDE,slotY,slotX,wallPoint}=await import('/components/library/scene/architecture.ts');
     const {volume}=await import('/components/library/scene/volume.ts');
     const {atShelf,shelfView}=await import('/components/library/scene/reading.ts');
     const world=await makeWorld(document.createElement('canvas'));
@@ -307,13 +307,27 @@ test('the solid lip of the high shelf hides the foot of the book until it clears
         capture();
         return [sample(DEPTH*.60,0,.0415),sample(DEPTH*.54,.08,.0415)];
       });
-      return {empty,held,oblique,error:gl.getError()};
+      // The last book stands against a post that hides its side.
+      const last={...slot,row:2,column:COLUMNS-1};
+      volumes.fill([last]);
+      volumes.reserve([last]);
+      setView(camera,shelfView(last));
+      source=atShelf(camera,last,volumes.at(last));
+      source.decompose(book.group.position,book.group.quaternion,book.group.scale);
+      const beside=[false,true].map(visible=>{
+        book.group.visible=visible;
+        world.paint(0,false,last);
+        return [sample(DEPTH*.3,0,.0415),sample(DEPTH*.5,.08,.0415),sample(0,0,-.02)];
+      });
+      return {empty,held,oblique,beside,error:gl.getError()};
     }finally{
       book.dispose();world.dispose();
     }
   });
   assert.equal(error,0);
   assert.deepEqual(oblique[1],oblique[0],'the neighbour should hide the side of a shelved book');
+  assert.deepEqual(beside[1].slice(0,2),beside[0].slice(0,2),'the post should hide the side of the last book');
+  assert.notDeepEqual(beside[1][2],beside[0][2],'the spine of the last book should be visible');
   assert.notDeepEqual(held[1],empty[1],'the spine should be visible');
   assert.deepEqual(held[0],empty[0],'the bottom of the page block should be hidden by the shelf');
 });

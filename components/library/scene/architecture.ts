@@ -81,6 +81,9 @@ export function hexDistance(x: number, z: number) {
 }
 export const slotX = (column: number) => (column - (COLUMNS - 1) / 2) * WIDTH;
 export const slotY = (row: number) => BASE + row * PITCH + HEIGHT / 2;
+// The last book of a shelf stands against a post that reaches nine
+// centimetres further into the room than the spines do.
+export const besidePost = (s: Slot) => s.column === COLUMNS - 1;
 export const spinePosition = (s: Slot) => wallPoint(s.wall, slotX(s.column), slotY(s.row));
 
 // On arrival the catalogue obscures the centre of the opposite case.
