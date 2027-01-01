@@ -24,7 +24,7 @@ export const EmptyWorkspace: React.FC = () => (
     </div>
     <div className="text-center z-10 min-h-[88px] flex flex-col justify-start">
       <p className="font-bold text-white text-4xl md:text-[44px] serif mb-4 leading-none md:leading-none tracking-[-0.01em]">Genesis</p>
-      <p className="text-emerald-500/85 font-black uppercase text-[11px] tracking-[0.32em] text-balance max-w-lg mx-auto px-4">Type a sentence below to begin its derivation.</p>
+      <p className="text-emerald-500/85 font-black uppercase text-[11px] tracking-[0.32em] text-balance max-w-sm [@media(max-height:560px)]:max-w-lg mx-auto px-4">Type a sentence below to begin its derivation.</p>
     </div>
   </div>
 );
