@@ -40,10 +40,10 @@ export const UI_CONTRAST_PAIRS = [
   { where: 'Failure screen: first action ("Try again", "Open the Library")', file: 'components/workspace/FailureScreen.tsx', snippet: 'bg-[#a7f3d0] text-[#04261b]', fg: '[#04261b]', bg: ['#a7f3d0'], min: TEXT },
   { where: 'Failure screen: second action ("Edit sentence")', file: 'components/workspace/FailureScreen.tsx', snippet: 'text-[#a7f3d0] border border-[#a7f3d0]/45', fg: '[#a7f3d0]', bg: [...SHELL, 'rgba(2,8,6,0.95)'], min: TEXT },
   { where: 'Failure screen: second action border', file: 'components/workspace/FailureScreen.tsx', snippet: 'border-[#a7f3d0]/45', fg: '[#a7f3d0]/45', bg: [...SHELL, 'rgba(2,8,6,0.95)'], min: ICON },
-  { where: 'Public: Privacy notice', file: 'styles.css', snippet: 'color: #6e897c', fg: '#6e897c', bg: ['#062018'], min: TEXT },
-  { where: 'Public: Privacy link', file: 'styles.css', snippet: 'color: #7d9d90', fg: '#7d9d90', bg: ['#062018'], min: TEXT },
+  { where: 'Public: Privacy notice', file: 'styles.css', snippet: 'color: #84a495', fg: '#84a495', bg: ['#062018'], min: TEXT },
+  { where: 'Public: Privacy link', file: 'styles.css', snippet: '.sentence-privacy a {\n  color: inherit;', fg: '#84a495', bg: ['#062018'], min: TEXT },
   { where: 'Public: slash in the parse counter', file: 'publicApp/parseBough.css', snippet: 'font-style: normal; color: #78a693;', fg: '#78a693', bg: ['#062018'], min: TEXT },
-  { where: 'Empty workspace: "Type a sentence…"', file: 'components/workspace/WorkspaceStates.tsx', snippet: 'text-emerald-500/85 font-black uppercase text-[9px] md:text-[10px] tracking-[0.5em] md:tracking-[0.8em]', fg: 'emerald-500/85', bg: SHELL, min: TEXT },
+  { where: 'Empty workspace: "Type a sentence…"', file: 'components/workspace/WorkspaceStates.tsx', snippet: 'text-emerald-500/85 font-black uppercase', fg: 'emerald-500/85', bg: SHELL, min: TEXT },
 
   // Sentence console
   { where: 'Sentence text', file: 'components/workspace/SentenceForm.tsx', snippet: 'text-emerald-50 serif italic', fg: 'emerald-50', bg: [...GLASS, 'black/40'], min: TEXT },

@@ -1499,17 +1499,20 @@ Constrain images and videos to the parent width and preserve their intrinsic asp
 :where(.babel-render-mount) .leading-tight {
   line-height: 1.25;
 }
+:where(.babel-render-mount) .tracking-\[-0\.035em\] {
+  letter-spacing: -0.035em;
+}
 :where(.babel-render-mount) .tracking-\[0\.18em\] {
   letter-spacing: 0.18em;
 }
-:where(.babel-render-mount) .tracking-\[0\.35em\] {
-  letter-spacing: 0.35em;
+:where(.babel-render-mount) .tracking-\[0\.28em\] {
+  letter-spacing: 0.28em;
+}
+:where(.babel-render-mount) .tracking-\[0\.32em\] {
+  letter-spacing: 0.32em;
 }
 :where(.babel-render-mount) .tracking-\[0\.3em\] {
   letter-spacing: 0.3em;
-}
-:where(.babel-render-mount) .tracking-\[0\.5em\] {
-  letter-spacing: 0.5em;
 }
 :where(.babel-render-mount) .tracking-\[0\.6em\] {
   letter-spacing: 0.6em;
@@ -1517,8 +1520,8 @@ Constrain images and videos to the parent width and preserve their intrinsic asp
 :where(.babel-render-mount) .tracking-\[0\.7em\] {
   letter-spacing: 0.7em;
 }
-:where(.babel-render-mount) .tracking-tighter {
-  letter-spacing: -0.05em;
+:where(.babel-render-mount) .tracking-tight {
+  letter-spacing: -0.025em;
 }
 :where(.babel-render-mount) .tracking-wide {
   letter-spacing: 0.025em;
@@ -2012,13 +2015,13 @@ Constrain images and videos to the parent width and preserve their intrinsic asp
 :where(.babel-render-mount) .sentence-privacy {
   margin: 11px 0 0;
   padding: 0 6px;
-  color: #6e897c;
-  font: italic 400 14px/19px 'Crimson Pro', serif;
+  color: #84a495;
+  font: 400 14px/19px 'Crimson Pro', serif;
   text-align: center;
   text-wrap: balance;
 }
 :where(.babel-render-mount) .sentence-privacy a {
-  color: #7d9d90;
+  color: inherit;
   text-decoration: underline;
   text-decoration-color: #466458;
   text-underline-offset: 3px;
@@ -2256,6 +2259,12 @@ Constrain images and videos to the parent width and preserve their intrinsic asp
     transition-property: none;
   }
 }
+@media (min-width: 390px) {
+
+  :where(.babel-render-mount) .min-\[390px\]\:text-\[7px\] {
+    font-size: 7px;
+  }
+}
 @media (min-width: 640px) {
 
   :where(.babel-render-mount) .sm\:-mb-0\.5 {
@@ -2429,10 +2438,6 @@ Constrain images and videos to the parent width and preserve their intrinsic asp
     line-height: 2.25rem;
   }
 
-  :where(.babel-render-mount) .md\:text-\[10px\] {
-    font-size: 10px;
-  }
-
   :where(.babel-render-mount) .md\:text-\[17px\] {
     font-size: 17px;
   }
@@ -2445,26 +2450,13 @@ Constrain images and videos to the parent width and preserve their intrinsic asp
     font-size: 24px;
   }
 
-  :where(.babel-render-mount) .md\:text-\[7px\] {
-    font-size: 7px;
+  :where(.babel-render-mount) .md\:text-\[9px\] {
+    font-size: 9px;
   }
 
   :where(.babel-render-mount) .md\:text-lg {
     font-size: 1.125rem;
     line-height: 1.75rem;
-  }
-
-  :where(.babel-render-mount) .md\:text-xl {
-    font-size: 1.25rem;
-    line-height: 1.75rem;
-  }
-
-  :where(.babel-render-mount) .md\:tracking-\[0\.5em\] {
-    letter-spacing: 0.5em;
-  }
-
-  :where(.babel-render-mount) .md\:tracking-\[0\.8em\] {
-    letter-spacing: 0.8em;
   }
 
   :where(.babel-render-mount) .md\:tracking-widest {
