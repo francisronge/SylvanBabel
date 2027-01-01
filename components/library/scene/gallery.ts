@@ -70,11 +70,29 @@ function shelves(g:Joinery,detailed:boolean) {
   }
 }
 
+function post(g: Joinery, side: number, detailed: boolean) {
+  const x = side * (CASE * TAN - .053);
+  g.box(x, CEILING / 2, -CASE - .065, .113, CEILING, .27, EMERALD);
+  if (detailed) {
+    g.box(x, 1.19, -CASE + .074, .08, 2.076, .011, SHADE);
+    for (let i = -1; i <= 1; i++) {
+      g.box(x + i * .031, 1.19, -CASE + .081, i === 0 ? .018 : .005, 2.065, .009, i ? BRASS : EMERALD, i ? brass : Surface.wood);
+    }
+    for (const y of [.08, CEILING - .083]) {
+      g.box(x, y, -CASE + .025, .168, .166, .158, EBONY);
+      g.box(x, y, -CASE + .1, .142, .122, .023, BRONZE, brass);
+      g.box(x, y, -CASE + .113, .117, .098, .012, EMERALD);
+    }
+  }
+}
+
 // The room and the hands have separate depth buffers. Reuse the exact
-// planks and mouldings when drawing a hand between two of them.
+// planks and mouldings when drawing a hand between two of them. The reader
+// stands to the right of a book, so only the right post can come in between.
 export function shelfDepth() {
   const g=new Joinery();
   shelves(g,true);
+  post(g,1,true);
   return g.bake();
 }
 
@@ -91,21 +109,7 @@ function caseWall(g: Joinery, detailed: boolean) {
     g.box(0, CEILING - .013, -CASE, w, .025, .19, WALNUT);
   }
   shelves(g,detailed);
-  for (const s of [-1, 1]) {
-    const x = s * (w / 2 - .053);
-    g.box(x, CEILING / 2, -CASE - .065, .113, CEILING, .27, EMERALD);
-    if (detailed) {
-      g.box(x, 1.19, -CASE + .074, .08, 2.076, .011, SHADE);
-      for (let i = -1; i <= 1; i++) {
-        g.box(x + i * .031, 1.19, -CASE + .081, i === 0 ? .018 : .005, 2.065, .009, i ? BRASS : EMERALD, i ? brass : Surface.wood);
-      }
-      for (const y of [.08, CEILING - .083]) {
-        g.box(x, y, -CASE + .025, .168, .166, .158, EBONY);
-        g.box(x, y, -CASE + .1, .142, .122, .023, BRONZE, brass);
-        g.box(x, y, -CASE + .113, .117, .098, .012, EMERALD);
-      }
-    }
-  }
+  for (const side of [-1, 1]) post(g,side,detailed);
 }
 
 function passageWall(g: Joinery, detailed: boolean) {

@@ -116,6 +116,41 @@ test('the retreating Catalogue clears the camera even while turning around a nea
   }
 });
 
+test('the last book of every shelf clears the post beside it before it turns, and on its way back',async()=>{
+  const {Group,Matrix4,PerspectiveCamera,ShaderMaterial,Vector3}=await import('three');
+  const {atShelf,present,shelfView}=await import('../components/library/scene/reading.ts');
+  const {volume}=await import('../components/library/scene/volume.ts');
+  const {besidePost,fieldOfView,CASE,COLUMNS,DEPTH,HEIGHT,ROWS,SIDE,TAN}=await import('../components/library/scene/architecture.ts');
+  const book=volume({reading:new ShaderMaterial(),uniforms:{}},false);
+  const layer=new Group();
+  layer.add(book.group);
+  const arm=()=>({wrist:new Group(),articulate(){},reach(){}});
+  const hands={left:arm(),right:arm(),contact(){}};
+  const point=new Vector3(),toWall=new Matrix4();
+  // The inner face of the post and the front of its moulding.
+  const face=CASE*TAN-.1095,front=.0855;
+  for(const [width,height] of [[1440,900],[390,762]])for(let row=0;row<ROWS;row++)for(const returning of [false,true]){
+    const slot={wall:1,row,column:COLUMNS-1};
+    const camera=new PerspectiveCamera(fieldOfView(width/height),width/height,.013,44),stage=camera.clone();
+    // Past this point the book is at arm's length, in the reader's frame.
+    for(let i=1;i<=43;i++){
+      const t=i/100,view=shelfView(slot,t,returning);
+      camera.position.copy(view);
+      camera.rotation.set(view.pitch,view.yaw,0,'YXZ');
+      camera.updateMatrixWorld();
+      present({camera,stage,source:atShelf(camera,slot),book,hands,layout:readingLayout(width,height),
+        width,height,catalogue:false,returning,besidePost:besidePost(slot)},t);
+      toWall.makeRotationY(slot.wall*SIDE).multiply(camera.matrixWorld).multiply(book.group.matrixWorld);
+      for(const side of [-1,1])for(let a=0;a<=8;a++)for(const y of [-.5,0,.5]){
+        point.set(a/8*DEPTH,y*HEIGHT,side*.0415).applyMatrix4(toWall);
+        const depth=Math.min(point.x-face,front-point.z-CASE);
+        assert.ok(depth<.001,`row ${row} ${returning?'back':'out'} at ${t}: ${(depth*1000).toFixed(0)} mm into the post`);
+      }
+    }
+  }
+  book.dispose();
+});
+
 test('ordinary and saved books keep the same format from the shelf into the hand',async t=>{
   const {MeshBasicMaterial, Vector3}=await import('three');
   const {shelve}=await import('../components/library/scene/bindings.ts');
