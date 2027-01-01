@@ -39,7 +39,7 @@ export function watchTreeVisualizerFonts(fonts: FontFaceSet | undefined, changed
   const settle = () => { if (!disposed) changed(); };
   const loadingDone = (event: Event) => {
     const faces = (event as FontFaceSetLoadEvent).fontfaces;
-    if (initializing || !faces.some(face => /^(Quicksand|Crimson Pro|JetBrains Mono|IBM Plex Mono)$/i.test(face.family.replace(/["']/g, '')))) return;
+    if (initializing || !faces.some(face => /^(Quicksand|Crimson Pro|EB Garamond|JetBrains Mono|IBM Plex Mono)$/i.test(face.family.replace(/["']/g, '')))) return;
     if (!measuredTextChanged || measuredTextChanged()) settle();
   };
   if (!fonts) {

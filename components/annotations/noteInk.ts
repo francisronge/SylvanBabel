@@ -5,12 +5,15 @@ import { TERMINAL_LABEL } from '../../replay/rendererMetrics.ts';
 export const clamp = (n:number, min:number, max:number) => Math.max(min, Math.min(n, max));
 const svgNS = 'http://www.w3.org/2000/svg';
 
-// Give notes a little emphasis over the words at every zoom level.
-const NOTE_FONT_SIZE = TERMINAL_LABEL.fontSize * 1.08;
+// Give new notes a little emphasis over the words at every zoom level.
+export const NOTE_FONT_SIZE = TERMINAL_LABEL.fontSize * 1.08;
 export const NOTE_WRAP_WIDTH = NOTE_FONT_SIZE * 11.7;
+// Notes saved beside the earlier, smaller words keep their size and line breaks.
+const EARLIER_FONT_SIZE = 60.48;
 export function noteFontSize(note:TreeNote) {
+  if (note.size === NOTE_FONT_SIZE) return NOTE_FONT_SIZE;
   // Older copies saved a zoom-dependent size. Preserve smaller lettering.
-  return Math.min(note.size ?? NOTE_FONT_SIZE, NOTE_FONT_SIZE);
+  return Math.min(note.size ?? EARLIER_FONT_SIZE, EARLIER_FONT_SIZE);
 }
 
 export function treePoint(root: SVGGElement, x: number, y: number) {

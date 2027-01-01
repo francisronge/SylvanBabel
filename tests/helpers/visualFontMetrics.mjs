@@ -72,7 +72,7 @@ const faces = new Map();
 function face(family, weight, style) {
   const key = `${family}/${weight}/${style}`;
   if (!faces.has(key)) {
-    const subsets = ['latin', 'latin-ext', 'vietnamese', 'cyrillic', 'cyrillic-ext', 'greek'];
+    const subsets = ['latin', 'latin-ext', 'vietnamese', 'cyrillic', 'cyrillic-ext', 'greek', 'greek-ext'];
     faces.set(key, subsets.map(subset => new URL(`${family}/files/${family}-${subset}-${weight}-${style}.woff`, FONT_ROOT))
       .filter(url => existsSync(url)).map(parseWoff));
   }
@@ -82,7 +82,7 @@ function face(family, weight, style) {
 // The weights styles.css loads; the browser chooses the nearest loaded face.
 const LOADED = {
   quicksand: { normal: [400, 500, 600, 700] },
-  'crimson-pro': { normal: [400, 600, 700], italic: [400] },
+  'crimson-pro': { normal: [400, 600, 700], italic: [400, 600] },
   'jetbrains-mono': { normal: [400, 500, 700, 800] }
 };
 const nearest = (weights, weight) => weights.reduce((best, value) => Math.abs(value - weight) < Math.abs(best - weight) ? value : best);
@@ -104,11 +104,16 @@ export function measureRun(text, font) {
   return run;
 }
 
+// Neither bundled italic face includes subscript digits. These advances
+// (in ems) are from system-ui on macOS, measured in Chromium and WebKit.
+const subscriptWidths = [0.366, 0.275, 0.335, 0.345, 0.357, 0.34, 0.355, 0.31, 0.357, 0.354];
+
 function measureUncached(text, font) {
   const name = /quicksand/i.test(font.family) ? 'quicksand' : /crimson/i.test(font.family) ? 'crimson-pro'
     : /jetbrains/i.test(font.family) ? 'jetbrains-mono' : null;
   const styles = name && LOADED[name], style = font.italic && styles?.italic ? 'italic' : 'normal';
-  const list = styles ? face(name, nearest(styles[style], font.weight ?? 400), style) : [];
+  const primary = styles ? face(name, nearest(styles[style], font.weight ?? 400), style) : [];
+  const list = /EB Garamond/i.test(font.family) ? [...primary, ...face('eb-garamond', 600, 'italic')] : primary;
   const size = font.size, spacing = font.letterSpacing ?? 0, monospace = !name && /mono/i.test(font.family);
   const cellAscent = list[0]?.ascent ?? (monospace ? 0.93 : 0.9), cellDescent = list[0]?.descent ?? 0.24;
   let pen = 0, left = Infinity, right = -Infinity, top = 0, bottom = 0;
@@ -117,8 +122,10 @@ function measureUncached(text, font) {
     // so its vertical ink spans every code point's glyph.
     const [base, ...marks] = [...segment].map(char => char.codePointAt(0));
     const found = list.map(font => font.glyph(base)).find(Boolean);
-    const advance = found ? found.advance : monospace ? 0.6 : wide.test(segment) ? 1 : 0.55;
-    const ink = found ? found.ink : /\s/u.test(segment) ? null : { left: 0.04, right: advance - 0.04, top: 0.72, bottom: wide.test(segment) ? -0.1 : 0 };
+    const subscript = /system-ui/i.test(font.family) && font.italic && subscriptWidths[base - 0x2080];
+    const advance = found ? found.advance : monospace ? 0.6 : wide.test(segment) ? 1 : subscript || 0.55;
+    const ink = found ? found.ink : /\s/u.test(segment) ? null
+      : subscript ? { left: 0, right: advance, top: 0.261, bottom: -0.11 } : { left: 0.04, right: advance - 0.04, top: 0.72, bottom: wide.test(segment) ? -0.1 : 0 };
     if (ink) {
       left = Math.min(left, pen + ink.left * size); right = Math.max(right, pen + ink.right * size);
       top = Math.max(top, ink.top * size); bottom = Math.min(bottom, ink.bottom * size);
@@ -135,7 +142,7 @@ function measureUncached(text, font) {
     ascent: top, descent: -bottom, fontAscent: cellAscent * size, fontDescent: cellDescent * size };
 }
 
-/** Parse a CSS font shorthand such as `italic 900 56px Quicksand, sans-serif`. */
+/** Parse a CSS font shorthand such as `italic 600 68px 'Crimson Pro', 'EB Garamond', system-ui, sans-serif`. */
 export function parseFont(shorthand) {
   const match = /^\s*(italic\s+)?(?:(\d{3})\s+)?([\d.]+)px\s+(.+)$/.exec(shorthand);
   if (!match) throw Error(`Unsupported font shorthand: ${shorthand}`);

@@ -9,7 +9,7 @@ import TreeVisualizer from '../TreeVisualizer';
 import ViewErrorBoundary from '../ViewErrorBoundary';
 import { scene, message, type Scene, type Picked } from './scene';
 import { Handles, Selection, Thread, anchorOf, clearArea, dragNote, highlight, labelBox, nodeNear, noteAt, surface, targetAt, useEditorViewport, type DragMode } from './interaction';
-import { atFrame, camera, clamp, layoutNote, NOTE_WRAP_WIDTH, positionNote, treePoint } from './noteInk';
+import { atFrame, camera, clamp, layoutNote, NOTE_FONT_SIZE, NOTE_WRAP_WIDTH, positionNote, treePoint } from './noteInk';
 import { composeRelation, endsOf, plaqueRows, relationName, reversed, withRows, type Recipe, type Row } from '../../services/annotationRelations.ts';
 import { Strip, type Choice } from './Strip';
 import { LabelLens, NoteLens, PlaqueLens, pinned, type Pin } from './Lens';
@@ -46,7 +46,7 @@ function Tool({name,keys,icon,action,disabled,text,primary=false,expanded,presse
 /** Pointing at something gives a note a tail. On empty ground it stands free. */
 function composeNote(at:Point,tip:TreeNote['tip'],view:Scene,frame:number):TreeNote {
   const step=view.replay.playbackSteps[frame];
-  return {...at,id:crypto.randomUUID(),text:'',fitText:true,width:NOTE_WRAP_WIDTH,
+  return {...at,id:crypto.randomUUID(),text:'',fitText:true,size:NOTE_FONT_SIZE,width:NOTE_WRAP_WIDTH,
     stage:step.replayFrameIndex!,step:step.replayStageStepIndex??0,
     ...(tip?{tip}:{})};
 }

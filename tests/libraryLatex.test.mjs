@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { figureFile, Fonts, shareParts, slidesFile } from '../components/library/tikz.ts';
-import { paperSpacing, WORD_SIZE } from '../components/library/paperSpacing.ts';
-import { TERMINAL_LABEL } from '../replay/rendererMetrics.ts';
+import { paperSpacing } from '../components/library/paperSpacing.ts';
+import { paperWordSize } from '../components/library/paperType.ts';
 import { attachIndices, settle, stopShort } from '../components/library/paperMarks.ts';
 
 const ink = {name:'text',opacity:1};
@@ -92,9 +92,8 @@ test('slides that share parts still show every mark of every step in its order',
 });
 
 test('a tree wider than its page stands closer together, down to where words would touch',()=>{
-  assert.equal(WORD_SIZE,TERMINAL_LABEL.fontSize,'the page is measured in the words the renderer paints');
   // Two words this far apart, in the units Replay lays a tree out in.
-  const tree=(across,down=400)=>[words('Mia',0,{size:56}),words('left',across,{size:56,at:[across,down]})];
+  const tree=(across,down=400)=>[words('Mia',0,{size:paperWordSize}),words('left',across,{size:paperWordSize,at:[across,down]})];
   assert.equal(paperSpacing(tree(2000),'FIGURE'),undefined,'a tree that fits keeps its spacing');
   const wide=paperSpacing(tree(5000),'FIGURE');
   assert.ok(wide>120&&wide<250,String(wide));

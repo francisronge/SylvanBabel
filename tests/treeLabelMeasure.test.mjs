@@ -42,8 +42,8 @@ function documentFixture(measure, measureCanvas) {
 }
 test('native styled measurement preserves complete text, ordered mixed indices and exact inherited style',()=>{
  const fixture=documentFixture(label=>{
-  assert.equal(label.style.font,'italic 900 56px Quicksand, sans-serif');
-  assert.equal(label.attributes['text-anchor'],'middle');assert.equal(label.attributes.y,'115');
+  assert.equal(label.style.font,"italic 600 68px 'Crimson Pro', 'EB Garamond', system-ui, sans-serif");
+  assert.equal(label.attributes['text-anchor'],'middle');assert.equal(label.attributes.y,'114');
   assert.equal(label.textContent,'Book₁₀');
   assert.deepEqual(label.children.map(s=>s.textContent),['猫٢','j']);
   assert.deepEqual(label.children[0].attributes,{dx:'5','font-size':'30px','font-family':'Crimson Pro, Georgia, serif','font-style':'italic','baseline-shift':'sub'});
@@ -94,13 +94,13 @@ const glyph = (ascent, descent) => ({width:100,actualBoundingBoxLeft:0,actualBou
 test('plain terminal uses its exact glyph height plus the full miter reach',()=>{
  const requests=[];
  const fixture=documentFixture(()=>({x:-67,y:59,width:138,height:70}),(text,context)=>{
-  requests.push(text);assert.equal(context.font,'italic 900 56px Quicksand, sans-serif');
+  requests.push(text);assert.equal(context.font,"italic 600 68px 'Crimson Pro', 'EB Garamond', system-ui, sans-serif");
   assert.equal(context.textAlign,'left');assert.equal(context.textBaseline,'alphabetic');return glyph(41,0);
  });
  const measure=createTreeLabelMeasure(fixture.doc),run={kind:'terminal',text:'think',indices:[]};
  const cell={x:-67,y:59,width:138,height:70};
- assert.deepEqual(measure(run),{x:-83,y:58,width:170,height:73,cell},'glyph bounds refine the envelope, not the text box');
- assert.deepEqual(measure(run),{x:-83,y:58,width:170,height:73,cell});
+ assert.deepEqual(measure(run),{x:-83,y:57,width:170,height:73,cell},'glyph bounds refine the envelope, not the text box');
+ assert.deepEqual(measure(run),{x:-83,y:57,width:170,height:73,cell});
  assert.deepEqual(requests,['think']);assert.equal(fixture.removed.length,1);
 });
 test('plain wrapped category uses each painted line baseline and keeps its full horizontal envelope',()=>{
@@ -117,7 +117,7 @@ test('generated inline indices and Unicode are measured as the complete actual s
  const requests=[];
  const fixture=documentFixture(()=>({x:-110,y:59,width:220,height:75}),text=>{requests.push(text);return glyph(44,19);});
  assert.deepEqual(createTreeLabelMeasure(fixture.doc)({kind:'terminal',text:'Book₁₀猫𝒾',indices:[]}),
-  {x:-126,y:55,width:252,height:95,cell:{x:-110,y:59,width:220,height:75}});
+  {x:-126,y:54,width:252,height:95,cell:{x:-110,y:59,width:220,height:75}});
  assert.deepEqual(requests,['Book₁₀猫𝒾']);
 });
 test('styled index runs retain the SVG envelope even when plain glyph metrics are available',()=>{

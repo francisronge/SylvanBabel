@@ -4,7 +4,7 @@ import { deriveAnalysisDisplay } from '../../services/analysisDisplay.ts';
 import { copyTreeFrame } from '../../services/treeSnapshot.ts';
 import { loadTreeBankEntry } from '../../services/treeBankStore.ts';
 import LazyTreeVisualizer from '../LazyTreeVisualizer';
-import { bookTypeScale, sizeOnPaper } from './paperType.ts';
+import { bookTypeScale, paperWordSize, sizeOnPaper } from './paperType.ts';
 import { bookFace } from './printFonts.ts';
 
 export type Saved = Awaited<ReturnType<typeof loadTreeBankEntry>>;
@@ -58,10 +58,11 @@ function onPaper(image: SVGSVGElement) {
     const paint=element.style;
     const type=element.matches('text,tspan');
     if(element.matches('.babel-feature-plaque,.babel-theta-grid-plate,[data-note-body]'))element.dataset.paperPlaque='';
-    if (type&&paint.fontFamily.includes('Quicksand')) {
+    const word=element.matches('.terminal-label, mask text[data-word-mask]');
+    if (word||type&&paint.fontFamily.includes('Quicksand')) {
       // A printer's serif has a smaller x-height. Apply its optical size
       // to the masks too, so trajectories still pass under every letter.
-      const size=parseFloat(paint.fontSize);
+      const size=word?paperWordSize:parseFloat(paint.fontSize);
       paint.fontSize=(size*(size>=40?bookTypeScale:1.08))+'px';
       paint.fontFamily=bookFace;
       paint.fontWeight=paint.fontStyle==='italic'?'400':'600';

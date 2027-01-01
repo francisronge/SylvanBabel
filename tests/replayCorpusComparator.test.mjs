@@ -389,6 +389,8 @@ async function seededCandidate(scratch) {
     const [top] = path.relative(root, source).split(path.sep);
     return !top || !top.startsWith('.') && !skipped.has(top);
   } });
+  const fontMetrics = 'tests/helpers/visualFontMetrics.mjs';
+  await cp(path.join(root, fontMetrics), path.join(candidate, fontMetrics));
   await symlink(path.join(root, 'node_modules'), path.join(candidate, 'node_modules'), 'dir');
   await rename(path.join(candidate, 'replay/prepareReplay.ts'), path.join(candidate, 'replay/prepareReplay.unseeded.ts'));
   await writeFile(path.join(candidate, 'replay/prepareReplay.ts'), [

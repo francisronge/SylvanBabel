@@ -1,7 +1,7 @@
 import * as d3 from 'd3';
 import type { ResolvedRelationLink } from '../../relationLinks.ts';
 import {
-  CATEGORY_LABEL, categoryLineBaselineY, FOLDED_PHRASE, foldedHalfWidth, quadraticTrajectoryBellyY, TERMINAL_LABEL, TERMINAL_STEM, TRAJECTORY_ROUTES, TRIANGLE_WORDS
+  CATEGORY_LABEL, categoryLineBaselineY, FOLDED_PHRASE, foldedHalfWidth, quadraticTrajectoryBellyY, TERMINAL_FONT_FAMILY, TERMINAL_LABEL, TERMINAL_STEM, TRAJECTORY_ROUTES, TRIANGLE_WORDS
 } from '../../replay/rendererMetrics.ts';
 import { getNodeId } from '../../replay/displayIdentity.ts';
 import {
@@ -560,7 +560,7 @@ export function paintSyntaxTree({
     .attr('font-size', `${TERMINAL_LABEL.fontSize}px`)
     .attr('font-weight', String(TERMINAL_LABEL.fontWeight))
     .attr('fill', fill)
-    .attr('style', `fill: ${fill} !important; font-family: 'Quicksand', sans-serif; font-style: italic; paint-order: stroke; stroke: #020806; stroke-width: ${TERMINAL_LABEL.strokeWidth}px;`)
+    .attr('style', `fill: ${fill} !important; font-family: ${TERMINAL_FONT_FAMILY}; font-style: italic; paint-order: stroke; stroke: #020806; stroke-width: ${TERMINAL_LABEL.strokeWidth}px;`)
     .style('fill', fill, 'important')
     .text(d => getReplayRenderedTerminalText(d))
     // The deferred theta painter resets the label to this step's staged text.

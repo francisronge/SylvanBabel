@@ -4,6 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, webkit } from 'playwright';
 import { buildQualificationReviewRuntime } from '../../scripts/buildContractQualificationReviewRuntime.mjs';
+import { TERMINAL_FONT } from '../../replay/rendererMetrics.ts';
 import { prepareReplay } from '../../replay/prepareReplay.ts';
 import { persistentCaseMovement } from '../helpers/persistentCaseMovement.mjs';
 import { waitForReplayPaint } from '../../scripts/captureReadiness.mjs';
@@ -223,14 +224,14 @@ test('painted syntax glyph bounds stay in tree space across native zoom and refr
       const page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
       await page.setContent(`<style>${runtime.css}</style><svg width="1200" height="900"><g id="tree">
         <text class="category-label" x="300" y="150" style="font:900 42px Quicksand,sans-serif">KP</text>
-        <text class="terminal-label" x="300" y="300" style="font:italic 900 56px Quicksand,sans-serif">books</text>
+        <text class="terminal-label" x="300" y="300" style="font:${TERMINAL_FONT}">books</text>
         </g></svg><script>${runtime.js}</script>`);
-      await page.evaluate(async () => {
+      await page.evaluate(async terminalFont => {
         await Promise.all([document.fonts.load('900 42px Quicksand', 'KP'),
-          document.fonts.load('italic 900 56px Quicksand', 'books')]);
+          document.fonts.load(terminalFont, 'books')]);
         await document.fonts.ready;
         window.capture();
-      });
+      }, TERMINAL_FONT);
       const initial = await page.evaluate(() => window.read());
       for (const scale of [0.25, 0.7, 1.25, 2]) {
         const sample = await page.evaluate(scale => {

@@ -106,10 +106,16 @@ export function NoteLens({host,note,pin,keep,leave}:{host:Host;note:TreeNote;pin
     if(!el||!field.current)return;
     // The drawn note's own line breaks, at reading size.
     const {font,inset,line,box:drawn}=layoutNote({...note,text:text||PROMPT});
-    const real=root.getScreenCTM()!.a*font,size=Math.min(Math.max(legible(),real),(area.right-area.left)/(drawn.width/font));
+    const real=root.getScreenCTM()!.a*font,target=tipPosition(root,note),tip=target&&camera(root,target);
+    let size=Math.min(Math.max(legible(),real),(area.right-area.left)/(drawn.width/font));
+    if(tip&&!pin){
+      // Between the edge of the view and its label, smaller lettering leaves the label in sight.
+      const own=camera(root,note),above=own.y<tip.y,room=above?tip.y-outer.top-area.top:area.bottom-tip.y+outer.top;
+      if(Math.abs(own.y-tip.y)>drawn.height*real/font/2&&Math.abs(own.x-tip.x)<drawn.width*size/font/2)
+        size=Math.min(size,Math.max(legible(),room*font/drawn.height));
+    }
     const scale=size/font,w=drawn.width*scale+1,h=drawn.height*scale;
     const at=camera(root,pin?pinned(note,pin,{width:w/real*font,height:h/real*font},line*size/real):note);
-    const target=tipPosition(root,note),tip=target&&camera(root,target);
     // It grows away from what it points at, so the words stay in sight.
     const grow=(side:'x'|'y',length:number)=>{
       const now=length*real/size,away=tip?at[side]-tip[side]:0;

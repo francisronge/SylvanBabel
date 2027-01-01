@@ -1,3 +1,4 @@
+import { paperWordSize } from './paperType.ts';
 import { labelOf } from './printDrawing.ts';
 import { bookFace } from './printFonts.ts';
 import type { Box, Command, Face, Mark, Matrix, Point, Run } from './paperMarks.ts';
@@ -226,6 +227,7 @@ function read(svg:SVGSVGElement):Mark[]{
   }
 
   function words(element:SVGTextElement,matrix:Matrix,opacity:number,clip?:Box){
+    const terminal=labelOf.get(element)?.label?.startsWith('terminal ');
     const total=element.getNumberOfChars(),own=getComputedStyle(element);
     if(!total||own.display==='none'||opacity<.02)return;
     const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT);
@@ -243,14 +245,15 @@ function read(svg:SVGSVGElement):Mark[]{
       }
       index+=length;
       const text=style.textTransform==='uppercase'?node.data.toUpperCase():node.data;
-      const size=number(style.fontSize),alpha=opacityOf(node.parentElement!)*number(style.fillOpacity,1);
+      const size=terminal&&node.parentNode===element?paperWordSize:number(style.fontSize);
+      const alpha=opacityOf(node.parentElement!)*number(style.fillOpacity,1);
       const fill=paintOf(style.fill,alpha),ink=fill?inkFor(fill,alpha,'words'):undefined;
       if(!ink||style.visibility!=='visible')continue;
       const joins=line&&Math.abs(from.y-line.from.y)<line.size*.62&&from.x-line.to.x>-line.size*.3&&from.x-line.to.x<line.size*.75;
       if(!line||!joins){
         if(!text.trim())continue;
         // A note is already set in a book face.
-        const face=/Crimson/i.test(style.fontFamily)?'note':!/mono/i.test(style.fontFamily)?'tree':number(style.letterSpacing)>size*.06?'heading':'plaque';
+        const face=terminal?'tree':/Crimson/i.test(style.fontFamily)?'note':!/mono/i.test(style.fontFamily)?'tree':number(style.letterSpacing)>size*.06?'heading':'plaque';
         line={from,to,size,runs:[],ink,halo:0,boxes:[],angle,face};
         lines.push(line);
       }
