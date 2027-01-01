@@ -23,8 +23,8 @@ export const EmptyWorkspace: React.FC = () => (
       </div>
     </div>
     <div className="text-center z-10 min-h-[88px] flex flex-col justify-start">
-      <p className="font-extrabold text-white text-2xl md:text-3xl mono mb-3 tracking-tighter">Awaiting Structural Genesis</p>
-      <p className="text-emerald-500/85 font-black uppercase text-[9px] md:text-[10px] tracking-[0.5em] md:tracking-[0.8em] text-balance max-w-lg mx-auto px-4">Type a sentence below to begin its derivation.</p>
+      <p className="font-extrabold text-white text-2xl md:text-3xl mono mb-3 tracking-[-0.035em]">Awaiting Structural Genesis</p>
+      <p className="text-emerald-500/85 font-black uppercase text-[11px] tracking-[0.32em] text-balance max-w-lg mx-auto px-4">Type a sentence below to begin its derivation.</p>
     </div>
   </div>
 );

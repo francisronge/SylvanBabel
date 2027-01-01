@@ -60,7 +60,7 @@ const TreeBankBranch: React.FC<TreeBankBranchProps> = ({ open, count, onToggle, 
   >
     <Grove count={count} open={open} />
     <span className="flex flex-col items-start text-left">
-      <span className={`text-lg md:text-xl font-bold tracking-tighter serif leading-tight transition-colors ${open ? 'text-white' : 'text-emerald-50/85 group-hover:text-white'}`}>
+      <span className={`text-lg font-bold tracking-tight serif leading-tight transition-colors ${open ? 'text-white' : 'text-emerald-50/85 group-hover:text-white'}`}>
         Library
       </span>
       <span className="relative h-[6px] md:h-[7px] w-full">
