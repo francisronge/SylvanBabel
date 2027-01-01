@@ -15,7 +15,7 @@ export const GenerationLoading: React.FC<{ structures: string }> = ({ structures
 
 /** The workspace before any analysis is shown. */
 export const EmptyWorkspace: React.FC = () => (
-  <div className="empty-workspace w-full h-full flex flex-col items-center justify-center text-emerald-900/10 gap-10">
+  <div className="empty-workspace w-full h-full flex flex-col items-center justify-center text-emerald-900/10 gap-8 md:gap-3">
     <div className="empty-workspace-emblem relative">
       <div className="absolute inset-0 bg-emerald-500/20 blur-[80px] rounded-full scale-150"></div>
       <div className="relative z-10 w-24 h-24 md:w-32 md:h-32 rounded-full border border-white/5 flex items-center justify-center bg-black/20 backdrop-blur-sm shadow-inner">
@@ -23,7 +23,7 @@ export const EmptyWorkspace: React.FC = () => (
       </div>
     </div>
     <div className="text-center z-10 min-h-[88px] flex flex-col justify-start">
-      <p className="font-extrabold text-white text-2xl md:text-3xl mono mb-3 tracking-[-0.035em]">Awaiting Structural Genesis</p>
+      <p className="font-bold text-white text-4xl md:text-[44px] serif mb-4 leading-none md:leading-none tracking-[-0.01em]">Genesis</p>
       <p className="text-emerald-500/85 font-black uppercase text-[11px] tracking-[0.32em] text-balance max-w-lg mx-auto px-4">Type a sentence below to begin its derivation.</p>
     </div>
   </div>
