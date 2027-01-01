@@ -7,35 +7,36 @@ import { readdir } from 'node:fs/promises';
 // public Babel or the Library; a spec without one mounts the
 // modules it imports. `tree: false` marks a spec about
 // the Library's rooms and paper: it may open a drawn tree on the way, but
-// judges nothing the tree drawing decides. scripts/ciChangeScope.mjs derives
-// from both which changes a spec can see.
+// judges nothing the tree drawing decides. `colours: true` marks a spec that
+// compares the colours styles.css sets. scripts/ciChangeScope.mjs derives from
+// these which changes a spec can see.
 export const BROWSER_SPECS = [
   { file: 'movementEndpointAttachment.test.mjs', owner: 'renderer', focused: true, ciSeconds: 21 },
   { file: 'trajectoryLabelClearance.test.mjs', owner: 'renderer', focused: true, ciSeconds: 14 },
   { file: 'connectorTextMask.test.mjs', owner: 'renderer', focused: true, ciSeconds: 7 },
-  { file: 'featureComposition.test.mjs', owner: 'renderer', focused: true, ciSeconds: 61 },
-  { file: 'plaqueClearance.test.mjs', owner: 'renderer', focused: true, ciSeconds: 44 },
+  { file: 'featureComposition.test.mjs', owner: 'renderer', focused: true, ciSeconds: 74 },
+  { file: 'plaqueClearance.test.mjs', owner: 'renderer', focused: true, ciSeconds: 63 },
   { file: 'operatorBindingComposition.test.mjs', owner: 'renderer', focused: true, ciSeconds: 5 },
   { file: 'relationMarksInView.test.mjs', owner: 'renderer', ciSeconds: 11 },
   { file: 'relationInkObstacles.test.mjs', owner: 'renderer', ciSeconds: 1 },
-  { file: 'relationEmphasis.test.mjs', owner: 'renderer', ciSeconds: 9 },
-  { file: 'relationOutcomePaint.test.mjs', owner: 'renderer', ciSeconds: 34 },
+  { file: 'relationEmphasis.test.mjs', owner: 'renderer', ciSeconds: 15 },
+  { file: 'relationOutcomePaint.test.mjs', owner: 'renderer', ciSeconds: 47 },
   { file: 'thetaGridHistory.test.mjs', owner: 'renderer', ciSeconds: 6 },
-  { file: 'tier2ProductionRecipes.test.mjs', owner: 'atlas', ciSeconds: 53 },
+  { file: 'tier2ProductionRecipes.test.mjs', owner: 'atlas', ciSeconds: 67 },
   { file: 'rendererCloseout.test.mjs', owner: 'application', page: 'public', ciSeconds: 18 },
   { file: 'viewErrorBoundary.test.mjs', owner: 'application', ciSeconds: 1 },
-  { file: 'publicLaunch.test.mjs', owner: 'application', page: 'public', ciSeconds: 115 },
-  { file: 'publicParses.test.mjs', owner: 'application', page: 'public', ciSeconds: 60 },
-  { file: 'publicTreeBank.test.mjs', owner: 'application', page: 'library', tree: false, runner: 'macos', ciSeconds: 58 },
-  { file: 'libraryRooms.test.mjs', owner: 'application', page: 'library', tree: false, runner: 'macos', ciSeconds: 90 },
-  { file: 'libraryCopies.test.mjs', owner: 'application', page: 'library', runner: 'macos', ciSeconds: 102 },
-  { file: 'librarySpread.test.mjs', owner: 'application', page: 'library', runner: 'macos', ciSeconds: 157 },
-  { file: 'libraryPrint.test.mjs', owner: 'application', page: 'library', runner: 'macos', ciSeconds: 46 },
-  { file: 'libraryMotion.test.mjs', owner: 'application', page: 'library', tree: false, runner: 'macos', ciSeconds: 87 },
-  { file: 'libraryCatalogue.test.mjs', owner: 'application', page: 'library', tree: false, runner: 'macos', ciSeconds: 195 },
-  { file: 'libraryWriting.test.mjs', owner: 'application', page: 'library', tree: false, runner: 'macos', ciSeconds: 98 },
-  { file: 'libraryExports.test.mjs', owner: 'application', page: 'library', runner: 'macos', ciSeconds: 77 },
-  { file: 'reviewCompatibility.test.mjs', owner: 'compatibility', ciSeconds: 14 },
+  { file: 'publicLaunch.test.mjs', owner: 'application', page: 'public', colours: true, ciSeconds: 115 },
+  { file: 'publicParses.test.mjs', owner: 'application', page: 'public', ciSeconds: 79 },
+  { file: 'publicTreeBank.test.mjs', owner: 'application', page: 'library', tree: false, runner: 'macos', ciSeconds: 67 },
+  { file: 'libraryRooms.test.mjs', owner: 'application', page: 'library', tree: false, runner: 'macos', ciSeconds: 179 },
+  { file: 'libraryCopies.test.mjs', owner: 'application', page: 'library', runner: 'macos', ciSeconds: 159 },
+  { file: 'librarySpread.test.mjs', owner: 'application', page: 'library', runner: 'macos', ciSeconds: 235 },
+  { file: 'libraryPrint.test.mjs', owner: 'application', page: 'library', runner: 'macos', ciSeconds: 86 },
+  { file: 'libraryMotion.test.mjs', owner: 'application', page: 'library', tree: false, runner: 'macos', ciSeconds: 105 },
+  { file: 'libraryCatalogue.test.mjs', owner: 'application', page: 'library', tree: false, runner: 'macos', ciSeconds: 354 },
+  { file: 'libraryWriting.test.mjs', owner: 'application', page: 'library', tree: false, runner: 'macos', ciSeconds: 143 },
+  { file: 'libraryExports.test.mjs', owner: 'application', page: 'library', runner: 'macos', ciSeconds: 127 },
+  { file: 'reviewCompatibility.test.mjs', owner: 'compatibility', ciSeconds: 26 },
   { file: 'captureHarness.test.mjs', owner: 'capture', page: 'public', ciSeconds: 15 }
 ];
 
@@ -53,7 +54,7 @@ export const BROWSER_SPECS = [
 // to their timeouts, and finished no sooner.
 export const BROWSER_CI_RUNNERS = {
   linux: { image: 'ubuntu-24.04', shards: 3 },
-  macos: { image: 'macos-15', shards: 3 }
+  macos: { image: 'macos-15', shards: 4 }
 };
 const SHARD_SECONDS = 200;
 

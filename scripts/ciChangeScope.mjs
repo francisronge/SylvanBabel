@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // Plan the same checks locally and in GitHub Actions without installing dependencies.
 // Usage:
-//   node scripts/ciChangeScope.mjs --files <file> [--github-output]
+//   node scripts/ciChangeScope.mjs --files <file> [--before <commit>] [--github-output]
 //     one changed file per line, as a path or as "status<TAB>path" with the
-//     GitHub files API status (added, modified, removed, renamed, ...)
+//     GitHub files API status (added, modified, removed, renamed, ...).
+//     --before names the commit the change starts from, to tell a new colour
+//     from any other edit
 //   node scripts/ciChangeScope.mjs --base origin/main     (committed and uncommitted changes)
 //   node scripts/ciChangeScope.mjs --all [--github-output]  (nightly and manual runs)
 
@@ -14,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { BROWSER_SPECS, browserShards, checkBrowserOwnership } from './browserSuites.mjs';
 import { offlineShards } from './ciTestShard.mjs';
+import { colourClasses, onlyColoursChanged } from './colourChange.mjs';
 import { importClosure } from './importGraph.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -195,7 +198,7 @@ const testInputs = perCheckout(root => {
   return byInput;
 });
 
-const ROUTING = ['scripts/ciChangeScope.mjs', 'scripts/importGraph.mjs', 'scripts/ciTestShard.mjs',
+const ROUTING = ['scripts/ciChangeScope.mjs', 'scripts/colourChange.mjs', 'scripts/importGraph.mjs', 'scripts/ciTestShard.mjs',
   'scripts/browserSuites.mjs', 'scripts/testFileSeconds.mjs'];
 const dependencies = ['package.json', 'package-lock.json'];
 const buildConfig = ['vite.config.ts', 'tailwind.config.cjs', 'postcss.config.cjs', 'tsconfig.json',
@@ -218,17 +221,31 @@ const parseLine = line => {
   return split < 0 ? { status: 'modified', file: line } : { status: line.slice(0, split), file: line.slice(split + 1) };
 };
 
-export function changeScope(changedFiles, { root = repoRoot } = {}) {
+function recolouredFiles(changes, before, root) {
+  const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+  const classes = colourClasses(read('styles.css'));
+  return changes.filter(({ status, file }) => status === 'modified' && /\.(?:tsx|css)$/.test(file) && isRepositoryFile(root, file)
+    && onlyColoursChanged(file, before(file), read(file), classes)).map(change => change.file);
+}
+
+/** Plans the checks for the changed files. `before(file)` returns a file as it
+ * was; without it every edit counts as more than a colour. */
+export function changeScope(changedFiles, { root = repoRoot, before } = {}) {
   const changes = changedFiles.filter(line => line.trim()).map(parseLine);
   const files = changes.map(change => change.file);
   // The files API caps responses at 3,000. Manual and nightly runs use the same full plan.
   const full = !files.length || files.length >= 3000 || files.some(file => dependencies.includes(file));
   const touches = predicate => full || files.some(predicate);
+  // A new colour cannot fail a typecheck, a layout or a click. It keeps the
+  // build and the offline tests that read the file, such as the contrast test.
+  const recoloured = new Set(before && !full ? recolouredFiles(changes, before, root) : []);
+  const edits = changes.filter(change => !recoloured.has(change.file));
+  const edited = predicate => full || edits.some(change => predicate(change.file));
   const workflows = touches(file => file.startsWith('.github/workflows/'));
   const links = touches(file => underFolder(file, ['README.md', 'THIRD_PARTY_NOTICES.md', 'TRADEMARKS.md',
     'docs/', 'public/', 'LICENSE', 'LICENSES/', 'NOTICE', 'scripts/verifyReleaseAssets.mjs']))
     || changes.some(change => ['renamed', 'removed'].includes(change.status));
-  const typecheck = touches(file => /\.tsx?$/.test(file) || file === 'tsconfig.json'
+  const typecheck = edited(file => /\.tsx?$/.test(file) || file === 'tsconfig.json'
     || (file.endsWith('.js') && appInputs(root).has(file)));
   const build = touches(file => appInputs(root).has(file) || buildConfig.includes(file)
     || (file.endsWith('.css') && !file.startsWith('docs/'))
@@ -243,11 +260,11 @@ export function changeScope(changedFiles, { root = repoRoot } = {}) {
   const fixture = file => file.startsWith('fixtures/') && file.endsWith('.json') && !file.startsWith('fixtures/raw/');
   const rendering = file => REPLAY_FIXED_INPUTS.includes(file) || (file.startsWith('components/renderer/') && !file.endsWith('.md'))
     || ['components/TreeVisualizer.tsx', 'components/AsyncTreeVisualizer.tsx'].includes(file);
-  const geometry = touches(file => rendering(file) || surfaces.geometry.has(file) || fixture(file));
-  const motion = touches(file => rendering(file) || surfaces.motion.has(file) || fixture(file));
-  const performance = touches(file => rendering(file) || surfaces.performance.has(file));
-  const visual = touches(file => rendering(file) || surfaces.visual.has(file));
-  const replayFiles = files.filter(file => rendering(file) || fixture(file) || replaySurface(root).has(file));
+  const geometry = edited(file => rendering(file) || surfaces.geometry.has(file) || fixture(file));
+  const motion = edited(file => rendering(file) || surfaces.motion.has(file) || fixture(file));
+  const performance = edited(file => rendering(file) || surfaces.performance.has(file));
+  const visual = edited(file => rendering(file) || surfaces.visual.has(file));
+  const replayFiles = edits.map(change => change.file).filter(file => rendering(file) || fixture(file) || replaySurface(root).has(file));
 
   const selected = new Set();
   const inputs = testInputs(root);
@@ -264,8 +281,11 @@ export function changeScope(changedFiles, { root = repoRoot } = {}) {
   if (full || files.some(file => file.startsWith('tests/browser/') || file === 'scripts/browserSuites.mjs')) {
     checkBrowserOwnership(fs.readdirSync(path.join(root, 'tests/browser')));
   }
-  const browser = full ? BROWSER_SPECS : browserSpecsFor(changes, { root });
-  return { full, links, workflows, checks, offline, browser, geometry, motion, performance, visual,
+  const selectedSpecs = new Set(browserSpecsFor(edits, { root }));
+  // The stylesheet also colours the parse selector, whose spec compares colours.
+  if (recoloured.has('styles.css')) for (const spec of BROWSER_SPECS) if (spec.colours) selectedSpecs.add(spec);
+  const browser = full ? BROWSER_SPECS : BROWSER_SPECS.filter(spec => selectedSpecs.has(spec));
+  return { full, recoloured: [...recoloured], links, workflows, checks, offline, browser, geometry, motion, performance, visual,
     replay: geometry || motion || performance || visual, replayFiles };
 }
 
@@ -288,6 +308,13 @@ export function ciPlan(scope) {
 
 const GIT_STATUS = { A: 'added', M: 'modified', D: 'removed', R: 'renamed', C: 'copied', T: 'changed' };
 
+/** Reads files as they were at `commit`; null for one it lacks. */
+const filesAt = commit => file => {
+  try {
+    return execFileSync('git', ['show', `${commit}:${file}`], { cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 });
+  } catch { return null; }
+};
+
 function changedSince(base) {
   const git = (...args) => execFileSync('git', args, { cwd: repoRoot, encoding: 'utf8' }).split('\n').filter(Boolean);
   // A rename lists both paths; each is reported as renamed.
@@ -300,7 +327,7 @@ function changedSince(base) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { values } = parseArgs({ options: { files: { type: 'string' }, base: { type: 'string' }, all: { type: 'boolean' }, 'github-output': { type: 'boolean' } } });
+  const { values } = parseArgs({ options: { files: { type: 'string' }, base: { type: 'string' }, before: { type: 'string' }, all: { type: 'boolean' }, 'github-output': { type: 'boolean' } } });
   if ([values.files, values.base, values.all].filter(Boolean).length !== 1) throw Error('Pass exactly one of --files, --base or --all.');
   const files = values.all ? [] : values.files ? fs.readFileSync(values.files, 'utf8').split('\n') : changedSince(values.base);
   const count = files.filter(line => line.trim()).length;
@@ -308,7 +335,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log('No changes against ' + values.base);
     process.exit(0);
   }
-  const scope = changeScope(files);
+  const start = values.base ? execFileSync('git', ['merge-base', values.base, 'HEAD'], { cwd: repoRoot, encoding: 'utf8' }).trim() : values.before;
+  const scope = changeScope(files, { before: start && filesAt(start) });
   const plan = ciPlan(scope);
   const jobs = browserShards(scope.browser);
   const labels = Object.entries({ links: plan.links, workflows: plan.workflows, ...plan.checks,
@@ -319,6 +347,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   console.log(scope.offline.join(' '));
   console.log(`Browser: ${scope.browser.length} of ${BROWSER_SPECS.length} specs across ${jobs.length} jobs`);
   for (const { shard, image, specs } of jobs) console.log(`  ${image} (${shard}): ${specs.map(spec => spec.file).join(', ')}`);
+  for (const file of scope.recoloured) console.log(`  Only colours changed: ${file}`);
   for (const file of scope.replayFiles.slice(0, 20)) console.log(`  Replay input: ${file}`);
   if (values['github-output']) {
     // Standalone scripts can lack a test importer. Syntax-check them without executing their side effects.
@@ -332,6 +361,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       const summary = [
         '### Checks for this change',
         labels.join(', ') || 'No build or audits selected.',
+        ...(scope.recoloured.length ? [`Only colours changed in ${scope.recoloured.map(file => '`' + file + '`').join(', ')}.`] : []),
         `Offline tests in ${scope.offline.length} files. Browser tests in ${scope.browser.length} files.`,
         ...(scope.offline.length ? ['Offline files', ...scope.offline.map(file => '- `' + file + '`')] : []),
         ...(scope.browser.length ? ['Browser files', ...scope.browser.map(spec => '- `' + spec.file + '`')] : [])
